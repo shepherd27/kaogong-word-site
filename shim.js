@@ -1210,13 +1210,15 @@ function mdReport(data, rawQ) {
     return [local];
   }
   function loadPeopleCorpus() {
+    var mark = function (s) { try { document.title = 'PPL|' + s + '|' + (PEOPLE ? Object.keys(PEOPLE).length : 0); } catch (e) {} };
     return idbGet(PEOPLE_IDB).then(function (cached) {
-      if (cached) { try { PEOPLE = JSON.parse(cached).words || null; } catch (e) {} return; }
+      if (cached) { try { PEOPLE = JSON.parse(cached).words || null; } catch (e) {} mark('idb'); return; }
       return fetchWhole(peopleUrls(), null).then(function (text) {
         try { PEOPLE = JSON.parse(text).words || null; } catch (e) {}
+        mark('net');
         idbSet(PEOPLE_IDB, text);
-      }).catch(function () { /* 语料包失败不影响主库 */ });
-    }).catch(function () {});
+      }).catch(function (e) { mark('err:' + ((e && e.message) || 'x')); /* 语料包失败不影响主库 */ });
+    }).catch(function (e) { mark('idberr'); });
   }
   function peopleFor(word) {
     if (!PEOPLE) return [];
