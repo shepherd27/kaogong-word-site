@@ -375,6 +375,8 @@ function rerenderList(){
 }
 const SENTI_NAME={neg:'负面语境',pos:'正面语境',neu:'中性语境'};
 $('#out').addEventListener('click',e=>{
+  const fav=e.target.closest('.favbtn');
+  if(fav){ e.preventDefault(); e.stopPropagation(); toggleFavorite(fav.dataset.fav); return; }
   const link=e.target.closest('.wlink');
   if(link){ e.preventDefault(); openWord(link.dataset.w); return; }
   const chip=e.target.closest('.chip[data-senti],.chip[data-domain],.chip[data-kaofa]');
@@ -441,6 +443,7 @@ document.addEventListener('toggle',async e=>{
 },true);
 let HISTORY=[];
 let FAVORITES=[];
+let FAV_ERR=false;
 let VIEW='search';
 let RETURN_VIEW='lib';
 function showView(v){
@@ -463,11 +466,13 @@ async function loadHistory(){
 async function loadFavorites(){
   try{
     const r=await fetch('/api/favorites');
+    if(!r.ok)throw new Error('HTTP '+r.status);
     const j=await r.json();
     FAVORITES=j.words||[];
+    FAV_ERR=false;
     const c=document.getElementById('favCount'); if(c)c.textContent=FAVORITES.length;
     refreshFavButtons();
-  }catch(e){}
+  }catch(e){ FAV_ERR=true; }
 }
 function isFav(w){ return FAVORITES.some(x=>x.word===w); }
 function setFavBtn(b,on){
@@ -518,7 +523,10 @@ function renderLib(){
 }
 function renderFav(){
   const box=document.getElementById('fav'); if(!box)return;
-  if(!FAVORITES.length){box.innerHTML='<div class="empty">还没有收藏，搜索后点词条右上角的「☆ 收藏」</div>';return;}
+  if(!FAVORITES.length){
+    box.innerHTML='<div class="empty">'+(FAV_ERR?'收藏数据没读出来：可能是旧缓存里的脚本还没更新。<br>请下拉刷新，或关掉页面重开一次。':'还没有收藏，搜索后点词条右上角的「☆ 收藏」')+'</div>';
+    return;
+  }
   let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
     '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词</span></div>'+
     '<button id="clearFav">清空收藏</button></div>';
@@ -577,6 +585,7 @@ async function go(){
     render(await r.json());
     history.replaceState(null,'','#q='+encodeURIComponent(q));
     await loadHistory();
+    await loadFavorites();
   }catch(e){ $('#out').innerHTML='<div class="empty">出错：'+esc(e.message)+'</div>'; }
   $('#go').disabled=false;
 }
@@ -585,8 +594,25 @@ $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 $('#exp').onclick=()=>{location.href='/api/export?q='+encodeURIComponent(lastWords.join(','))+'&scope='+$('#scope').value;};
 document.getElementById('viewTabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab'); if(!b)return;
-  if(b.dataset.v==='lib'){ history.replaceState(null,'',location.pathname); showView('lib'); }
+  if(b.dataset.v==='lib'||b.dataset.v==='fav'){ history.replaceState(null,'',location.pathname); showView(b.dataset.v); }
   else showView('search');
+});
+document.getElementById('fav').addEventListener('click',e=>{
+  const del=e.target.closest('.wdel[data-favdel]');
+  if(del){
+    e.stopPropagation();
+    const w=del.dataset.favdel;
+    if(confirm('取消收藏「'+w+'」？'))toggleFavorite(w);
+    return;
+  }
+  if(e.target.id==='clearFav'){
+    if(confirm('清空整个收藏夹？此操作不可恢复')){
+      fetch('/api/favorites',{method:'DELETE'}).then(()=>loadFavorites()).then(()=>{renderFav();showView('fav');});
+    }
+    return;
+  }
+  const card=e.target.closest('.wcard');
+  if(card&&card.dataset.w)openWord(card.dataset.w);
 });
 document.getElementById('lib').addEventListener('click',e=>{
   const del=e.target.closest('.wdel');
@@ -619,9 +645,9 @@ window.addEventListener('popstate',()=>{
   const mq=location.hash.match(/^#q=(.+)$/);
   if(m)openWord(decodeURIComponent(m[1]),false);
   else if(mq){ showView('search'); document.getElementById('q').value=decodeURIComponent(mq[1]); go(); }
-  else showView('lib');
+  else showView(RETURN_VIEW||'lib');
 });
-loadHistory().then(()=>{
+Promise.all([loadFavorites(), loadHistory()]).then(()=>{
   const m=location.hash.match(/^#w=(.+)$/);
   const mq=location.hash.match(/^#q=(.+)$/);
   if(m)openWord(decodeURIComponent(m[1]),false);
