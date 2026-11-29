@@ -903,7 +903,7 @@ function mdReport(data, rawQ) {
   // 人民网语料
   var anyPeople = false;
   for (const w of data.words) {
-    const items = peopleFor(w) || [];
+    const items = peopleForSync(w) || [];
     if (!items.length) continue;
     anyPeople = true;
     lines.push('');
@@ -1196,33 +1196,73 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
 
-  /* ---------- 人民网语料包（搜词时展示真实新闻例句） ---------- */
-  var PEOPLE_IDB = 'people-corpus:v4';
-  var PEOPLE_VER = '20261129e';
-  var PEOPLE = null; // { word: [{t,u,s,f,d}] }
-  function peopleUrls() {
-    var local = 'data/people-corpus.json.gz?v=' + encodeURIComponent(PEOPLE_VER);
+  /* ---------- 人民网语料（分片包：查询时只拉命中的那一片，别整包拖 945KB） ---------- */
+  var PEOPLE_VER = '20261129f';
+  var PEOPLE_N = 32;
+  var PEOPLE_IDX = null;   // { word: 分片号 }
+  var PEOPLE_SHARD = {};   // 分片号 -> { word: [{t,u,s,f,d}] }
+  var PEOPLE_IDX_IDB = 'people-idx:v5';
+  var PEOPLE_SHARD_IDB = 'people-shard:v5:';
+  function peopleUrlList(file) {
+    var local = 'data/people/' + file + '.json.gz?v=' + encodeURIComponent(PEOPLE_VER);
     if (isGhPages()) {
-      return [local].concat(cdnHosts(PEOPLE_VER).map(function (u) {
-        return u.replace('words.json.gz', 'people-corpus.json.gz');
-      }));
+      var cdn = cdnHosts(PEOPLE_VER).map(function (u) {
+        return u.replace('words.json.gz', 'people/' + file + '.json.gz');
+      });
+      return cdn.concat([local]);
     }
     return [local];
   }
-  function loadPeopleCorpus() {
-    return idbGet(PEOPLE_IDB).then(function (cached) {
-      if (cached) { try { PEOPLE = JSON.parse(cached).words || null; } catch (e) {} return; }
-      return fetchWhole(peopleUrls(), null).then(function (text) {
-        try { PEOPLE = JSON.parse(text).words || null; } catch (e) {}
-        idbSet(PEOPLE_IDB, text);
-      }).catch(function () { /* 语料包失败不影响主库 */ });
-    }).catch(function () {});
+  var PEOPLE_IDX_PROMISE = null;
+  function loadPeopleIdx() {
+    if (PEOPLE_IDX) return Promise.resolve(PEOPLE_IDX);
+    if (PEOPLE_IDX_PROMISE) return PEOPLE_IDX_PROMISE;
+    PEOPLE_IDX_PROMISE = idbGet(PEOPLE_IDX_IDB).then(function (cached) {
+      if (cached) {
+        try { PEOPLE_IDX = JSON.parse(cached).w || {}; } catch (e) {}
+        if (PEOPLE_IDX) return PEOPLE_IDX;
+      }
+      return fetchWhole(peopleUrlList('idx'), null).then(function (text) {
+        try { PEOPLE_IDX = JSON.parse(text).w || {}; } catch (e) { PEOPLE_IDX = {}; }
+        idbSet(PEOPLE_IDX_IDB, text);
+        return PEOPLE_IDX;
+      });
+    }).catch(function () { PEOPLE_IDX = PEOPLE_IDX || {}; return PEOPLE_IDX; });
+    return PEOPLE_IDX_PROMISE;
+  }
+  function loadShard(no) {
+    if (PEOPLE_SHARD[no]) return Promise.resolve(PEOPLE_SHARD[no]);
+    var file = 's' + (no < 10 ? '0' : '') + no;
+    return idbGet(PEOPLE_SHARD_IDB + no).then(function (cached) {
+      if (cached) {
+        try { PEOPLE_SHARD[no] = JSON.parse(cached).w || {}; } catch (e) {}
+        if (PEOPLE_SHARD[no]) return PEOPLE_SHARD[no];
+      }
+      return fetchWhole(peopleUrlList(file), null).then(function (text) {
+        try { PEOPLE_SHARD[no] = JSON.parse(text).w || {}; } catch (e) { PEOPLE_SHARD[no] = {}; }
+        idbSet(PEOPLE_SHARD_IDB + no, text);
+        return PEOPLE_SHARD[no];
+      });
+    });
   }
   function peopleFor(word) {
-    if (!PEOPLE) return [];
     var w = String(word || '').trim();
-    return PEOPLE[w] || [];
+    if (!w) return Promise.resolve([]);
+    return loadPeopleIdx().then(function (idx) {
+      var no = idx[w];
+      if (no === undefined || no === null) return [];
+      return loadShard(no).then(function (m) { return (m && m[w]) || []; });
+    }).catch(function () { return []; });
   }
+  function peopleForSync(word) {
+    var w = String(word || '').trim();
+    if (!PEOPLE_IDX || !w) return [];
+    var no = PEOPLE_IDX[w];
+    if (no === undefined || no === null) return [];
+    var m = PEOPLE_SHARD[no];
+    return (m && m[w]) || [];
+  }
+
 
   /* ---------- 常用词表（判断取出来的字组是不是一个词，避免半截字） ---------- */
   var LEX_IDB = 'lexicon:v1';
@@ -1257,7 +1297,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleCorpus).then(loadLexicon).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1278,7 +1318,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleCorpus).then(loadLexicon).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
       });
     });
   }
@@ -1352,7 +1392,7 @@ function mdReport(data, rawQ) {
       if (p === '/api/people') {
         var pw = (u.searchParams.get('q') || '').trim();
         if (!pw) return jsonRes({ items: [] });
-        return jsonRes({ items: peopleFor(pw) || [] });
+        return peopleFor(pw).then(function (items) { return jsonRes({ items: items || [] }); });
       }
       if (p === '/api/analysis') {
         var id = Number(u.searchParams.get('id'));
@@ -1415,6 +1455,7 @@ function mdReport(data, rawQ) {
     search: function (q) { return runSearch(q, 'verbal'); },
     md: function (q) { return mdReport(runSearch(q, 'verbal'), q); },
     people: function (w) { return peopleFor(w); },
+    peopleSync: function (w) { return peopleForSync(w); },
     rows: function () { return ROWS; },
     chunked: downloadChunked,
     whole: fetchWhole
