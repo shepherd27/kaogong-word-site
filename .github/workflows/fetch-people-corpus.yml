@@ -1,0 +1,39 @@
+name: Fetch People.cn Corpus
+
+# 用 GitHub Actions 的出口 IP 抓取人民网语料（本机 IP 可能被限流）
+# 手动触发：Actions → Fetch People.cn Corpus → Run workflow
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 0'   # 每周日 14:00 北京时间自动更新
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Fetch corpus
+        run: node build/fetch-people-corpus.mjs
+
+      - name: Verify corpus
+        id: check
+        run: |
+          COUNT=$(python3 -c "import gzip,json;d=json.load(gzip.open('data/people-corpus.json.gz','rt',encoding='utf-8'));print(len(d['words']))")
+          echo "count=$COUNT" >> $GITHUB_OUTPUT
+          echo "抓取到 $COUNT 词"
+          if [ "$COUNT" -lt 10 ]; then echo "语料过少，终止"; exit 1; fi
+
+      - name: Commit corpus
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/people-corpus.json.gz
+          git commit -m "data: 人民网语料包（${{ steps.check.outputs.count }} 词）" || echo "无变化"
+          git push
