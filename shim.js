@@ -1197,8 +1197,8 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 人民网语料包（搜词时展示真实新闻例句） ---------- */
-  var PEOPLE_IDB = 'people-corpus:v2';
-  var PEOPLE_VER = '20261129c';
+  var PEOPLE_IDB = 'people-corpus:v3';
+  var PEOPLE_VER = '20261129d';
   var PEOPLE = null; // { word: [{t,u,s,f,d}] }
   function peopleUrls() {
     var local = 'data/people-corpus.json.gz?v=' + encodeURIComponent(PEOPLE_VER);
