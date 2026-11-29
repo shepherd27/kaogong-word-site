@@ -103,7 +103,13 @@ function countOcc(text, kw) {
   return n;
 }
 
-function collectCollocations(texts, word, leftMap, rightMap) {
+function collectCollocations(texts, word, leftMap, rightMap, qid) {
+  const add = (map, k) => {
+    let v = map.get(k);
+    if (!v) { v = { c: 0, ids: new Set() }; map.set(k, v); }
+    v.c++;
+    if (qid != null) v.ids.add(String(qid));
+  };
   for (const text of texts) {
     let from = 0;
     while (true) {
@@ -114,12 +120,12 @@ function collectCollocations(texts, word, leftMap, rightMap) {
       const lm = l.match(/[\u4e00-\u9fa5]{2}$/);
       if (lm) {
         const k = lm[0];
-        if (!PUNCT.test(k) && !STOP.test(k[k.length - 1])) leftMap.set(k, (leftMap.get(k) || 0) + 1);
+        if (!PUNCT.test(k) && !STOP.test(k[k.length - 1])) add(leftMap, k);
       }
       const rm = r.match(/^[\u4e00-\u9fa5]{2}/);
       if (rm) {
         const k = rm[0];
-        if (!PUNCT.test(k) && !STOP.test(k[0])) rightMap.set(k, (rightMap.get(k) || 0) + 1);
+        if (!PUNCT.test(k) && !STOP.test(k[0])) add(rightMap, k);
       }
       from = i + word.length;
     }
@@ -343,6 +349,26 @@ function pickReason(analysis, w) {
   return clip(t, 78);
 }
 
+function shortMeaning(s, w) {
+  let t = String(s || '').replace(/\s+/g, ' ').trim();
+  if (w) {
+    const marks = [['“', '”'], ['"', '"'], ['「', '」']];
+    for (const m of marks) {
+      const j = t.indexOf(m[0] + w + m[1]);
+      if (j >= 0) { t = t.slice(j + m[0].length + w.length + m[1].length); break; }
+    }
+  }
+  t = t.replace(/^[，,、：:\s]+/, '');
+  t = t.replace(/^[A-H]\s*(?:项|选项)?\s*[、，,：:]?\s*/, '');
+  t = t.replace(/^[“"「][^”"」]{1,16}[”"」]\s*/, '');
+  t = t.replace(/^(?:指|是指|意为|意思是|形容|表示|比喻|侧重|强调)\s*/, '');
+  t = t.split(/[，,]\s*(?:符合|当选|正确|故|排除|不选|错误|不当|不符|与文意|与语境|和文意|文段|材料|题干)/)[0];
+  t = t.split(/[，,]\s*与[^，,]{0,24}(?:搭配|语义|重复|不符|矛盾|无关)/)[0];
+  t = t.split(/[，,]\s*(?:B|C|D|A)\s*项/)[0];
+  t = t.replace(/[，,；;、\s]+$/, '');
+  return clip(t, 60);
+}
+
 function pickFocus(anaSents, w) {
   const usable = (s) => /指|意为|是指|形容|表示|侧重|强调/.test(s);
   const cleanHit = anaSents.find((s) => isDefinition(s, w) && usable(s) && !/排除|不符|不当/.test(s));
@@ -467,7 +493,7 @@ function runSearch(rawQ, scope) {
           if (!s || s.length < 6) continue;
           if (scene.examples.length < 30) scene.examples.push({ text: clip(s, 160), paper: row.paperName, role: correctHit ? 'correct' : distractorHit ? 'distractor' : 'stem' });
         }
-        collectCollocations(evidence, w, leftMap, rightMap);
+        collectCollocations(evidence, w, leftMap, rightMap, row.questionId || row.id);
         if (!scene.focus) {
           const fS = anaSents.length ? pickFocus(anaSents, w) : '';
           if (fS) scene.focus = fS;
@@ -512,7 +538,7 @@ function runSearch(rawQ, scope) {
     st.unique = localSeen.size;
     stats[w] = st;
 
-    const top = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([s, c]) => ({ s, c }));
+    const top = (m) => [...m.entries()].sort((a, b) => b[1].c - a[1].c).slice(0, 12).map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
     collocations[w] = { left: top(leftMap), right: top(rightMap) };
 
     const seenEx = new Set();
@@ -623,6 +649,25 @@ function mdReport(data, rawQ) {
   lines.push('## 词群');
   lines.push(data.words.join(' / '));
   lines.push('');
+  lines.push('## 词义速览');
+  for (const w of data.words) {
+    const sc = data.scenes[w];
+    const c = data.collocations[w] || { left: [], right: [] };
+    const defs = [...new Set((sc.definitions || []).map((e) => shortMeaning(e.text, w)).filter(Boolean))];
+    const meaning = defs.length ? defs.join('；') : (sc.focus ? shortMeaning(sc.focus, w) : '解析未给出直接释义');
+    const uses = [
+      ...c.left.map((x) => ({ ...x, side: '左' })),
+      ...c.right.map((x) => ({ ...x, side: '右' }))
+    ].sort((a, b) => (b.q || b.c) - (a.q || a.c) || b.c - a.c).slice(0, 8);
+    lines.push('');
+    lines.push('### ' + w);
+    lines.push('- ' + (defs.length ? '释义' : '语义侧重') + '：' + meaning);
+    lines.push('- 常用搭配（抽样 ' + sc.sampled + ' 题）：' + (uses.map((x) => (x.side === '左' ? x.s + '·' + w : w + '·' + x.s) + '（' + (x.q || x.c) + '题/' + x.c + '次）').join('、') || '样本不足'));
+    lines.push('- 常见语境：' + (sc.domains.slice(0, 4).map((d) => d.name + '(' + d.count + '题)').join('、') || '—'));
+    if (sc.kaofa && sc.kaofa.length) lines.push('- 考法：' + sc.kaofa.slice(0, 4).map((k) => k.name + '(' + k.count + ')').join('、'));
+    if (sc.contexts && sc.contexts[0]) lines.push('- 正确语境：' + mdFmt(sc.contexts[0].text) + '　——' + (sc.contexts[0].paper || ''));
+  }
+  lines.push('');
   lines.push('## 使用场景卡（均基于真题统计）');
   for (const w of data.words) {
     const sc = data.scenes[w];
@@ -632,7 +677,7 @@ function mdReport(data, rawQ) {
     lines.push('- 主题领域：' + (sc.domains.map((d) => d.name + '(' + d.count + ')').join('、') || '样本不足，未能归类'));
     lines.push('- 语体倾向：' + (sc.styles.map((d) => d.name + '(' + d.count + ')').join('、') || '无明显标记'));
     lines.push('- 情感语境：负面 ' + sc.sentiment.neg + ' / 正面 ' + sc.sentiment.pos + ' / 中性 ' + sc.sentiment.neu);
-    lines.push('- 常见对象：左 ' + (c.left.map((x) => x.s + '(' + x.c + ')').join('、') || '—') + '；右 ' + (c.right.map((x) => x.s + '(' + x.c + ')').join('、') || '—'));
+    lines.push('- 常见对象：左 ' + (c.left.map((x) => x.s + '(' + x.c + '次/' + (x.q || 0) + '题)').join('、') || '—') + '；右 ' + (c.right.map((x) => x.s + '(' + x.c + '次/' + (x.q || 0) + '题)').join('、') || '—'));
     if (sc.kaofa && sc.kaofa.length) lines.push('- 考法分布：' + sc.kaofa.map((x) => x.name + '(' + x.count + ')').join('、'));
     if (sc.loseTo.length) lines.push('- 反例（作干扰项时败给）：' + sc.loseTo.map((x) => x.s + '(' + x.c + ')').join('、'));
     if (sc.contexts && sc.contexts.length) {
