@@ -138,6 +138,19 @@ function countOcc(text, kw) {
   return n;
 }
 
+// 搭配切片：紧贴词的 2 个汉字最像一个词，取 2 字即可；不再向远端扩到 3–4 字，
+// 避免出现「到有效」「果被」这类跨词残片。单字只在介词/方位词时保留（如「被·束之高阁」）。
+function nearChunk(text, i, side) {
+  const seg = side === 'left' ? text.slice(0, i) : text.slice(i);
+  const m = side === 'left' ? seg.match(/[\u4e00-\u9fa5]+$/) : seg.match(/^[\u4e00-\u9fa5]+/);
+  if (!m) return '';
+  const run = m[0];
+  if (run.length >= 2) return side === 'left' ? run.slice(-2) : run.slice(0, 2);
+  if (/[被把将对向为以于从在给]/.test(run)) return run;
+  if (side === 'right' && /[后前时中上下里外期]/.test(run)) return run;
+  return '';
+}
+
 function collectCollocations(texts, word, leftMap, rightMap, qid) {
   const add = (map, k) => {
     let v = map.get(k);
@@ -150,18 +163,10 @@ function collectCollocations(texts, word, leftMap, rightMap, qid) {
     while (true) {
       const i = text.indexOf(word, from);
       if (i < 0) break;
-      const l = text.slice(Math.max(0, i - 6), i);
-      const r = text.slice(i + word.length, i + word.length + 6);
-      const lm = l.match(/[\u4e00-\u9fa5]{2}$/);
-      if (lm) {
-        const k = lm[0];
-        if (!PUNCT.test(k) && !STOP.test(k[k.length - 1])) add(leftMap, k);
-      }
-      const rm = r.match(/^[\u4e00-\u9fa5]{2}/);
-      if (rm) {
-        const k = rm[0];
-        if (!PUNCT.test(k) && !STOP.test(k[0])) add(rightMap, k);
-      }
+      const lk = nearChunk(text, i, 'left');
+      if (lk && !STOP.test(lk[lk.length - 1])) add(leftMap, lk);
+      const rk = nearChunk(text, i + word.length, 'right');
+      if (rk && !STOP.test(rk[0])) add(rightMap, rk);
       from = i + word.length;
     }
   }
@@ -573,7 +578,11 @@ function runSearch(rawQ, scope) {
     st.unique = localSeen.size;
     stats[w] = st;
 
-    const top = (m) => [...m.entries()].sort((a, b) => b[1].c - a[1].c).slice(0, 12).map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
+    const top = (m) => [...m.entries()]
+      .filter(([, v]) => v.ids.size >= 2 || v.c >= 3)
+      .sort((a, b) => (b[1].ids.size - a[1].ids.size) || (b[1].c - a[1].c))
+      .slice(0, 12)
+      .map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
     collocations[w] = { left: top(leftMap), right: top(rightMap) };
 
     const seenEx = new Set();
