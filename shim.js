@@ -138,35 +138,128 @@ function countOcc(text, kw) {
   return n;
 }
 
-// 搭配切片：紧贴词的 2 个汉字最像一个词，取 2 字即可；不再向远端扩到 3–4 字，
-// 避免出现「到有效」「果被」这类跨词残片。单字只在介词/方位词时保留（如「被·束之高阁」）。
-function nearChunk(text, i, side) {
-  const seg = side === 'left' ? text.slice(0, i) : text.slice(i);
-  const m = side === 'left' ? seg.match(/[\u4e00-\u9fa5]+$/) : seg.match(/^[\u4e00-\u9fa5]+/);
-  if (!m) return '';
-  const run = m[0];
-  if (run.length >= 2) return side === 'left' ? run.slice(-2) : run.slice(0, 2);
-  if (/[被把将对向为以于从在给]/.test(run)) return run;
-  if (side === 'right' && /[后前时中上下里外期]/.test(run)) return run;
-  return '';
+// 搭配切片（两段式）：
+// ① 先用虚词/标点划出紧贴词条的连续汉字（最多 4 字），不靠「截 2 字」硬切；
+// ② 再在 2–4 字里挑「在这批真题文本中反复出现」的那个长度：能成活词组就取长的，
+//    活不成（如「果被」「明星天」）就退回短的一层，实在没有就不显示。
+// 这样「如果被束之高阁」只留介词「被」，「遏制互联网乱象」能给出「互联网」。
+const VIRT_STOP = /[的了着过是在与和而或及并且也都就才又很更最太再还却但如果若虽然即使因由使让所其之此该这那各每等已正曾未会能可要应须]/;
+const PREP_ONE = /[被把将对向给为以于从自]/;
+const POSTN_ONE = /[后前时中上下里外期间内]/;
+const QUOTE = /[“”「」‘’"'＂]/;
+// 主语、时间状语这类成分重复得多，但不算这个词的搭配
+const NOISE_USE = /^(?:人们|我们|他们|大家|我国|国家|社会|政府|企业|单位|群众|个人|目前|近年|当前|如今|现在|未来|过去|同时|此外|因此|但是|然而|并且|以及|各种|一些|许多|相关|有关|方面|问题|情况|现象|工作|事情|过程中|基础上|程度上|一个|一种|一项|一批|一类|这个|那个|这种|那种|这些|那些|每个|各个|任何|所有|整个|其中|之一)$/;
+
+function sideBuf(text, i, side, max) {
+  max = max || 4;
+  let buf = '', stop = '', n = 0;
+  if (side === 'left') {
+    for (let j = i - 1; j >= 0 && n < max; j--, n++) {
+      const ch = text[j];
+      if (!/[\u4e00-\u9fa5]/.test(ch) || VIRT_STOP.test(ch)) { stop = ch; break; }
+      buf = ch + buf;
+    }
+  } else {
+    for (let j = i; j < text.length && n < max; j++, n++) {
+      const ch = text[j];
+      if (!/[\u4e00-\u9fa5]/.test(ch) || VIRT_STOP.test(ch)) { stop = ch; break; }
+      buf += ch;
+    }
+  }
+  return { buf: buf, stop: stop };
 }
 
-function collectCollocations(texts, word, leftMap, rightMap, qid) {
+function candLens(buf, side) {
+  const n = buf.length, out = [];
+  for (let L = Math.min(4, n); L >= 2; L--) out.push(side === 'left' ? buf.slice(n - L) : buf.slice(0, L));
+  return out;
+}
+
+function collectCollocations(texts, word, leftMap, rightMap, qid, opts, corpus, gcache, raw) {
   const add = (map, k) => {
+    if (NOISE_USE.test(k)) return;
     let v = map.get(k);
     if (!v) { v = { c: 0, ids: new Set() }; map.set(k, v); }
     v.c++;
     if (qid != null) v.ids.add(String(qid));
   };
-  for (const text of texts) {
+  if (!texts || !texts.length) return;
+
+  // 频次判据的语料：这道题的全部原文（题干+材料+解析），不是只挑含词的句子
+  const gc = gcache || new Map();
+  const gcount = (s) => {
+    if (!corpus) return 0;
+    let v = gc.get(s);
+    if (v == null) { v = countOcc(corpus, s); gc.set(s, v); }
+    return v;
+  };
+  const isOpt = (s) => Array.isArray(opts) && opts.some((o) => String(o).trim() === s);
+
+  // 打分选词：2–4 字全部当候选，贴词的加权；3/4 字额外要求「内部没有断点、
+  // 整串频次不低于相邻 2 字组」，这样「互联网」能取三字，「得到有」「到有效」这类拼不起来的会被淘汰。
+  const pickSide = (buf, side) => {
+    if (!buf) return '';
+    const n = buf.length;
+    let best = '', bs = -1;
+    for (let a = 0; a < n; a++) {
+      for (let L = 2; L <= Math.min(4, n - a); L++) {
+        const s = buf.slice(a, a + L);
+        if (isOpt(s)) continue;
+        const g = gcount(s);
+        if (g < 2) continue;
+        if (L >= 3) {
+          let mn = Infinity, broken = false;
+          for (let k = 0; k + 2 <= L; k++) {
+            const gg = gcount(s.slice(k, k + 2));
+            if (gg < 1) { broken = true; break; }
+            if (gg < mn) mn = gg;
+          }
+          if (broken || g < 0.4 * mn) continue;
+        }
+        const near = side === 'left' ? (a + L === n) : (a === 0);
+        const score = L * g * (near ? 1.5 : 1) * (L === 2 ? 1.2 : 1);
+        if (score > bs) { bs = score; best = s; }
+      }
+    }
+    return best;
+  };
+
+  // 弱展示兜底用：取这段连续汉字里最稳的 2 字组（频次要够，否则不给，避免「分阶」「分阶段促」这种半截字）
+  const bestTwo = (buf, side) => {
+    const n = buf.length;
+    let best = '', bg = 0;
+    for (let a = 0; a + 2 <= n; a++) {
+      const s = buf.slice(a, a + 2);
+      if (NOISE_USE.test(s) || isOpt(s)) continue;
+      const g = gcount(s);
+      const near = side === 'left' ? (a + 2 === n) : (a === 0);
+      if (g >= 3 && (g > bg || (g === bg && near))) { bg = g; best = s; }
+    }
+    return best;
+  };
+
+  for (const rawText of texts) {
+    // 题干里正确项会写成 [[词]]，去掉标记才能读到它前后的字
+    const text = String(rawText || '').replace(/\[\[|\]\]/g, '');
     let from = 0;
     while (true) {
       const i = text.indexOf(word, from);
       if (i < 0) break;
-      const lk = nearChunk(text, i, 'left');
-      if (lk && !STOP.test(lk[lk.length - 1])) add(leftMap, lk);
-      const rk = nearChunk(text, i + word.length, 'right');
-      if (rk && !STOP.test(rk[0])) add(rightMap, rk);
+      // 两侧都被引号包住 = 在说“某某”这个词，不是在用这个词
+      if (QUOTE.test(i > 0 ? text[i - 1] : '') && QUOTE.test(text[i + word.length] || '')) {
+        from = i + word.length;
+        continue;
+      }
+      const L = sideBuf(text, i, 'left');
+      const R = sideBuf(text, i + word.length, 'right');
+      const lk = pickSide(L.buf, 'left') || (L.buf ? '' : (PREP_ONE.test(L.stop) ? L.stop : ''));
+      const rk = pickSide(R.buf, 'right') || (R.buf ? '' : (POSTN_ONE.test(R.stop) ? R.stop : ''));
+      if (lk) add(leftMap, lk);
+      if (rk) add(rightMap, rk);
+      if (raw) {
+        if (L.buf) { const s = bestTwo(L.buf, 'left'); if (s) add(raw.l, s); }
+        if (R.buf) { const s = bestTwo(R.buf, 'right'); if (s) add(raw.r, s); }
+      }
       from = i + word.length;
     }
   }
@@ -436,6 +529,9 @@ function runSearch(rawQ, scope) {
     const total = hits.length;
     const { picked } = sampleIds(hits, SAMPLE, w);
     const rows = picked.length ? fetchRows(picked.map((r) => r.id)) : [];
+    const corpus = rows.map((r) => (r.content || '') + '\n' + (r.material || '') + '\n' + (r.analysis || '')).join('\u0001');
+    const gcache = new Map();
+    const rawMaps = { l: new Map(), r: new Map() };
 
     const st = { word: w, total, sampled: rows.length, asCorrect: 0, asDistractor: 0, inStem: 0, inMaterial: 0, inAnalysis: 0, unique: rows.length };
     const leftMap = new Map();
@@ -533,7 +629,9 @@ function runSearch(rawQ, scope) {
           if (!s || s.length < 6) continue;
           if (scene.examples.length < 30) scene.examples.push({ text: clip(s, 160), paper: row.paperName, role: correctHit ? 'correct' : distractorHit ? 'distractor' : 'stem' });
         }
-        collectCollocations(evidence, w, leftMap, rightMap, row.questionId || row.id);
+        // 解析里「C项“某某”指……」是对选项的引用，紧贴引号的那种会在 collect 里被跳过；
+        // 解析里真正的语境用法（如「无法遏制环境恶化」）仍然计入
+        collectCollocations(evidence, w, leftMap, rightMap, row.questionId || row.id, opts, corpus, gcache, rawMaps);
         if (!scene.focus) {
           const fS = anaSents.length ? pickFocus(anaSents, w) : '';
           if (fS) scene.focus = fS;
@@ -578,12 +676,15 @@ function runSearch(rawQ, scope) {
     st.unique = localSeen.size;
     stats[w] = st;
 
-    const top = (m) => [...m.entries()]
-      .filter(([, v]) => v.ids.size >= 2 || v.c >= 3)
-      .sort((a, b) => (b[1].ids.size - a[1].ids.size) || (b[1].c - a[1].c))
-      .slice(0, 12)
-      .map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
-    collocations[w] = { left: top(leftMap), right: top(rightMap) };
+    const top = (m) => {
+      const pass = [...m.entries()].filter(([, v]) => v.ids.size >= 2 || v.c >= 3);
+      // 「环境恶化」已经算进来了，就把同题数更短的「环境」让掉，避免同一处重复列两条
+      const keep = pass.filter(([s, v]) => !pass.some(([t, u]) => t !== s && t.length > s.length && t.includes(s) && u.ids.size >= v.ids.size));
+      return keep.sort((a, b) => (b[1].ids.size - a[1].ids.size) || (b[1].c - a[1].c)).slice(0, 12).map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
+    };
+    // 没到「2 题以上」门槛的，留几条原句里的真实搭配做参考展示
+    const topRaw = (m) => [...m.entries()].sort((a, b) => b[1].c - a[1].c).slice(0, 3).map(([s, v]) => ({ s, c: v.c, q: v.ids.size }));
+    collocations[w] = { left: top(leftMap), right: top(rightMap), leftRaw: topRaw(rawMaps.l), rightRaw: topRaw(rawMaps.r) };
 
     const seenEx = new Set();
     const examples = [];
