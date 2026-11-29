@@ -164,7 +164,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=20261129g"></script>
+<script src="shim.js?v=20261129h"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -298,18 +298,21 @@ function diffCard(diff){
 function loadPeopleCards(words){
   const body=document.getElementById('pwBody');
   if(!body||!words||!words.length)return;
+  loadPeopleCards.calls=(loadPeopleCards.calls||0)+1;
   loadPeopleCards.seq=(loadPeopleCards.seq||0)+1;
   const seq=loadPeopleCards.seq;
   Promise.all(words.map(w=>fetch('/api/people?q='+encodeURIComponent(w)).then(r=>r.json()).then(j=>({w,items:j.items||[]})).catch(()=>({w,items:[]}))))
     .then(list=>{
+      
       if(seq!==loadPeopleCards.seq)return; // 已被更新的检索覆盖
       const live=list.filter(x=>x.items.length);
       if(!live.length){ body.innerHTML='<div class="muted" style="font-size:12.5px">这批词暂未收录人民网语料。</div>';return; }
+      try{
       let h='';
       for(const {w,items} of live){
         h+='<div class="pw-word"><div style="font-weight:700;font-size:14px;margin:14px 0 2px;color:var(--purple)">'+esc(w)+' <span class="muted" style="font-weight:400;font-size:11px">· '+items.length+' 条</span></div>';
         for(const it of items){
-          const sents=(it.s||[]).map(s=>esc(s).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>')).join('<br>');
+          const sents=(Array.isArray(it.s)?it.s:(it.s?[it.s]:[])).map(s=>esc(s).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>')).join('<br>');
           h+='<div class="pw-item"><a class="pw-t" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc(it.t)+'</a>'+
              '<div class="pw-s">'+sents+'</div>'+
              '<div class="pw-m">'+esc(it.f||'')+(it.d?' · '+esc(it.d):'')+' · 人民网</div></div>';
@@ -317,6 +320,7 @@ function loadPeopleCards(words){
         h+='</div>';
       }
       body.innerHTML=h;
+      }catch(e){ }
     });
 }
 function render(d){
