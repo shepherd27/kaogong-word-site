@@ -42,8 +42,12 @@ button:disabled{opacity:.5;cursor:default}
 .scene .lab{color:var(--sub);display:inline-block;min-width:66px;font-size:12px;vertical-align:top}
 .profile{background:#131922;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
 .profile+.profile{border-top:1px dashed var(--line)}
-.profile .phead{font-size:18px;font-weight:700;margin-bottom:8px}
+.profile .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px;font-weight:700;margin-bottom:8px}
+.profile .phead .pname{font-size:18px;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}
 .profile .phead span{font-size:11px;color:var(--sub);font-weight:400;border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.favbtn{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:16px;padding:3px 9px;font-size:12px;line-height:1.5;cursor:pointer;white-space:nowrap}
+.favbtn:hover{border-color:var(--acc);color:var(--fg)}
+.favbtn.on{color:#f0c674;border-color:#6b5320;background:rgba(240,198,116,.08)}
 .profile .pdef{display:flex;gap:8px;margin:4px 0 10px}
 .profile .pdef .lab,.profile .prow .lab{color:var(--sub);font-size:12px;min-width:58px;flex:none;padding-top:2px}
 .profile .pdeftext{font-size:14px;line-height:1.7;color:var(--fg)}
@@ -57,6 +61,12 @@ button:disabled{opacity:.5;cursor:default}
 .ex{border-left:2px solid var(--line);padding-left:9px;margin:6px 0;color:#c9d1db;font-size:12.5px}
 .ex.bad{border-left-color:var(--bad)}
 .ex .src{color:var(--sub);font-size:11px;display:block;margin-top:2px}
+.pw-item{border-left:2px solid var(--purple);padding:8px 0 8px 11px;margin:10px 0;font-size:13px}
+.pw-item .pw-t{font-weight:600;color:var(--fg);text-decoration:none;line-height:1.5}
+.pw-item .pw-t:hover{color:var(--acc);text-decoration:underline}
+.pw-item .pw-s{color:#c9d1db;margin:5px 0 0;font-size:12.5px;line-height:1.7}
+.pw-item .pw-m{color:var(--sub);font-size:11px;margin-top:4px}
+.pw-item mark{background:#3b2f66;color:#e6d9ff}
 .q{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:#121720}
 .q .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-bottom:8px;align-items:center}
 .badge{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid}
@@ -107,6 +117,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
   .wgrid{grid-template-columns:1fr}
   .wcard{padding:11px 13px}
   .wcard .w{font-size:16px}
+  .profile .phead .pname{font-size:16px}
+  .favbtn{padding:3px 8px;font-size:11px}
 }
 @media (max-width:560px){
   .wrap{padding:14px 12px calc(60px + env(safe-area-inset-bottom))}
@@ -145,12 +157,14 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 </div>
 <div class="tabs" id="viewTabs">
 <button class="tab on" data-v="search">检索</button>
+<button class="tab" data-v="fav">我的收藏 <b id="favCount">0</b></button>
 <button class="tab" data-v="lib">我的词库 <b id="libCount">0</b></button>
 </div>
 <div id="out"><div class="empty">等待检索…</div></div>
+<div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=20261129a"></script>
+<script src="shim.js?v=20261129b"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -211,8 +225,9 @@ function profileCard(w,s,c){
   const ctxText=ctx&&ctx.text?(ctx.text.length>180?ctx.text.slice(0,180)+'…':ctx.text):'';
   const ex=(s.examples||[]).find(e=>e.role==='correct')||(s.examples||[])[0];
   const sample=s.sampled||s.sample||0;
+  const fav=isFav(w);
   let h='<div class="profile">';
-  h+='<div class="phead">'+esc(w)+'</div>';
+  h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
   h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">题库解析未给出直接释义，可看下面的真题语境</span>')+(hasDef?'<div class="psrc">取自真题解析原话，未做人工改写</div>':'')+'</div></div>';
   h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
   h+='<div class="psub">抽样 '+sample+' 题内统计；数字为用到该搭配的题数，出现次数不同时会另标</div>';
@@ -270,6 +285,31 @@ function diffCard(diff){
   t+='</tbody></table></div>';
   return '<div class="card"><h3>近义词差异对照<span class="note" style="margin:0 0 0 8px;font-weight:400">全部取自真题解析与命中统计，不含模型臆断</span></h3>'+t+'</div>';
 }
+// 人民网语料卡片：异步逐词请求，高亮词条
+function loadPeopleCards(words){
+  const body=document.getElementById('pwBody');
+  if(!body||!words||!words.length)return;
+  loadPeopleCards.seq=(loadPeopleCards.seq||0)+1;
+  const seq=loadPeopleCards.seq;
+  Promise.all(words.map(w=>fetch('/api/people?q='+encodeURIComponent(w)).then(r=>r.json()).then(j=>({w,items:j.items||[]})).catch(()=>({w,items:[]}))))
+    .then(list=>{
+      if(seq!==loadPeopleCards.seq)return; // 已被更新的检索覆盖
+      const live=list.filter(x=>x.items.length);
+      if(!live.length){ body.innerHTML='<div class="muted" style="font-size:12.5px">这批词暂未收录人民网语料。</div>';return; }
+      let h='';
+      for(const {w,items} of live){
+        h+='<div class="pw-word"><div style="font-weight:700;font-size:14px;margin:14px 0 2px;color:var(--purple)">'+esc(w)+' <span class="muted" style="font-weight:400;font-size:11px">· '+items.length+' 条</span></div>';
+        for(const it of items){
+          const sents=(it.s||[]).map(s=>esc(s).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>')).join('<br>');
+          h+='<div class="pw-item"><a class="pw-t" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc(it.t)+'</a>'+
+             '<div class="pw-s">'+sents+'</div>'+
+             '<div class="pw-m">'+esc(it.f||'')+(it.d?' · '+esc(it.d):'')+' · 人民网</div></div>';
+        }
+        h+='</div>';
+      }
+      body.innerHTML=h;
+    });
+}
 function render(d){
   DATA=d; FILTER=null;
   lastWords=d.words||[];
@@ -279,6 +319,8 @@ function render(d){
 h+='<div class="card"><h3>词义速览<span class="note" style="margin:0 0 0 8px;font-weight:400">先看释义和高频用法，再看下面的统计与真题</span></h3>';
   for(const w of d.words) h+=profileCard(w, d.scenes[w]||{definitions:[],focus:'',domains:[],kaofa:[],examples:[],contexts:[],loseTo:[],sampled:0}, d.collocations[w]||{left:[],right:[]});
   h+='</div>';
+  // 人民网语料：异步加载，逐词填入
+  h+='<div class="card" id="pwCard"><h3>人民网语料 · 真实新闻用例<span class="note" style="margin:0 0 0 8px;font-weight:400">来自人民网公开报道，例句中的词条已高亮</span></h3><div id="pwBody"><div class="muted" style="font-size:12.5px">加载中…</div></div></div>';
   h+='<div class="card"><div class="chips">'+(d.words.map(w=>'<span class="chip">'+esc(w)+'</span>').join('')||'')+'</div>';
   h+='<div class="grid" style="margin-top:12px">';
   for(const w of d.words){
@@ -312,6 +354,7 @@ h+='<div class="card"><h3>词义速览<span class="note" style="margin:0 0 0 8px
   h+=qlist(d.questions,'all',d.words,null);
   h+='</div></div>';
   $('#out').innerHTML=h;
+  loadPeopleCards(d.words);
   $('#tabs').onclick=e=>{
     const b=e.target.closest('.tab'); if(!b)return;
     [...$('#tabs').children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
@@ -397,12 +440,16 @@ document.addEventListener('toggle',async e=>{
   }catch(err){ box.textContent='载入失败：'+err.message; box.dataset.full='0'; }
 },true);
 let HISTORY=[];
+let FAVORITES=[];
 let VIEW='search';
+let RETURN_VIEW='lib';
 function showView(v){
   VIEW=v;
   document.querySelectorAll('#viewTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
   document.getElementById('out').style.display=(v==='search'?'':'none');
+  document.getElementById('fav').style.display=(v==='fav'?'':'none');
   document.getElementById('lib').style.display=(v==='lib'?'':'none');
+  if(v==='fav')renderFav();
   if(v==='lib')renderLib();
 }
 async function loadHistory(){
@@ -412,6 +459,34 @@ async function loadHistory(){
     HISTORY=j.words||[];
     const c=document.getElementById('libCount'); if(c)c.textContent=HISTORY.length;
   }catch(e){}
+}
+async function loadFavorites(){
+  try{
+    const r=await fetch('/api/favorites');
+    const j=await r.json();
+    FAVORITES=j.words||[];
+    const c=document.getElementById('favCount'); if(c)c.textContent=FAVORITES.length;
+    refreshFavButtons();
+  }catch(e){}
+}
+function isFav(w){ return FAVORITES.some(x=>x.word===w); }
+function setFavBtn(b,on){
+  b.classList.toggle('on',on);
+  b.textContent=on?'★ 已收藏':'☆ 收藏';
+  b.title=(on?'取消收藏':'收藏')+'「'+b.dataset.fav+'」';
+}
+function refreshFavButtons(){
+  document.querySelectorAll('.favbtn').forEach(b=>setFavBtn(b,isFav(b.dataset.fav)));
+}
+async function toggleFavorite(w){
+  if(!w)return;
+  const on=isFav(w);
+  try{
+    const r=await fetch('/api/favorites?w='+encodeURIComponent(w),{method:on?'DELETE':'POST'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    await loadFavorites();
+    if(VIEW==='fav')renderFav();
+  }catch(e){ alert('收藏操作失败：'+e.message); }
 }
 function fmtDate(t){
   const d=new Date(t); const p=n=>(n<10?'0':'')+n;
@@ -441,8 +516,34 @@ function renderLib(){
   h+='</div>';
   box.innerHTML=h;
 }
+function renderFav(){
+  const box=document.getElementById('fav'); if(!box)return;
+  if(!FAVORITES.length){box.innerHTML='<div class="empty">还没有收藏，搜索后点词条右上角的「☆ 收藏」</div>';return;}
+  let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
+    '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词</span></div>'+
+    '<button id="clearFav">清空收藏</button></div>';
+  h+='<div class="wgrid">';
+  for(const it of FAVORITES){
+    const s=it.stats||{};
+    const l=(it.left||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+    const r=(it.right||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+    const dom=(it.domains&&it.domains[0])?it.domains[0].name:'';
+    const kao=(it.kaofa&&it.kaofa[0])?it.kaofa[0].name:'';
+    h+='<div class="wcard" data-w="'+esc(it.word)+'">'+
+      '<button class="wdel" data-favdel="'+esc(it.word)+'" title="取消收藏">×</button>'+
+      '<div class="w">★ '+esc(it.word)+'</div>'+
+      '<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>'+
+      '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
+      '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||'—')+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
+      '</div>';
+  }
+  h+='</div>';
+  box.innerHTML=h;
+}
 async function openWord(w,push){
   if(!w)return;
+  const from=VIEW;
+  if(push!==false && (from==='fav'||from==='lib')) RETURN_VIEW=from;
   const cur=history.state||{};
   const backTo=(push!==false)?(cur.w||null):(cur.prev||null);
   showView('search');
@@ -455,14 +556,15 @@ async function openWord(w,push){
     render(d);
     const bar=document.createElement('div');
     bar.className='backbar';
-    bar.innerHTML='<button id="backLib">← '+(backTo?'返回 '+esc(backTo):'返回词库')+'</button>';
+    bar.innerHTML='<button id="backLib">← '+(backTo?'返回 '+esc(backTo):(RETURN_VIEW==='fav'?'返回我的收藏':'返回词库'))+'</button>';
     document.getElementById('out').insertBefore(bar,document.getElementById('out').firstChild);
     document.getElementById('backLib').onclick=()=>{
       if(history.state && history.state.w)history.back();
-      else { if(location.hash)history.replaceState(null,'',location.pathname); showView('lib'); }
+      else { if(location.hash)history.replaceState(null,'',location.pathname); showView(RETURN_VIEW); }
     };
     if(push!==false && location.hash!=='#w='+encodeURIComponent(w))history.pushState({w:w,prev:backTo},'','#w='+encodeURIComponent(w));
     await loadHistory();
+    await loadFavorites();
   }catch(e){
     document.getElementById('out').innerHTML='<div class="empty">出错：'+esc(e.message)+'</div>';
   }
