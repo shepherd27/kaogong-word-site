@@ -2,7 +2,9 @@
   'use strict';
 
   var HKEY = 'wordHistoryV1';
+  var FAVKEY = 'wordFavoritesV1';
   var HISTORY = loadHistory();
+  var FAVORITES = loadFavorites();
 
   function loadHistory() {
     try {
@@ -14,18 +16,44 @@
   function saveHistory() {
     try { localStorage.setItem(HKEY, JSON.stringify(HISTORY)); } catch (e) {}
   }
+  function loadFavorites() {
+    try {
+      var j = JSON.parse(localStorage.getItem(FAVKEY) || 'null');
+      if (j && j.words && typeof j.words === 'object') return j;
+    } catch (e) {}
+    return { words: {} };
+  }
+  function saveFavorites() {
+    try { localStorage.setItem(FAVKEY, JSON.stringify(FAVORITES)); } catch (e) {}
+  }
+  function addFavorite(w) {
+    if (!w) return;
+    var h = HISTORY.words[w] || {
+      word: w, last: Date.now(), stats: {}, left: [], right: [],
+      domains: [], kaofa: [], senti: { neg: 0, pos: 0, neu: 0 }
+    };
+    var prev = FAVORITES.words[w];
+    FAVORITES.words[w] = Object.assign({}, h, { word: w, added: (prev && prev.added) || Date.now() });
+    saveFavorites();
+  }
+  function removeFavorite(w) {
+    if (w) delete FAVORITES.words[w];
+    else FAVORITES = { words: {} };
+    saveFavorites();
+  }
 
   var ROWS = null, HAYS = null, BY_ID = null, DATA_PROMISE = null;
   var HIT_CACHE = new Map();
 
   function recordSearch(data, scope, bump) {
   const now = Date.now();
+  let favChanged = false;
   for (const w of data.words || []) {
     const st = data.stats[w] || {};
     const co = data.collocations[w] || { left: [], right: [] };
     const sc = data.scenes[w] || {};
     const prev = HISTORY.words[w];
-    HISTORY.words[w] = {
+    const entry = {
       word: w,
       count: bump ? (((prev && prev.count) || 0) + 1) : ((prev && prev.count) || 1),
       first: (prev && prev.first) || now,
@@ -47,8 +75,15 @@
       kaofa: (sc.kaofa || []).slice(0, 3),
       senti: sc.sentiment || { neg: 0, pos: 0, neu: 0 }
     };
+    HISTORY.words[w] = entry;
+    const fav = FAVORITES.words[w];
+    if (fav) {
+      FAVORITES.words[w] = Object.assign({}, entry, { added: fav.added || entry.last });
+      favChanged = true;
+    }
   }
   saveHistory();
+  if (favChanged) saveFavorites();
 }
 
   const DOMAINS = [
@@ -737,6 +772,22 @@ function mdReport(data, rawQ) {
   lines.push('- ');
   lines.push('');
   lines.push(`> 统计：${data.words.map((w) => `${w} 命中${data.stats[w].total}题／抽样${data.stats[w].sampled}题(正确项${data.stats[w].asCorrect}/干扰项${data.stats[w].asDistractor})`).join('；')}`);
+  // 人民网语料
+  var anyPeople = false;
+  for (const w of data.words) {
+    const items = peopleFor(w) || [];
+    if (!items.length) continue;
+    anyPeople = true;
+    lines.push('');
+    lines.push('## 人民网语料 · ' + w);
+    for (const it of items) {
+      lines.push('');
+      lines.push('### [' + it.t + '](' + it.u + ')');
+      for (const s of (it.s || [])) lines.push('> ' + s);
+      lines.push('> —— ' + (it.f || '') + (it.d ? ' · ' + it.d : '') + ' · 人民网');
+    }
+  }
+  if (anyPeople) lines.push('', '> 人民网语料为公开报道，版权归原作者所有，仅供个人学习。');
   return lines.join('\n');
 }
 
@@ -1017,6 +1068,34 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
 
+  /* ---------- 人民网语料包（搜词时展示真实新闻例句） ---------- */
+  var PEOPLE_IDB = 'people-corpus:v1';
+  var PEOPLE_VER = '20261129b';
+  var PEOPLE = null; // { word: [{t,u,s,f,d}] }
+  function peopleUrls() {
+    var local = 'data/people-corpus.json.gz?v=' + encodeURIComponent(PEOPLE_VER);
+    if (isGhPages()) {
+      return [local].concat(cdnHosts(PEOPLE_VER).map(function (u) {
+        return u.replace('words.json.gz', 'people-corpus.json.gz');
+      }));
+    }
+    return [local];
+  }
+  function loadPeopleCorpus() {
+    return idbGet(PEOPLE_IDB).then(function (cached) {
+      if (cached) { try { PEOPLE = JSON.parse(cached).words || null; } catch (e) {} return; }
+      return fetchWhole(peopleUrls(), null).then(function (text) {
+        try { PEOPLE = JSON.parse(text).words || null; } catch (e) {}
+        idbSet(PEOPLE_IDB, text);
+      }).catch(function () { /* 语料包失败不影响主库 */ });
+    }).catch(function () {});
+  }
+  function peopleFor(word) {
+    if (!PEOPLE) return [];
+    var w = String(word || '').trim();
+    return PEOPLE[w] || [];
+  }
+
   function loadData() {
     var version = '1';
     var bytes = 0;
@@ -1027,7 +1106,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleCorpus).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1048,7 +1127,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleCorpus).then(function () { hideLoad(); });
       });
     });
   }
@@ -1076,6 +1155,22 @@ function mdReport(data, rawQ) {
 
   function handleApi(u, init) {
     var p = u.pathname;
+    if (p === '/api/favorites') {
+      var favMethod = String((init && init.method) || 'GET').toUpperCase();
+      var favWord = u.searchParams.get('w') || '';
+      if (favMethod === 'POST') {
+        if (!favWord) return Promise.resolve(jsonRes({ error: '缺少 w 参数' }, 400));
+        addFavorite(favWord);
+        return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length, word: FAVORITES.words[favWord] }));
+      }
+      if (favMethod === 'DELETE') {
+        removeFavorite(favWord);
+        return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length }));
+      }
+      var favList = Object.keys(FAVORITES.words).map(function (k) { return FAVORITES.words[k]; });
+      favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
+      return Promise.resolve(jsonRes({ count: favList.length, words: favList }));
+    }
     if (p === '/api/history') {
       var method = String((init && init.method) || 'GET').toUpperCase();
       if (method === 'DELETE') {
@@ -1102,6 +1197,11 @@ function mdReport(data, rawQ) {
         var wd = runSearch(word, 'verbal');
         recordSearch(wd, 'verbal', false);
         return jsonRes(wd);
+      }
+      if (p === '/api/people') {
+        var pw = (u.searchParams.get('q') || '').trim();
+        if (!pw) return jsonRes({ items: [] });
+        return jsonRes({ items: peopleFor(pw) || [] });
       }
       if (p === '/api/analysis') {
         var id = Number(u.searchParams.get('id'));
@@ -1163,6 +1263,7 @@ function mdReport(data, rawQ) {
     ensureData: ensureData,
     search: function (q) { return runSearch(q, 'verbal'); },
     md: function (q) { return mdReport(runSearch(q, 'verbal'), q); },
+    people: function (w) { return peopleFor(w); },
     rows: function () { return ROWS; },
     chunked: downloadChunked,
     whole: fetchWhole
