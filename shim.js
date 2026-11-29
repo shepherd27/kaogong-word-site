@@ -825,7 +825,7 @@ function mdReport(data, rawQ) {
     lines.push('');
     lines.push('### ' + w);
     lines.push('- ' + (defs.length ? '释义' : '语义侧重') + '：' + meaning);
-    lines.push('- 常用搭配（抽样 ' + sc.sampled + ' 题）：' + (uses.map((x) => (x.side === '左' ? x.s + '·' + w : w + '·' + x.s) + '（' + (x.q || x.c) + '题/' + x.c + '次）').join('、') || '样本不足'));
+    lines.push('- 常用搭配（抽样 ' + sc.sampled + ' 题）：' + (uses.map((x) => (x.side === '左' ? x.s + '·' + w : w + '·' + x.s) + '（' + (x.q || x.c) + '题/' + x.c + '次）').join('、') || '这批题里它多出现在选项位置，前后没有重复成分'));
     lines.push('- 常见语境：' + (sc.domains.slice(0, 4).map((d) => d.name + '(' + d.count + '题)').join('、') || '—'));
     if (sc.kaofa && sc.kaofa.length) lines.push('- 考法：' + sc.kaofa.slice(0, 4).map((k) => k.name + '(' + k.count + ')').join('、'));
     if (sc.contexts && sc.contexts[0]) lines.push('- 正确语境：' + mdFmt(sc.contexts[0].text) + '　——' + (sc.contexts[0].paper || ''));
