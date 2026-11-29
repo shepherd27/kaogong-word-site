@@ -164,7 +164,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=20261129e"></script>
+<script src="shim.js?v=20261129f"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,7 +239,7 @@ function profileCard(w,s,c){
   h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
   h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">题库解析未给出直接释义，可看下面的真题语境</span>')+(hasDef?'<div class="psrc">取自真题解析原话，未做人工改写</div>':'')+'</div></div>';
   h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
-  h+='<div class="psub">抽样 '+sample+' 题内统计；只取题干和材料里的真实语境（不取解析里对选项的引用），搭配取词旁 2–4 字，优先取反复出现的完整词组；只列 2 题以上重复的，没到门槛的会标出原句里的一次性用法</div>';
+  h+='<div class="psub">抽样 '+sample+' 题内统计；只取题干与材料里的真实语境，搭配成分先过常用词表（不是词的半截字直接剔除），再取贴词的 2–4 字完整词组；只列 2 题以上重复的，未达门槛的标出一次性用法</div>';
   h+='<div class="prow"><span class="lab">常见语境</span><div class="chips">'+dom+'</div></div>';
   if(kao) h+='<div class="prow"><span class="lab">考法</span><div class="chips">'+kao+'</div></div>';
   if(lose) h+='<div class="prow"><span class="lab">常输给</span><div class="chips">'+lose+'</div></div>';
