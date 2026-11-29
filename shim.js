@@ -148,7 +148,7 @@ const PREP_ONE = /[被把将对向给为以于从自]/;
 const POSTN_ONE = /[后前时中上下里外期间内]/;
 const QUOTE = /[“”「」‘’"'＂]/;
 // 主语、时间状语这类成分重复得多，但不算这个词的搭配
-const NOISE_USE = /^(?:人们|我们|他们|大家|我国|国家|社会|政府|企业|单位|群众|个人|目前|近年|当前|如今|现在|未来|过去|同时|此外|因此|但是|然而|并且|以及|各种|一些|许多|相关|有关|方面|问题|情况|现象|工作|事情|过程中|基础上|程度上|一个|一种|一项|一批|一类|这个|那个|这种|那种|这些|那些|每个|各个|任何|所有|整个|其中|之一)$/;
+const NOISE_USE = /^(?:人们|我们|他们|大家|我国|国家|社会|政府|企业|单位|群众|个人|目前|近年|当前|如今|现在|未来|过去|同时|此外|因此|但是|然而|并且|以及|各种|一些|许多|相关|有关|方面|问题|情况|现象|工作|事情|过程中|基础上|程度上|一个|一种|一项|一批|一类|这个|那个|这种|那种|这些|那些|每个|各个|任何|所有|整个|其中|之一|比喻|形容|意在|指的是|表示|强调|说明|用来|指代|含贬义|含褒义|词语|此处|句中|语境|选项|正确答案|语义|释义|原文)$/;
 
 function sideBuf(text, i, side, max) {
   max = max || 4;
@@ -194,6 +194,13 @@ function collectCollocations(texts, word, leftMap, rightMap, qid, opts, corpus, 
     return v;
   };
   const isOpt = (s) => Array.isArray(opts) && opts.some((o) => String(o).trim() === s);
+  // 常用词表校验：整串得是词，内部每个二字组也得是词，防止切出「果被」「到有效」「明星天」这种半截
+  const lexOk = (s) => {
+    if (!LEXICON) return true;
+    if (!(LEXICON[s] > 0)) return false;
+    for (let k = 0; k + 2 <= s.length; k++) if (!(LEXICON[s.slice(k, k + 2)] > 0)) return false;
+    return true;
+  };
 
   // 打分选词：2–4 字全部当候选，贴词的加权；3/4 字额外要求「内部没有断点、
   // 整串频次不低于相邻 2 字组」，这样「互联网」能取三字，「得到有」「到有效」这类拼不起来的会被淘汰。
@@ -204,7 +211,7 @@ function collectCollocations(texts, word, leftMap, rightMap, qid, opts, corpus, 
     for (let a = 0; a < n; a++) {
       for (let L = 2; L <= Math.min(4, n - a); L++) {
         const s = buf.slice(a, a + L);
-        if (isOpt(s)) continue;
+        if (isOpt(s) || !lexOk(s)) continue;
         const g = gcount(s);
         if (g < 2) continue;
         if (L >= 3) {
@@ -221,6 +228,17 @@ function collectCollocations(texts, word, leftMap, rightMap, qid, opts, corpus, 
         if (score > bs) { bs = score; best = s; }
       }
     }
+    // 贴词侧若能凑成更长的词表词（「互联」→「互联网」），且语料里真出现过，优先用长词
+    if (best && best.length === 2) {
+      const bg = gcount(best);
+      for (let L = 4; L >= 3; L--) {
+        if (L > n) continue;
+        const s2 = side === 'left' ? buf.slice(n - L) : buf.slice(0, L);
+        if (s2.length !== L || !lexOk(s2) || isOpt(s2)) continue;
+        const g2 = gcount(s2);
+        if (g2 >= 1 && g2 * 2 >= bg) { best = s2; break; }
+      }
+    }
     return best;
   };
 
@@ -230,7 +248,7 @@ function collectCollocations(texts, word, leftMap, rightMap, qid, opts, corpus, 
     let best = '', bg = 0;
     for (let a = 0; a + 2 <= n; a++) {
       const s = buf.slice(a, a + 2);
-      if (NOISE_USE.test(s) || isOpt(s)) continue;
+      if (NOISE_USE.test(s) || isOpt(s) || !lexOk(s)) continue;
       const g = gcount(s);
       const near = side === 'left' ? (a + 2 === n) : (a === 0);
       if (g >= 3 && (g > bg || (g === bg && near))) { bg = g; best = s; }
@@ -1206,6 +1224,29 @@ function mdReport(data, rawQ) {
     return PEOPLE[w] || [];
   }
 
+  /* ---------- 常用词表（判断取出来的字组是不是一个词，避免半截字） ---------- */
+  var LEX_IDB = 'lexicon:v1';
+  var LEX_VER = '20261129a';
+  var LEXICON = null;
+  function lexUrls() {
+    var local = 'data/lexicon.json.gz?v=' + encodeURIComponent(LEX_VER);
+    if (isGhPages()) {
+      return [local].concat(cdnHosts(LEX_VER).map(function (u) {
+        return u.replace('words.json.gz', 'lexicon.json.gz');
+      }));
+    }
+    return [local];
+  }
+  function loadLexicon() {
+    return idbGet(LEX_IDB).then(function (cached) {
+      if (cached) { try { LEXICON = JSON.parse(cached).w || null; } catch (e) {} return; }
+      return fetchWhole(lexUrls(), null).then(function (text) {
+        try { LEXICON = JSON.parse(text).w || null; } catch (e) {}
+        idbSet(LEX_IDB, text);
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+
   function loadData() {
     var version = '1';
     var bytes = 0;
@@ -1216,7 +1257,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleCorpus).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleCorpus).then(loadLexicon).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1237,7 +1278,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleCorpus).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleCorpus).then(loadLexicon).then(function () { hideLoad(); });
       });
     });
   }
