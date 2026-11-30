@@ -1197,12 +1197,12 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 人民网语料（分片包：查询时只拉命中的那一片，别整包拖 945KB） ---------- */
-  var PEOPLE_VER = '20261130a';
-  var PEOPLE_N = 32;
+  var PEOPLE_VER = '20261130b';
+  var PEOPLE_N = 64;
   var PEOPLE_IDX = null;   // { word: 分片号 }
   var PEOPLE_SHARD = {};   // 分片号 -> { word: [{t,u,s,f,d}] }
-  var PEOPLE_IDX_IDB = 'people-idx:v6';
-  var PEOPLE_SHARD_IDB = 'people-shard:v6:';
+  var PEOPLE_IDX_IDB = 'people-idx:v7';
+  var PEOPLE_SHARD_IDB = 'people-shard:v7:';
   function peopleUrlList(file) {
     var local = 'data/people/' + file + '.json.gz?v=' + encodeURIComponent(PEOPLE_VER);
     if (isGhPages()) {
