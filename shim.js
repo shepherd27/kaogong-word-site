@@ -1197,7 +1197,7 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 人民网语料（分片包：查询时只拉命中的那一片，别整包拖 945KB） ---------- */
-  var PEOPLE_VER = '202612020630';
+  var PEOPLE_VER = '202612030631';
   var PEOPLE_N = 64;
   var PEOPLE_IDX = null;   // { word: 分片号 }
   var PEOPLE_SHARD = {};   // 分片号 -> { word: [{t,u,s,f,d}] }
