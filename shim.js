@@ -1441,12 +1441,15 @@ function mdReport(data, rawQ) {
         removeFavorite(favWord);
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length }));
       }
-      var favList = Object.keys(FAVORITES.words).map(function (k) {
-        var it = FAVORITES.words[k] || {};
-        return Object.assign({}, it, { word: k, def: MEAN ? (MEAN[k] || '') : (it.def || '') });
+      // 等题库/词典就绪再返回，否则释义只能拿到历史里存的旧文本
+      return ensureData().catch(function () {}).then(function () {
+        var favList = Object.keys(FAVORITES.words).map(function (k) {
+          var it = FAVORITES.words[k] || {};
+          return Object.assign({}, it, { word: k, def: MEAN ? (MEAN[k] || '') : (it.def || '') });
+        });
+        favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
+        return jsonRes({ count: favList.length, words: favList });
       });
-      favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
-      return Promise.resolve(jsonRes({ count: favList.length, words: favList }));
     }
     if (p === '/api/history') {
       var method = String((init && init.method) || 'GET').toUpperCase();
