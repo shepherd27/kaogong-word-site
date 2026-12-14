@@ -1408,7 +1408,7 @@ function mdReport(data, rawQ) {
   var DICT_IDB = 'dict:v3:';
   var DICT_SHARD = {};      // 片号 -> {词: 释义}
   var ODEF = {};            // 已查到的在线释义（持久化，越用越全）
-  var ODEF_IDB = 'odef:v1';
+  var ODEF_IDB = 'odef:v2';
   var ODEF_DIRTY = false;
 
   function loadOdef() {
