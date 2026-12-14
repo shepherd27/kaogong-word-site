@@ -204,7 +204,20 @@ function shortMeaning(s,w){
 }
 function profileCard(w,s,c){
   const dict=(s.dict||'').trim();
-  const defs=[...new Set((s.definitions||[]).map(e=>e.clean?e.text:shortMeaning(e.text,w)).filter(Boolean))].slice(0,2);
+  const dnorm=t=>String(t||'').replace(/^(?:是指|指的是|指|意为|意思是|形容|比喻|表示|即)/,'').replace(/[，,。；;、\s]/g,'');
+  const defs=(function(){
+    const seen=[];
+    for(const e of (s.definitions||[])){
+      const t=e.clean?e.text:shortMeaning(e.text,w);
+      if(!t) continue;
+      const k=dnorm(t);
+      if(!k) continue;
+      if(seen.some(x=>x.k===k || (k.length>6 && x.k.length>6 && (x.k.includes(k)||k.includes(x.k))))) continue;
+      seen.push({t,k});
+      if(seen.length>=2) break;
+    }
+    return seen.map(x=>x.t);
+  })();
   const focus=s.focus?shortMeaning(s.focus,w):'';
   const hasDef=defs.length>0;
   const hasDict=!!dict;
