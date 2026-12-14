@@ -1447,7 +1447,7 @@ function mdReport(data, rawQ) {
       }
       var favList = Object.keys(FAVORITES.words).map(function (k) {
         var it = FAVORITES.words[k] || {};
-        return Object.assign({}, it, { word: k, def: (MEAN && MEAN[k]) || it.def || '' });
+        return Object.assign({}, it, { word: k, def: MEAN ? (MEAN[k] || '') : (it.def || '') });
       });
       favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
       return Promise.resolve(jsonRes({ count: favList.length, words: favList }));
