@@ -391,6 +391,25 @@ const DEF_META_ANY = /(?:在此|此处|这项|该项|都侧重|对比可知|不�
 
 // 从解析里抽出干净的一条释义：只留「指…／比喻…」之后的定义性小句，
 // 一碰到语境评价（符合文意、与…不符、当选、排除…）就截断。
+function tidyDef(s) {
+  // 去掉分号串联里近乎重复的片段："指阻止、使停止；指阻止" -> "指阻止、使停止"
+  var segs = String(s || '').split(/[；;]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (segs.length < 2) return String(s || '').trim();
+  var core = function (x) {
+    return x.replace(/^(?:泛指|指的是|是指|指|即|谓|形容|表示|用来|用以)/, '').replace(/[，,。、：:\s]/g, '');
+  };
+  var kept = [], prev = '';
+  for (var i = 0; i < segs.length; i++) {
+    var c = core(segs[i]);
+    if (!c) continue;
+    if (prev && (prev.indexOf(c) >= 0 || c.indexOf(prev) >= 0)) continue;
+    kept.push(segs[i]);
+    prev = prev && prev.length >= c.length ? prev : (prev + c).slice(-Math.max(prev.length, c.length) - 6);
+    prev = prev || c;
+    prev = kept.join('').replace(/[，,。、：:\s]/g, '').replace(/^(?:泛指|指的是|是指|指|即|谓|形容|表示|用来|用以)/, '');
+  }
+  return kept.join('；');
+}
 function defOf(s, w) {
   const t0 = String(s || '');
   let pos = -1;
@@ -420,7 +439,7 @@ function defOf(s, w) {
   let out = keep.join('，').replace(/^[，,；;、\s]+|[，,；;、\s]+$/g, '');
   if (!out) return '';
   if (out.length > 70) out = out.slice(0, 70).replace(/[，,；;、\s]+$/, '') + '…';
-  return lead + out;
+  return tidyDef(lead + out);
 }
 
 function isDefinition(s, w) {
@@ -792,7 +811,7 @@ function runSearch(rawQ, scope) {
       loseTo: [...scene.loseTo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => ({ s, c })),
       contexts: dedupeList(scene.contexts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
       contrasts: dedupeList(scene.contrasts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
-      dict: (MEAN && MEAN[w]) || '',
+      dict: tidyDef((MEAN && MEAN[w]) || ''),
       definitions: dedupeList(scene.defs, (x) => x.text.slice(0, 30), 2),
       examples
     };
