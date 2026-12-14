@@ -168,6 +168,26 @@
     timer = setTimeout(function () { if (dirty) syncNow(true).catch(function () {}); }, 6000);
   }
 
+  function download() {
+    var d = new Date(), n = '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+    var blob = new Blob([JSON.stringify(snapshot(), null, 1)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '逻辑填空-收藏备份-' + n + '.json';
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+  }
+  function restoreFile(file) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var j; try { j = JSON.parse(fr.result); } catch (e) { return alertBox('文件不是有效备份'); }
+      var r = merge(snapshot(), j || {});
+      setStatus('已导入 · 共 ' + r.count + ' 个词');
+      location.reload();
+    };
+    fr.readAsText(file);
+  }
+
   /* ---------- 界面 ---------- */
   var btn, modal, statusEl;
   function setStatus(t, err) {
@@ -183,6 +203,12 @@
       + '<div style="color:#9aa4b2;font-size:12px;margin-bottom:12px">用你自己的 GitHub 私有 Gist 存一份收藏快照：换电脑、换浏览器、清缓存都不丢。令牌只存在本机，不会上传到别处。</div>'
       + '<div id="syncBody"></div>'
       + '<div id="syncStatus" style="color:#9aa4b2;font-size:12px;margin-top:10px"></div>'
+      + '<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;border-top:1px solid #242c36;padding-top:12px">'
+      + '<span style="color:#9aa4b2;font-size:12px">不想给令牌？</span>'
+      + '<button id="syncDump" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">导出备份</button>'
+      + '<button id="syncLoad" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">导入备份</button>'
+      + '<input id="syncFile" type="file" accept=".json" style="display:none">'
+      + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">'
       + '<button id="syncClose" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:8px 14px;cursor:pointer">关闭</button>'
       + '</div></div></div>';
@@ -224,6 +250,9 @@
       };
     }
     statusEl = document.getElementById('syncStatus');
+    document.getElementById('syncDump').onclick = download;
+    document.getElementById('syncLoad').onclick = function () { document.getElementById('syncFile').click(); };
+    document.getElementById('syncFile').onchange = function (e) { if (e.target.files[0]) restoreFile(e.target.files[0]); };
     var c2 = cfg();
     setStatus(c2.token ? (c2.enabled ? '云同步已开启' : '云同步已关闭') : '未开启云同步');
   }
