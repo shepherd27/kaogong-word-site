@@ -163,7 +163,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141546"></script>
+<script src="shim.js?v=202612141549"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -540,6 +540,7 @@ function renderLib(){
       '<button class="wdel" data-del="'+esc(it.word)+'" title="删除">×</button>'+
       '<div class="w">'+esc(it.word)+'</div>'+
       '<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>'+
+      (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
       '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
       '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||'—')+'</span><span>'+fmtDate(it.last)+' · '+(it.count||1)+' 次</span></div>'+
       '</div>';
