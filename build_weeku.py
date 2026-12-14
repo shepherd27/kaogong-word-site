@@ -1,0 +1,193 @@
+# -*- coding: utf-8 -*-
+"""把粉笔逻辑填空错题里的「选错辨析」抽出来，写成线上可直接读的 data/weeku/<date>.json
+
+用法: python3 build_weeku.py 2026-12-14 [fenbi_dir]
+输入: <fenbi_dir>/<YYYYMMDD>-clean.json   (postprocess 产物, 9 题)
+      <fenbi_dir>/stems-<YYYYMMDD>.json  (重抓的完整题干, 含 [[B]] 空位标记)
+输出: data/weeku/<date>.json + data/weeku/index.json
+"""
+import json, os, re, sys, time
+from datetime import datetime
+
+BLANK = re.compile(r'\[\[B\]\]')
+CIRCLED = '①②③④⑤⑥⑦⑧⑨'
+
+# 逐空辨析提示（key: ex|题号|空序）。新的一天没有提示时留空，页面会退化为「考点 + 正误」。
+NOTES = {
+    '1_3e_2ktn9e9|6|1': '“静静”是语气副词，先判“持续性”再判“高度”：伫立＝长时间站立，矗立只表高耸。',
+    '1_3e_2ktn9e9|15|1': '衔接＝顺次相连（物与物）；对接＝两端精准匹配需求，“主动对接产业链”是固定说法。',
+    '1_3e_2ktn9e9|15|2': '同频共振＝两端状态协同，主语是“产与教”；一举两全＝一个举措兼顾两面，主语是“举措”。',
+    '1_3e_2ktfv8j|2|1': '配套＝与公示相配合的机制（横向配套）；后续＝时间上的先后，不指向配合关系。',
+    '1_3e_2ktfv8j|2|2': '“但___的是”后接的是对事实的确认（有益实践、坚实一步），选毋庸置疑；振奋人心是鼓动情绪。',
+    '1_3e_2ktfv8j|2|3': '护航＝保障发展；探索与后文“迈出坚实一步”语义重复。',
+    '1_3e_2ktfv8j|8|1': '严谨＝流程严密有序（褒），与“营造智慧”同向；固定＝一成不变，与后文“创新精神”撞车。',
+    '1_3e_2ktfv8j|8|2': '墨守成规＝固守旧规矩不肯改；泥古不化贬义更重且限定“拘泥古法”，此处只否定“死守”。',
+    '1_3e_2ktfv8j|9|1': '以假乱真＝真假难辨，正对图灵测试；滥竽充数含“无本领冒充”的强贬义，与“答案是肯定的”相反。',
+    '1_3e_2ktfv8j|9|2': '空前有“无法”，须填 AI 做不到的事：掌握（真正理解）≠ 模仿（AI 恰能做到）。',
+    '1_3e_2kte484|1|1': '青黄不接＝人才新老断层，对象是“人”；难以为继的对象是事业、局面、资金。',
+    '1_3e_2kte484|3|1': '“骨骼”只配僵化；流失是“有用的东西散失”，属生理概念，与骨骼错配。',
+    '1_3e_2kte484|3|2': '整段是贬义批评（囚笼、战车、冷冰冰），凋敝＝衰败困苦，力度够；停滞是中性词。',
+    '1_3e_2kte484|6|1': '肆意＝不顾一切、任性而为，正对“破坏生态环境”；盲目力度不足，只表“没规划”。',
+    '1_3e_2kte484|6|2': '反义并列：前句“过度作为”，后句须“不作为”，敷衍了事；因陋就简是“将就条件”，与后文同向而非反义。',
+    '1_3e_2ktaufd|2|1': '感召＝正向引领，“文化感召力”是固定搭配；感染只是情绪传染，层面不对。',
+    '1_3e_2ktaufd|2|2': '“唯一没有中断的中华文明”是固定表述。',
+    '1_3e_2ktaufd|2|3': '“璀璨厚重的中华文化”是固定表述。',
+}
+
+
+def split_words(s):
+    return [w for w in re.split(r'[\s，、]+', s.strip()) if w]
+
+
+def load_stem_map(stems_path):
+    """返回 {(ex, no): (题干带 [[B]] 的材料文本, 选项文本 list)}"""
+    out = {}
+    if not os.path.exists(stems_path):
+        return out
+    data = json.load(open(stems_path, encoding='utf-8'))
+    for ex, rows in data.items():
+        for r in rows:
+            lines = [l.strip() for l in (r.get('stem') or '').split('\n') if l.strip()]
+            if not lines:
+                continue
+            # 材料行 = 含空位标记(隐形空格 [[B]] 或 空括号（    ）) 且最长的一行，排除指导语
+            cand = [l for l in lines
+                    if not re.match(r'^(依次)?填入', l)
+                    and ('[[B]]' in l or re.search(r'（[\s\u3000]{1,}）', l))]
+            if not cand:
+                cand = [max([l for l in lines if not re.match(r'^(依次)?填入', l)] or lines, key=len)]
+            material = max(cand, key=len)
+            # 空括号也当空位，先统一成 [[B]]
+            material = re.sub(r'（[\s\u3000]{1,}）', '[[B]]', material)
+            out[(ex, r.get('no', '').rstrip('.'))] = material
+    return out
+
+
+def build(date_str, fenbi_dir, out_dir):
+    d = datetime.strptime(date_str, '%Y-%m-%d')
+    tag = d.strftime('%Y%m%d')
+    clean = json.load(open(os.path.join(fenbi_dir, '%s-clean.json' % tag), encoding='utf-8'))
+    stems = load_stem_map(os.path.join(fenbi_dir, 'stems-%s.json' % tag))
+
+    pairs = []
+    idx = 0
+    for q in clean.get('questions', []):
+        ex = q['ex']
+        no = str(q.get('no', '')).rstrip('.')
+        kind = q.get('kind', '')
+        kp = q.get('point', '')
+        names = ['A', 'B', 'C', 'D']
+        otexts = q.get('opts') or []
+        if len(otexts) != 4:
+            continue
+        optwords = [split_words(t) for t in otexts]
+        nblank = max(len(w) for w in optwords)
+        ci = names.index(q['correct'].strip().upper()) if q['correct'].strip().upper() in names else -1
+        mi = names.index(q['mine'].strip().upper()) if str(q.get('mine', '')).strip().upper() in names else -1
+        if ci < 0:
+            continue
+
+        material = stems.get((ex, no)) or ''
+        if not material:
+            material = re.sub(r'(依次填入|填入)[^。]*$', '', q.get('stem', '')).strip()
+            material = re.sub(r'\s+', '[[B]]', material)
+
+        # 空位编号
+        cnt = [0]
+        def rep(m):
+            i = cnt[0]; cnt[0] += 1
+            return '___%s___' % (CIRCLED[i] if i < len(CIRCLED) else str(i + 1))
+        shown = BLANK.sub(rep, material)
+        if cnt[0] < nblank:   # 材料里标记不足，用末尾补
+            shown += ' ' + ' '.join('___%s___' % (CIRCLED[i] if i < len(CIRCLED) else str(i + 1))
+                                    for i in range(cnt[0], nblank)) + '　'
+        blanks_marked = cnt[0] if cnt[0] >= nblank else nblank
+
+        for b in range(nblank):
+            if b >= len(optwords[ci]) or (mi >= 0 and b >= len(optwords[mi])):
+                continue
+            w = optwords[ci][b]
+            alt = optwords[mi][b] if mi >= 0 else ''
+            if not w or (alt == w):
+                continue
+            idx += 1
+            pairs.append({
+                'id': '%s-%d' % (tag, idx),
+                'q': ex,
+                'no': int(no) if no.isdigit() else no,
+                'noLabel': no + '.',
+                'kind': kind,
+                'kp': kp,
+                'blank': b + 1,
+                'blanks': blanks_marked,
+                'w': w,
+                'alt': alt,
+                'opts': [o[b] if b < len(o) else '' for o in optwords],
+                'correctIdx': q['correct'].strip().upper(),
+                'mineIdx': str(q.get('mine', '')).strip().upper(),
+                'stem': shown,
+                'note': NOTES.get('%s|%s|%d' % (ex, no, b + 1), ''),
+                'rate': q.get('rate', ''),
+                'tsec': q.get('tsec', 0),
+                'source': q.get('source', ''),
+            })
+
+    if not pairs:
+        raise SystemExit('没有抽到辨析对，检查输入')
+
+    words = {}
+    for p in pairs:
+        for role, w in (('correct', p['w']), ('chosen', p['alt'])):
+            if not w:
+                continue
+            it = words.setdefault(w, {'word': w, 'correct': 0, 'chosen': 0, 'pairs': []})
+            it[role] += 1
+            it['pairs'].append(p['id'])
+
+    os.makedirs(out_dir, exist_ok=True)
+    day = {
+        'date': date_str,
+        'weekday': ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][d.weekday()],
+        'label': '粉笔 · 言语专项（%d 题）' % len(clean.get('questions', [])),
+        'pairs': pairs,
+        'words': sorted(words.values(), key=lambda x: (-(x['correct'] + x['chosen']), x['word'])),
+        'built': time.strftime('%Y-%m-%d %H:%M'),
+        'ver': tag + time.strftime('%H%M'),
+    }
+    fp = os.path.join(out_dir, date_str + '.json')
+    json.dump(day, open(fp, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+    # 重建索引
+    days = []
+    for f in sorted(os.listdir(out_dir)):
+        m = re.match(r'^(\d{4}-\d{2}-\d{2})\.json$', f)
+        if not m:
+            continue
+        try:
+            j = json.load(open(os.path.join(out_dir, f), encoding='utf-8'))
+        except Exception:
+            continue
+        days.append({
+            'd': m.group(1),
+            'weekday': j.get('weekday', ''),
+            'label': j.get('label', ''),
+            'pairs': len(j.get('pairs', [])),
+            'words': len(j.get('words', [])),
+        })
+    days.sort(key=lambda x: x['d'], reverse=True)
+    index = {'ver': time.strftime('%Y%m%d%H%M'), 'days': days,
+             'totalPairs': sum(x['pairs'] for x in days),
+             'totalWords': sum(x['words'] for x in days)}
+    json.dump(index, open(os.path.join(out_dir, 'index.json'), 'w', encoding='utf-8'),
+              ensure_ascii=False, separators=(',', ':'))
+
+    print('OK %s: %d 组辨析 / %d 个词 / 累计 %d 天 %d 组'
+          % (date_str, len(pairs), len(words), len(days), index['totalPairs']))
+    return day, index
+
+
+if __name__ == '__main__':
+    date_str = sys.argv[1] if len(sys.argv) > 1 else time.strftime('%Y-%m-%d')
+    base = os.path.dirname(os.path.abspath(__file__))
+    fenbi_dir = sys.argv[2] if len(sys.argv) > 2 else '/home/user/Doubao/chats/38456422327732738/fenbi'
+    build(date_str, fenbi_dir, os.path.join(base, 'data', 'weeku'))

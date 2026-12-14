@@ -53,6 +53,7 @@
       domains: [], kaofa: [], senti: { neg: 0, pos: 0, neu: 0 }
     };
     var prev = FAVORITES.words[w];
+    weekuExcl(w, false);   // 手动收藏过的词，从「不再自动收录」名单里移除
     FAVORITES.words[w] = Object.assign({}, h, {
       word: w,
       added: (prev && prev.added) || Date.now(),
@@ -60,9 +61,29 @@
     });
     saveFavorites();
   }
+  var WEXCL_KEY = 'weekuExclV1';
+  function weekuExcl(w, add) {
+    try {
+      var a = JSON.parse(localStorage.getItem(WEXCL_KEY) || '[]');
+      if (!Array.isArray(a)) a = [];
+      var i = a.indexOf(w);
+      if (add && i < 0) a.push(w);
+      else if (!add && i >= 0) a.splice(i, 1);
+      else return;
+      localStorage.setItem(WEXCL_KEY, JSON.stringify(a.slice(-3000)));
+    } catch (e) {}
+  }
   function removeFavorite(w) {
-    if (w) delete FAVORITES.words[w];
-    else FAVORITES = { words: {} };
+    if (w) {
+      var fv = FAVORITES.words[w];
+      if (fv && fv.src === 'weeku') weekuExcl(w, true);   // 手动删掉错题词，不再自动加入
+      delete FAVORITES.words[w];
+    } else {
+      for (var k in FAVORITES.words) {
+        if (FAVORITES.words[k] && FAVORITES.words[k].src === 'weeku') weekuExcl(k, true);
+      }
+      FAVORITES = { words: {} };
+    }
     saveFavorites();
   }
 
@@ -1558,6 +1579,8 @@ function mdReport(data, rawQ) {
       }
       // 等题库/词典就绪再返回，否则释义只能拿到历史里存的旧文本
       return ensureData().catch(function () {}).then(function () {
+        // 错题词是另一个脚本写进 localStorage 的，重新读一遍，免得拿到开页时的旧快照
+        try { var fresh = loadFavorites(); if (fresh && fresh.words) FAVORITES = fresh; } catch (e) {}
         var favList = Object.keys(FAVORITES.words).map(function (k) {
           var it = FAVORITES.words[k] || {};
           var dd = meaningOf(k) || ODEF[k] || '';

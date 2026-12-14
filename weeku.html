@@ -1,0 +1,183 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>错题收藏 · 逻辑填空</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.top .back{font-size:12px;color:var(--sub)}
+.sub{color:var(--sub);font-size:12px;margin:6px 0 18px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12.5px;color:var(--sub)}
+.sum b{color:var(--fg);font-weight:600}
+.sw{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:12px;color:var(--sub);cursor:pointer;user-select:none}
+.sw i{display:inline-block;width:34px;height:19px;border-radius:10px;background:#2a323d;position:relative;transition:.15s}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#8b949e;transition:.15s}
+.sw.on i{background:#1d3a24}
+.sw.on i::after{left:17px;background:var(--ok)}
+.day{margin:26px 0 6px}
+.dhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.dhead .dt{font-size:15.5px;font-weight:700}
+.dhead .dw{font-size:11.5px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 7px}
+.dhead .dm{font-size:11.5px;color:var(--sub);margin-left:auto}
+.dhead button{background:var(--panel);border:1px solid var(--line);color:var(--sub);border-radius:6px;padding:3px 9px;font-size:11.5px;cursor:pointer}
+.dhead button:hover{color:var(--fg);border-color:var(--acc)}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 15px 12px;margin:10px 0;border-left:3px solid #33405a}
+.pcard:hover{border-left-color:var(--acc)}
+.pmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--sub);margin-bottom:9px}
+.tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11px}
+.tag.k{color:#c9d1db}
+.tag.r{color:var(--warn);border-color:#4a3a17}
+.stem{font-size:13.5px;line-height:2;color:#dde3ea;margin:0 0 10px}
+.blk{display:inline-block;min-width:2.6em;height:1em;border-bottom:1.5px solid #8b949e;vertical-align:-2px;margin:0 3px}
+.blk.on{border-bottom-color:var(--acc);border-bottom-width:2px}
+.bn{font-size:10px;color:var(--sub);vertical-align:super}
+.bn.on{color:var(--acc)}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.opt{font-size:12px;border:1px solid var(--line);border-radius:16px;padding:2px 10px;color:var(--sub)}
+.opt.c{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.opt.m{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.1)}
+.opt .lb{opacity:.6;margin-right:4px}
+.words{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;margin:0 0 8px}
+.words .p{display:flex;gap:6px;align-items:center}
+.words .k{font-size:11px;color:var(--sub)}
+.words .v{font-weight:700;font-size:15px}
+.words .v.ok{color:#8ee6a4}
+.words .v.bad{color:#ffb0aa;text-decoration:line-through;text-decoration-color:rgba(255,176,170,.5)}
+.words .arrow{color:var(--sub);font-size:11px}
+.wl{color:inherit;border-bottom:1px dotted rgba(140,150,165,.6)}
+.wl:hover{color:var(--acc);border-bottom-color:var(--acc);text-decoration:none}
+.note{font-size:12.5px;color:#c9d1db;border-left:2px solid var(--purple);padding-left:9px;line-height:1.85}
+.note .lb{color:var(--purple);font-size:11px;margin-right:4px}
+.src{margin-top:6px;font-size:11px;color:#6d7683}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+@media (max-width:560px){.stem{line-height:1.95}.opts{gap:6px}}
+</style></head><body><div class="wrap">
+<div class="top"><h1>错题收藏 · 逻辑填空</h1><a class="back" href="toolbox.html">← 工具箱</a></div>
+<p class="sub">每天把粉笔逻辑填空错题里「选错的实词 / 成语」和正确项配成一对，按日期归档；点词直接查词条。</p>
+
+<div class="sum" id="sum"><span>读取中…</span></div>
+<div id="list"></div>
+</div>
+
+<script src="weeku-import.js?v=202612142120"></script>
+<script>
+var CIRCLED = '①②③④⑤⑥⑦⑧⑨';
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function wlink(w,cls){
+  return '<a class="wl" href="index.html#w='+encodeURIComponent(w)+'" title="查词条「'+esc(w)+'」"><b class="v '+cls+'">'+esc(w)+'</b></a>';
+}
+function stemHTML(s, activeNo){
+  var idx = 0;
+  return esc(s).replace(/___([①②③④⑤⑥⑦⑧⑨])___/g, function(m, ch){
+    idx++;
+    var on = (String(idx) === String(Math.min(activeNo, 9)));
+    return '<u class="blk'+(on?' on':'')+'"></u><sup class="bn'+(on?' on':'')+'">'+ch+'</sup>';
+  });
+}
+function cardHTML(p){
+  var opts = (p.opts||[]).map(function(w,i){
+    if(!w) return '';
+    var letter = 'ABCD'[i];
+    var cls = (letter===p.correctIdx) ? 'c' : (letter===p.mineIdx ? 'm' : '');
+    return '<span class="opt '+cls+'"><span class="lb">'+letter+'</span>'+esc(w)+'</span>';
+  }).join('');
+  return '<div class="pcard">'
+    + '<div class="pmeta"><span class="tag k">第'+esc(p.no)+'题</span>'
+    + '<span class="tag">'+esc(p.kind||'')+'</span>'
+    + (p.kp?'<span class="tag">'+esc(p.kp)+'</span>':'')
+    + (p.blanks>1?'<span class="tag">第'+p.blank+'空 / 共'+p.blanks+'空</span>':'')
+    + (p.rate?'<span class="tag r">正确率 '+esc(p.rate)+'</span>':'')
+    + (p.tsec?'<span>用时 '+p.tsec+' 秒</span>':'')
+    + '</div>'
+    + '<div class="stem">'+stemHTML(p.stem||'', p.blank)+'</div>'
+    + '<div class="words">'
+    + '<span class="p"><span class="k">正确项</span>'+wlink(p.w,'ok')+'</span>'
+    + '<span class="arrow">vs</span>'
+    + '<span class="p"><span class="k">你选的</span>'+wlink(p.alt,'bad')+'</span>'
+    + '</div>'
+    + '<div class="opts">'+opts+'</div>'
+    + (p.note?'<div class="note"><span class="lb">辨析</span>'+esc(p.note)+'</div>':'')
+    + (p.source?'<div class="src">'+esc(p.source)+'</div>':'')
+    + '</div>';
+}
+function dayText(d){
+  var lines = ['# '+d.date+' '+d.weekday+' 逻辑填空错题辨析',''];
+  d.pairs.forEach(function(p){
+    lines.push('## 第'+p.no+' 题 · '+p.kind+' · '+p.kp+(p.blanks>1?'（第'+p.blank+'空）':''));
+    lines.push('题干：'+p.stem.replace(/___/g,'____'));
+    lines.push('选项：A '+p.opts[0]+' ｜ B '+p.opts[1]+' ｜ C '+p.opts[2]+' ｜ D '+p.opts[3]);
+    lines.push('正确：'+p.correctIdx+' '+p.w+'　你选：'+p.mineIdx+' '+p.alt);
+    if(p.note) lines.push('辨析：'+p.note);
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+(function(){
+  var sum = document.getElementById('sum'), list = document.getElementById('list');
+  fetch('data/weeku/index.json',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(function(idx){
+    if(!idx.days || !idx.days.length){
+      list.innerHTML = '<div class="empty">还没有错题数据</div>';
+      sum.innerHTML = '<span>暂无数据</span>';
+      return;
+    }
+    var today = new Date(), ymd = today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+    var todayC = (idx.days.filter(function(x){return x.d===ymd;})[0]||{}).pairs || 0;
+    var auto = (window.__weeku && window.__weeku.autoOn()) ? 'on' : '';
+    sum.innerHTML = '<span>累计 <b>'+idx.days.length+'</b> 天 · <b>'+idx.totalPairs+'</b> 组辨析 · <b>'+idx.totalWords+'</b> 个词</span>'
+      + '<span>·</span><span>今日新增 <b>'+todayC+'</b> 组</span>'
+      + '<span class="sw '+(auto?'on':'')+'" id="sw"><i></i><span>错题词自动归入我的收藏</span></span>';
+
+    Promise.all(idx.days.map(function(d){
+      return fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    })).then(function(days){
+      var h = '';
+      days.forEach(function(d){
+        if(!d || !d.pairs) return;
+        h += '<div class="day"><div class="dhead">'
+          + '<span class="dt">'+d.date+'</span><span class="dw">'+(d.weekday||'')+'</span>'
+          + '<span class="dm">'+(d.label||'')+' · '+d.pairs.length+' 组辨析 · '+((d.words||[]).length)+' 个词</span>'
+          + '<button data-md="'+d.date+'">导出 Markdown</button>'
+          + '</div>';
+        h += d.pairs.map(cardHTML).join('');
+        h += '</div>';
+      });
+      list.innerHTML = h;
+
+      list.addEventListener('click', function(e){
+        var b = e.target.closest('button[data-md]');
+        if(!b) return;
+        var dt = b.getAttribute('data-md');
+        var d = days.filter(function(x){return x && x.date===dt;})[0];
+        if(!d) return;
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([dayText(d)],{type:'text/markdown;charset=utf-8'}));
+        a.download = '逻辑填空错题辨析-'+dt+'.md';
+        a.click();
+        setTimeout(function(){URL.revokeObjectURL(a.href);},3000);
+      });
+    });
+
+    var sw = document.getElementById('sw');
+    if(sw) sw.addEventListener('click', function(){
+      var on = !sw.classList.contains('on');
+      sw.classList.toggle('on', on);
+      if(window.__weeku) window.__weeku.setAuto(on);
+      if(on && window.__weeku) window.__weeku.import();
+    });
+  }).catch(function(err){
+    list.innerHTML = '<div class="empty">数据读不出来：'+esc(err.message)+'</div>';
+    sum.innerHTML = '<span>读取失败</span>';
+  });
+})();
+</script>
+</body></html>

@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>工具箱 · 逻辑填空</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:26px 18px 70px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+h1{font-size:20px;margin:0}
+.top .who{color:var(--sub);font-size:12px}
+.sub{color:var(--sub);font-size:12px;margin:0 0 22px}
+.mods{display:grid;gap:14px}
+.mod{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;text-decoration:none;color:var(--fg);transition:.15s}
+.mod:hover{border-color:var(--acc);transform:translateY(-2px)}
+.mod .idx{position:absolute;top:16px;right:18px;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
+.mod .mt{font-size:17px;font-weight:700;margin:0 0 6px;letter-spacing:.2px}
+.mod .md{color:var(--sub);font-size:12.5px;line-height:1.8;margin:0 0 12px}
+.mod .ms{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--sub)}
+.mod .ms b{color:var(--fg);font-weight:600}
+.mod .go{display:inline-block;margin-top:14px;color:var(--acc);font-size:12.5px}
+.mod .go::after{content:" →"}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+.soon{opacity:.55;cursor:default}
+.soon:hover{border-color:var(--line);transform:none}
+.foot{margin-top:26px;color:var(--sub);font-size:11.5px;line-height:1.9}
+.foot a{color:var(--sub)}
+</style></head><body><div class="wrap">
+<div class="top"><h1>工具箱</h1><span class="who">备考 · 逻辑填空</span></div>
+<p class="sub">两个入口：查词、看错题。装在同一个站点里，数据每天自动更新。</p>
+
+<div class="mods">
+  <a class="mod" href="index.html">
+    <span class="idx">模块 ①</span>
+    <div class="mt">词条检索</div>
+    <div class="md">输入一个词或一组近义词（逗号分隔，如 遏制,遏止,抑制）→ 词义速览、真题场景、角色分类、搭配统计、人民网真实新闻用例。</div>
+    <div class="ms"><span><span class="dot"></span>本机可直接用</span><span>·</span><span>支持收藏与词库</span></div>
+    <span class="go">进入检索</span>
+  </a>
+
+  <a class="mod" href="weeku.html">
+    <span class="idx">模块 ②</span>
+    <div class="mt">错题收藏</div>
+    <div class="md">每天把粉笔逻辑填空错题里选错的实词、成语辨析自动归进来，按日期分组；点词直接跳词条，看四选项为什么这么排除。</div>
+    <div class="ms" id="wk"><span>读取中…</span></div>
+    <span class="go">查看错题辨析</span>
+  </a>
+
+  <div class="mod soon">
+    <span class="idx">模块 ③</span>
+    <div class="mt">预留位</div>
+    <div class="md">留给后面的复盘、题型统计、导出。</div>
+  </div>
+</div>
+
+<p class="foot">词条检索的数据：言语 12,303 题 · 事业单位联考 C 类补 71 题 · 人民网每日语料。<br>
+错题收藏的数据来自粉笔练习记录，每天 19:00 后更新；只收「你选的那个词 + 正确项」这一对，用来做辨析。</p>
+
+<script src="weeku-import.js?v=202612142120"></script>
+<script>
+(function(){
+  var wk = document.getElementById('wk');
+  Promise.all([
+    fetch('data/weeku/index.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+    (window.__weekuReady||Promise.resolve({added:0}))
+  ]).then(function(res){
+    var idx = res[0], imp = res[1]||{};
+    if(!idx || !idx.days || !idx.days.length){ wk.innerHTML='<span>还没有错题数据</span>'; return; }
+    var today = new Date(); var ymd = today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+    var d = idx.days.filter(function(x){return x.d===ymd;})[0];
+    var parts = [];
+    parts.push('<span>累计 <b>'+idx.days.length+'</b> 天 · <b>'+idx.totalPairs+'</b> 组辨析 · <b>'+idx.totalWords+'</b> 个词</span>');
+    if(d) parts.push('<span>今日新增 <b>'+d.pairs+'</b> 组</span>');
+    if(imp.added) parts.push('<span>自动归入收藏 <b>'+imp.added+'</b> 词</span>');
+    wk.innerHTML = parts.join('<span>·</span>');
+  });
+})();
+</script>
+</div></body></html>

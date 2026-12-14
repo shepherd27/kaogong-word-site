@@ -103,6 +103,14 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 .cmp .muted{color:var(--sub)}
 .cmp .tagc{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);display:inline-block;margin-bottom:3px}
 .wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.dhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 7px;margin:20px 0 10px}
+.dhead .dt{font-size:14.5px;font-weight:700}
+.dhead .dw{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 6px}
+.dhead .dm{font-size:11.5px;color:var(--sub);margin-left:auto}
+.dhead .dm em{font-style:normal;color:var(--warn)}
+.chip.wk{color:#c9a8ff;border-color:#3a2d5a;background:rgba(163,113,247,.1)}
+.tlink{margin-left:10px;font-size:12px;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:1px 9px;vertical-align:2px}
+.tlink:hover{color:var(--fg);border-color:var(--acc)}
 .wcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.12s}
 .wcard:hover{border-color:var(--acc);transform:translateY(-1px)}
 .wcard .w{font-size:17px;font-weight:700;padding-right:22px}
@@ -153,7 +161,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
   .grid{grid-template-columns:1fr}
 }
 </style></head><body><div class="wrap">
-<h1>逻辑填空 · 词条检索</h1>
+<h1>逻辑填空 · 词条检索<a class="tlink" href="toolbox.html">← 工具箱</a></h1>
 <div class="bar">
 <input id="q" type="text" placeholder="输入词或词群，回车检索" autofocus>
 <button class="primary" id="go">检索</button>
@@ -168,7 +176,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141638"></script>
+<script src="weeku-import.js?v=202612142120"></script>
+<script src="shim.js?v=202612142125"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -590,24 +599,52 @@ function renderFav(){
   let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
     '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词</span></div>'+
     '<div style="display:flex;gap:8px"><button id="expFav">导出词单</button><button id="clearFav">清空收藏</button></div></div>';
-  h+='<div class="wgrid">';
+  // 按日期分组：手动收藏与错题自动收录都按「哪一天进来」归档
+  const groups={};
   for(const it of FAVORITES){
-    const s=it.stats||{};
-    const l=(it.left||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
-    const r=(it.right||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
-    const dom=(it.domains&&it.domains[0])?it.domains[0].name:'';
-    const kao=(it.kaofa&&it.kaofa[0])?it.kaofa[0].name:'';
-    h+='<div class="wcard" data-w="'+esc(it.word)+'">'+
-      '<button class="wdel" data-favdel="'+esc(it.word)+'" title="取消收藏">×</button>'+
-      '<div class="w">★ '+esc(it.word)+'</div>'+
-      '<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>'+
-      (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
-      '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
-      '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||'—')+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
-      '</div>';
+    const k=it.day||dayKey(it.added||it.last);
+    (groups[k]=groups[k]||[]).push(it);
   }
-  h+='</div>';
+  const keys=Object.keys(groups).sort((a,b)=>a<b?1:-1);
+  for(const k of keys){
+    const items=groups[k].sort((a,b)=>(b.added||0)-(a.added||0));
+    const wk=items.filter(x=>x.src==='weeku').length;
+    h+='<div class="dhead"><span class="dt">'+esc(k)+'</span><span class="dw">'+esc(weekDay(k))+'</span>'+
+       '<span class="dm">'+items.length+' 词'+(wk?' · 错题收录 '+wk:'')+'</span></div>';
+    h+='<div class="wgrid">';
+    for(const it of items){
+      const s=it.stats||{};
+      const l=(it.left||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+      const r=(it.right||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+      const dom=(it.domains&&it.domains[0])?it.domains[0].name:'';
+      const kao=(it.kaofa&&it.kaofa[0])?it.kaofa[0].name:'';
+      const wkChip=(it.src==='weeku'&&it.weeku)
+        ? '<span class="chip wk">错题 · '+(it.weeku.role==='alt'
+            ? '你选的（正确项「'+esc(it.weeku.w||'')+'」）'
+            : '正确项（你选「'+esc(it.weeku.alt||'')+'」）')+(it.weeku.kp?' · '+esc(it.weeku.kp):'')+'</span>'
+        : '';
+      const hitLine=(s.total||s.unique)?'<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>':'';
+      h+='<div class="wcard" data-w="'+esc(it.word)+'">'+
+        '<button class="wdel" data-favdel="'+esc(it.word)+'" title="取消收藏">×</button>'+
+        '<div class="w">★ '+esc(it.word)+'</div>'+
+        hitLine+
+        (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
+        (wkChip?'<div class="wchips">'+wkChip+'</div>':'')+
+        '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
+        '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||(it.src==='weeku'?'来自粉笔错题':'—'))+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
+        '</div>';
+    }
+    h+='</div>';
+  }
   box.innerHTML=h;
+}
+function dayKey(t){
+  const d=new Date(t); const p=n=>(n<10?'0':'')+n;
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function weekDay(k){
+  const d=new Date(k+'T00:00:00'); if(isNaN(d)) return '';
+  return '周'+'日一二三四五六'[d.getDay()];
 }
 async function openWord(w,push){
   if(!w)return;
@@ -718,7 +755,7 @@ window.addEventListener('popstate',()=>{
   else if(mq){ showView('search'); document.getElementById('q').value=decodeURIComponent(mq[1]); go(); }
   else showView(RETURN_VIEW||'lib');
 });
-Promise.all([loadFavorites(), loadHistory()]).then(()=>{
+Promise.all([(window.__weekuReady||Promise.resolve()).then(loadFavorites).catch(loadFavorites), loadHistory()]).then(()=>{
   const m=location.hash.match(/^#w=(.+)$/);
   const mq=location.hash.match(/^#q=(.+)$/);
   if(m)openWord(decodeURIComponent(m[1]),false);
