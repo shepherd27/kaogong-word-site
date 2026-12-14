@@ -815,5 +815,7 @@ Promise.all([(window.__weekuReady||Promise.resolve()).then(loadFavorites).catch(
   if(m)openWord(decodeURIComponent(m[1]),false);
   else if(mq){ document.getElementById('q').value=decodeURIComponent(mq[1]); go(); }
   else go();
+  // 错题词导入完成后若正停在收藏页，补一次渲染，避免首屏用旧的分组数据
+  if(window.__weekuReady) window.__weekuReady.then(()=>{ if(VIEW==='fav') loadFavorites().then(renderFav); }).catch(()=>{});
 });
 </script></body></html>
