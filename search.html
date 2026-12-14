@@ -605,34 +605,33 @@ function renderFav(){
     box.innerHTML='<div class="empty">'+(FAV_ERR?'收藏数据没读出来：可能是旧缓存里的脚本还没更新。<br>请下拉刷新，或关掉页面重开一次。':'还没有收藏，搜索后点词条右上角的「☆ 收藏」')+'</div>';
     return;
   }
+  let pmap={}; try{ pmap=JSON.parse(localStorage.getItem('weekuPairsV1')||'{}')||{}; }catch(e){ pmap={}; }
+  const favSet={}; FAVORITES.forEach(x=>{favSet[x.word]=1;});
+  const used={}, pairList=[];
+  Object.keys(pmap).forEach(id=>{
+    const q=pmap[id];
+    if(q&&q.w&&q.alt&&favSet[q.w]&&favSet[q.alt]){ pairList.push(q); used[q.w]=1; used[q.alt]=1; }
+  });
+  const find=w=>FAVORITES.filter(x=>x.word===w)[0];
+  const dayOf=w=>{const it=find(w); return it?(it.day||dayKey(it.added||it.last)):'';};
+  const singles=FAVORITES.filter(x=>!used[x.word]);
   const byDate={};
-  for(const it of FAVORITES){
-    const k=it.day||dayKey(it.added||it.last);
-    (byDate[k]=byDate[k]||[]).push(it);
-  }
+  pairList.forEach(q=>{ const k=q.day||dayOf(q.w)||''; (byDate[k]=byDate[k]||[]).push({pair:q}); });
+  singles.forEach(it=>{ const k=it.day||dayKey(it.added||it.last); (byDate[k]=byDate[k]||[]).push({single:it}); });
   const wkCount=FAVORITES.filter(x=>x.src==='weeku').length;
   let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
-    '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词'+(wkCount?' · 错题收录 '+wkCount+' 词':'')+'</span></div>'+
+    '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词'+(pairList.length?' · 错题辨析 '+pairList.length+' 组':'')+'</span></div>'+
     '<div style="display:flex;gap:8px"><button id="expFav">导出词单</button><button id="clearFav">清空收藏</button></div></div>';
-  // 按日期分组：手动收藏与错题自动收录都按「哪一天进来」归档
   const keys=Object.keys(byDate).sort((a,b)=>a<b?1:-1);
   for(const k of keys){
-    const items=byDate[k].sort((a,b)=>(b.added||0)-(a.added||0));
-    const wk=items.filter(x=>x.src==='weeku').length;
+    const units=byDate[k];
+    const wk=units.filter(u=>u.single&&u.single.src==='weeku').length;
+    const words=units.reduce((n,u)=>n+(u.pair?2:1),0);
     h+='<div class="dhead"><span class="dt">'+esc(k)+'</span><span class="dw">'+esc(weekDay(k))+'</span>'+
-       '<span class="dm">'+items.length+' 词'+(wk?' · 错题收录 '+wk:'')+'</span></div>';
+       '<span class="dm">'+words+' 词'+(units.filter(u=>u.pair).length?' · 辨析 '+units.filter(u=>u.pair).length+' 组':'')+(wk?' · 错题单卡 '+wk:'')+'</span></div>';
     h+='<div class="wgrid">';
-    const groups=[], pmid={};
-    for(const it of items){
-      const wm=it.weeku;
-      if(it.src==='weeku'&&wm&&wm.id){
-        let g=pmid[wm.id];
-        if(!g){ g=pmid[wm.id]={items:[]}; groups.push(g); }
-        g.items.push(it);
-      } else groups.push({items:[it]});
-    }
-    for(const g of groups){
-      h += (g.items.length>1 ? pairCard(g.items) : singleCard(g.items[0]));
+    for(const u of units){
+      h += (u.pair ? pairCard(u.pair) : singleCard(u.single));
     }
     h+='</div>';
   }
@@ -662,22 +661,20 @@ function singleCard(it){
     '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||(it.src==='weeku'?'来自粉笔错题':'—'))+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
     '</div>';
 }
-function pairCard(items){
-  const wm=items[0].weeku||{};
-  const a=wm.w||items[0].word, b=wm.alt||'';
-  const defs=wm.defs||{};
-  const ia=items.filter(x=>x.word===a)[0], ib=items.filter(x=>x.word===b)[0];
+function pairCard(q){
+  const ia=FAVORITES.filter(x=>x.word===q.w)[0], ib=FAVORITES.filter(x=>x.word===q.alt)[0];
+  const defs=q.defs||{};
   const st=x=>{const s=(x&&x.stats)||{};return '命中 '+(s.total||s.unique||0)+' 题（正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'）';};
   const n=x=>{const s=(x&&x.stats)||{};return (s.total||s.unique||0);};
-  const dt=fmtDate((ia||ib).added||(ia||ib).last);
-  const del=items.map(x=>x.word).join(',');
+  const dt=fmtDate((ia||ib||{}).added||(ia||ib||{}).last||Date.now());
+  const del=[q.w,q.alt].join(',');
   return '<div class="wcard pair">'+
     '<button class="wdel" data-favdel="'+esc(del)+'" title="取消收藏这一组">×</button>'+
-    '<div class="wp"><a class="wlink" data-w="'+esc(a)+'">'+esc(a)+'</a><span class="vs">⇄</span>'+(b?'<a class="wlink" data-w="'+esc(b)+'">'+esc(b)+'</a>':'')+'</div>'+
-    '<div class="wline"><span class="k">意思</span><span class="k2">'+esc(a)+'</span>：'+esc(defs[a]||'—')+(b?'　<span class="k2">'+esc(b)+'</span>：'+esc(defs[b]||'—'):'')+'</div>'+
-    (wm.note?'<div class="wline wtilt"><span class="k">侧重点</span>'+esc(wm.note)+'</div>':'')+
-    ((n(ia)||n(ib))?'<div class="wstat">'+esc(a)+' '+st(ia)+(b?'　·　'+esc(b)+' '+st(ib):'')+'</div>':'')+
-    '<div class="wfoot"><span>'+esc([wm.no?'第'+wm.no+'题':'',wm.kp||'',wm.kind||''].filter(Boolean).join(' · ')||'来自粉笔错题')+'</span><span>收藏 '+dt+'</span></div>'+
+    '<div class="wp"><a class="wlink" data-w="'+esc(q.w)+'">'+esc(q.w)+'</a><span class="vs">⇄</span><a class="wlink" data-w="'+esc(q.alt)+'">'+esc(q.alt)+'</a></div>'+
+    '<div class="wline"><span class="k">意思</span><span class="k2">'+esc(q.w)+'</span>：'+esc(defs[q.w]||'—')+'　<span class="k2">'+esc(q.alt)+'</span>：'+esc(defs[q.alt]||'—')+'</div>'+
+    (q.note?'<div class="wline wtilt"><span class="k">侧重点</span>'+esc(q.note)+'</div>':'')+
+    ((n(ia)||n(ib))?'<div class="wstat">'+esc(q.w)+' '+st(ia)+'　·　'+esc(q.alt)+' '+st(ib)+'</div>':'')+
+    '<div class="wfoot"><span>'+esc([q.no?'第'+q.no+'题':'',q.kp||'',q.kind||''].filter(Boolean).join(' · ')||'来自粉笔错题')+'</span><span>收藏 '+dt+'</span></div>'+
     '</div>';
 }
 function dayKey(t){

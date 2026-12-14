@@ -7,6 +7,7 @@
   var FAVKEY = 'wordFavoritesV1';
   var EXCLKEY = 'weekuExclV1';
   var AUTOKEY = 'weekuAutoV1';
+  var PAIRKEY = 'weekuPairsV1';
 
   function loadJSON(k, dflt) {
     try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dflt : v; } catch (e) { return dflt; }
@@ -34,12 +35,19 @@
           if (!fav || !fav.words || typeof fav.words !== 'object') fav = { words: {} };
           var excl = loadJSON(EXCLKEY, []);
           if (!Array.isArray(excl)) excl = [];
-          var added = 0, changed = false;
+          var pairsStore = loadJSON(PAIRKEY, {});
+          if (!pairsStore || typeof pairsStore !== 'object' || Array.isArray(pairsStore)) pairsStore = {};
+          var added = 0, changed = false, pChanged = false;
           list.forEach(function (day) {
             if (!day || !day.pairs) return;
             var ts = Date.parse(day.date + 'T19:00:00');
             if (isNaN(ts)) ts = Date.now();
             day.pairs.forEach(function (p) {
+              var pmeta = { id: p.id, w: p.w, alt: p.alt, no: p.no, blanks: p.blanks || 1, kp: p.kp, kind: p.kind,
+                            note: p.note || '', defs: p.defs || {}, day: day.date };
+              if (pairsStore[p.id] == null || JSON.stringify(pairsStore[p.id]) !== JSON.stringify(pmeta)) {
+                pairsStore[p.id] = pmeta; pChanged = true;
+              }
               [p.w, p.alt].forEach(function (w) {
                 if (!w) return;
                 var meta = { kp: p.kp, kind: p.kind, pair: p.w + '/' + p.alt, alt: p.alt, w: p.w,
@@ -64,6 +72,7 @@
             });
           });
           if (added || changed) saveJSON(FAVKEY, fav);
+          if (pChanged) saveJSON(PAIRKEY, pairsStore);
           return { added: added, total: Object.keys(fav.words).length };
         });
       })
