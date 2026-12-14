@@ -162,7 +162,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141425"></script>
+<script src="shim.js?v=202612141453"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -203,10 +203,12 @@ function shortMeaning(s,w){
   return t.length>60?t.slice(0,60)+'…':t;
 }
 function profileCard(w,s,c){
-  const defs=[...new Set((s.definitions||[]).map(e=>shortMeaning(e.text,w)).filter(Boolean))].slice(0,2);
+  const dict=(s.dict||'').trim();
+  const defs=[...new Set((s.definitions||[]).map(e=>e.clean?e.text:shortMeaning(e.text,w)).filter(Boolean))].slice(0,2);
   const focus=s.focus?shortMeaning(s.focus,w):'';
   const hasDef=defs.length>0;
-  const meaning=hasDef?defs.join('；'):focus;
+  const hasDict=!!dict;
+  const meaning=hasDict?dict:(hasDef?defs.join('；'):focus);
   const uses=[];
   for(const x of (c.left||[]).slice(0,6)) uses.push({s:x.s,c:x.c,q:x.q||0,side:'left'});
   for(const x of (c.right||[]).slice(0,6)) uses.push({s:x.s,c:x.c,q:x.q||0,side:'right'});
@@ -235,7 +237,7 @@ function profileCard(w,s,c){
   const fav=isFav(w);
   let h='<div class="profile">';
   h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
-  h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">—</span>')+""+'</div></div>';
+  h+='<div class="pdef"><span class="lab">'+((hasDict||hasDef)?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">—</span>')+'</div></div>';
   h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
   h+='<div class="prow"><span class="lab">常见语境</span><div class="chips">'+dom+'</div></div>';
   if(kao) h+='<div class="prow"><span class="lab">考法</span><div class="chips">'+kao+'</div></div>';

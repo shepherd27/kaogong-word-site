@@ -361,6 +361,44 @@ function stripInstr(s) {
     .replace(/[。\s]*是[（(]\s*[）)][。.]?/g, '');
 }
 
+const DEF_LEADS = ['是指', '指的是', '意为', '意思是', '用来形容', '泛指', '形容', '比喻', '表示', '指', '即'];
+const DEF_META_START = /^(?:强调|均|符合|不符|排除|当选|保留|可精|精准|对应|侧重|语义|语境|文意|文段|故|因此|体现|说明|与|由|但|而|且|同样|可以|能体现|显然|恰好|介绍|通过|将|该|本|[A-H]项|一般|常用|多用于|常用于|搭配|因而|所以|可见)/;
+const DEF_META_ANY = /(?:在此|此处|这项|该项|都侧重|对比可知|不能形容|不能搭配|成语|词语|选项|两项|三项|三个|代入|体现|含义|搭配不当|尚可|更符合|更恰当|可以表现|显然|排除|当选|保留)/;
+
+// 从解析里抽出干净的一条释义：只留「指…／比喻…」之后的定义性小句，
+// 一碰到语境评价（符合文意、与…不符、当选、排除…）就截断。
+function defOf(s, w) {
+  const t0 = String(s || '');
+  let pos = -1;
+  for (const [l, r] of [['“', '”'], ['"', '"'], ['「', '」'], ['‘', '’']]) {
+    const i = t0.indexOf(l + w + r);
+    if (i >= 0) { pos = i + (l + w + r).length; break; }
+  }
+  if (pos < 0) {
+    const i = t0.indexOf(w);
+    if (i < 0) return '';
+    pos = i + w.length;
+  }
+  let tail = t0.slice(pos).replace(/^[”"』’]+/, '');
+  tail = tail.replace(/^[（(][^）)]{0,12}[）)]/, '').replace(/^[，,、：:\s]+/, '');
+  let lead = '';
+  for (const L of DEF_LEADS) { if (tail.indexOf(L) === 0) { lead = L; break; } }
+  if (!lead) return '';
+  let body = tail.slice(lead.length).split(/[。\n]/)[0];
+  if (/^(?:转折|递进|并列|因果|条件|假设|让步|对比|解释|强调|总起|总结|照应|修饰|限定)/.test(body)) return '';
+  const keep = [];
+  for (const c of body.split(/[，,；;]/)) {
+    const cc = c.trim();
+    if (!cc) continue;
+    if (DEF_META_START.test(cc) || DEF_META_ANY.test(cc) || /[“”]/.test(cc)) break;
+    keep.push(cc);
+  }
+  let out = keep.join('，').replace(/^[，,；;、\s]+|[，,；;、\s]+$/g, '');
+  if (!out) return '';
+  if (out.length > 70) out = out.slice(0, 70).replace(/[，,；;、\s]+$/, '') + '…';
+  return lead + out;
+}
+
 function isDefinition(s, w) {
   if (s.includes('出处')) return false;
   const quoted = s.includes('“' + w + '”') || s.includes('"' + w + '"') || s.includes('「' + w + '」');
@@ -640,7 +678,8 @@ function runSearch(rawQ, scope) {
           }
         }
         for (const s of anaSents) {
-          if (isDefinition(s, w)) { scene.defs.push({ text: clip(s, 140), paper: row.paperName, qid: row.questionId }); break; }
+          const dTxt = defOf(s, w);
+          if (dTxt) { scene.defs.push({ text: dTxt, clean: true, paper: row.paperName, qid: row.questionId }); break; }
         }
 
         for (const s of exampleSents) {
@@ -729,6 +768,7 @@ function runSearch(rawQ, scope) {
       loseTo: [...scene.loseTo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => ({ s, c })),
       contexts: dedupeList(scene.contexts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
       contrasts: dedupeList(scene.contrasts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
+      dict: (MEAN && MEAN[w]) || '',
       definitions: dedupeList(scene.defs, (x) => x.text.slice(0, 30), 2),
       examples
     };
@@ -816,8 +856,8 @@ function mdReport(data, rawQ) {
   for (const w of data.words) {
     const sc = data.scenes[w];
     const c = data.collocations[w] || { left: [], right: [] };
-    const defs = [...new Set((sc.definitions || []).map((e) => shortMeaning(e.text, w)).filter(Boolean))];
-    const meaning = defs.length ? defs.join('；') : (sc.focus ? shortMeaning(sc.focus, w) : '解析未给出直接释义');
+    const defs = [...new Set((sc.definitions || []).map((e) => (e.clean ? e.text : shortMeaning(e.text, w))).filter(Boolean))];
+    const meaning = (sc.dict && sc.dict.trim()) || (defs.length ? defs.join('；') : (sc.focus ? shortMeaning(sc.focus, w) : '解析未给出直接释义'));
     const uses = [
       ...c.left.map((x) => ({ ...x, side: '左' })),
       ...c.right.map((x) => ({ ...x, side: '右' }))
@@ -1287,6 +1327,29 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
 
+  /* ---------- 词典释义（现代汉语词典风格，优先于解析原话） ---------- */
+  var MEAN_IDB = 'mean:v1';
+  var MEAN_VER = '20261214a';
+  var MEAN = null;
+  function meanUrls() {
+    var local = 'data/mean.json.gz?v=' + encodeURIComponent(MEAN_VER);
+    if (isGhPages()) {
+      return cdnHosts(MEAN_VER).map(function (u) {
+        return u.replace('words.json.gz', 'mean.json.gz');
+      }).concat([local]);
+    }
+    return [local];
+  }
+  function loadMean() {
+    return idbGet(MEAN_IDB).then(function (cached) {
+      if (cached) { try { MEAN = JSON.parse(cached); } catch (e) {} if (MEAN) return; }
+      return fetchWhole(meanUrls(), null).then(function (text) {
+        try { MEAN = JSON.parse(text); } catch (e) { MEAN = null; }
+        if (MEAN) idbSet(MEAN_IDB, text);
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+
   function loadData() {
     var version = '1';
     var bytes = 0;
@@ -1297,7 +1360,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1318,7 +1381,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(function () { hideLoad(); });
       });
     });
   }
