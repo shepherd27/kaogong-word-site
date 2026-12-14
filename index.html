@@ -162,7 +162,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141459"></script>
+<script src="shim.js?v=202612141502"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,7 +239,7 @@ function profileCard(w,s,c){
       const phrase=x.side==='left'?wl(x.s)+'·'+esc(w):esc(w)+'·'+wl(x.s);
       return '<span class="chip" style="opacity:.72" title="只在 '+((x.q||x.c))+' 题里出现，供参考">'+phrase+' <b>'+(x.q||x.c)+'</b>题</span>';
     }).join('');
-  })()||'<span class="chip">这批题里它多出现在选项位置，前后没有重复成分，直接看下面的真题语境</span>';
+  })()||'<span class="chip">—</span>';
   const dom=(s.domains||[]).slice(0,4).map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-domain="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b>题</span>').join('')||'<span class="chip">—</span>';
   const kao=(s.kaofa||[]).slice(0,4).map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-kaofa="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b></span>').join('')||'<span class="chip">—</span>';
   const lose=(s.loseTo||[]).filter(x=>x.s&&x.s.length<=8).slice(0,3).map(x=>wl(x.s)+' <b>'+x.c+'</b>次').join('、');
