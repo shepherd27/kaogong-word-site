@@ -1209,6 +1209,13 @@ function mdReport(data, rawQ) {
     });
   }
 
+  // 原题库用连续不换行空格表示横线，网页里会完全看不见，这里换成可见的横线标记
+  function blankify(s) {
+    return String(s || '')
+      .replace(/[\u00a0\u3000][ \u00a0\u3000]{1,}/g, '____')
+      .replace(/(^|\n)[\u3000 ]{2,}/g, '$1');
+  }
+
   function parseRows(text) {
     var d = JSON.parse(text);
     var ch = d.chapters || [];
@@ -1220,10 +1227,10 @@ function mdReport(data, rawQ) {
         id: r[0],
         questionId: r[1],
         chapter: ch[r[2]] || '',
-        content: r[3] || '',
-        options: r[4] || [],
+        content: blankify(r[3] || ''),
+        options: (r[4] || []).map(function (o) { return String(o).replace(/\u00a0/g, '｜'); }),
         answerIndex: r[5],
-        material: r[6] || '',
+        material: blankify(r[6] || ''),
         analysis: r[7] || '',
         paperName: pa[r[8]] || ''
       };
