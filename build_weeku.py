@@ -39,6 +39,31 @@ def split_words(s):
     return [w for w in re.split(r'[\s，、]+', s.strip()) if w]
 
 
+DEFS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'mean.json.gz')
+
+
+def load_defs(path=DEFS_PATH):
+    """站内释义库 word -> 释义，用于错题卡片直接显示「意思」，不必加载 5.8MB 语料。"""
+    out = {}
+    try:
+        import gzip
+        d = json.load(gzip.open(path, 'rt', encoding='utf-8'))
+        if isinstance(d, dict):
+            out.update(d)
+    except Exception:
+        pass
+    # 站内 mean 库没收的常用实词，用本地补充表兜底
+    extra = os.path.join(os.path.dirname(path), 'defs-extra.json')
+    try:
+        e = json.load(open(extra, encoding='utf-8'))
+        if isinstance(e, dict):
+            for k, v in e.items():
+                out[k] = v
+    except Exception:
+        pass
+    return out
+
+
 def load_stem_map(stems_path):
     """返回 {(ex, no): (题干带 [[B]] 的材料文本, 选项文本 list)}"""
     out = {}
@@ -68,6 +93,7 @@ def build(date_str, fenbi_dir, out_dir):
     tag = d.strftime('%Y%m%d')
     clean = json.load(open(os.path.join(fenbi_dir, '%s-clean.json' % tag), encoding='utf-8'))
     stems = load_stem_map(os.path.join(fenbi_dir, 'stems-%s.json' % tag))
+    DEFS = load_defs()
 
     pairs = []
     idx = 0
@@ -122,6 +148,7 @@ def build(date_str, fenbi_dir, out_dir):
                 'blanks': blanks_marked,
                 'w': w,
                 'alt': alt,
+                'defs': {x: DEFS.get(x, '') for x in (w, alt) if x},
                 'opts': [o[b] if b < len(o) else '' for o in optwords],
                 'correctIdx': q['correct'].strip().upper(),
                 'mineIdx': str(q.get('mine', '')).strip().upper(),

@@ -43,7 +43,9 @@
               [p.w, p.alt].forEach(function (w) {
                 if (!w) return;
                 var meta = { kp: p.kp, kind: p.kind, pair: p.w + '/' + p.alt, alt: p.alt, w: p.w,
-                             role: (w === p.w ? 'w' : 'alt'), id: p.id };
+                             role: (w === p.w ? 'w' : 'alt'), id: p.id,
+                             no: p.no, blanks: p.blanks || 1,
+                             note: p.note || '', defs: p.defs || {} };
                 var cur = fav.words[w];
                 if (cur) {   // 已收录过的，补上辨析信息（旧版本没有 role）
                   if (cur.src === 'weeku' && JSON.stringify(cur.weeku) !== JSON.stringify(meta)) {
