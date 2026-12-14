@@ -1228,7 +1228,7 @@ function mdReport(data, rawQ) {
         questionId: r[1],
         chapter: ch[r[2]] || '',
         content: blankify(r[3] || ''),
-        options: (r[4] || []).map(function (o) { return String(o).replace(/\u00a0/g, '｜'); }),
+        options: r[4] || [],
         answerIndex: r[5],
         material: blankify(r[6] || ''),
         analysis: r[7] || '',
