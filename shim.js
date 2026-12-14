@@ -1390,8 +1390,8 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- AI 释义（人工核准的口语化释义，覆盖词典未收的高频词） ---------- */
-  var AIDEF_IDB = 'aidef:v1';
-  var AIDEF_VER = '20261214a';
+  var AIDEF_IDB = 'aidef:v2';
+  var AIDEF_VER = '20261214b';
   var AIDEF = null;
   function loadAidef() {
     return idbGet(AIDEF_IDB).then(function (cached) {
