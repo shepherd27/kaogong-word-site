@@ -199,14 +199,14 @@
   function html() {
     return '<div id="syncMask" style="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:none;align-items:center;justify-content:center;padding:18px">'
       + '<div style="background:#151a21;border:1px solid #242c36;border-radius:12px;max-width:520px;width:100%;padding:18px;color:#e6e9ee;font:13px/1.7 -apple-system,\'PingFang SC\',sans-serif">'
-      + '<div style="font-size:15px;font-weight:700;margin-bottom:6px">收藏云同步</div>'
-      + '<div style="color:#9aa4b2;font-size:12px;margin-bottom:12px">用你自己的 GitHub 私有 Gist 存一份收藏快照：换电脑、换浏览器、清缓存都不丢。令牌只存在本机，不会上传到别处。</div>'
+      + '<div style="font-size:calc(15px * var(--fsz,1));font-weight:700;margin-bottom:6px">收藏云同步</div>'
+      + '<div style="color:#9aa4b2;font-size:calc(12px * var(--fsz,1));margin-bottom:12px">用你自己的 GitHub 私有 Gist 存一份收藏快照：换电脑、换浏览器、清缓存都不丢。令牌只存在本机，不会上传到别处。</div>'
       + '<div id="syncBody"></div>'
-      + '<div id="syncStatus" style="color:#9aa4b2;font-size:12px;margin-top:10px"></div>'
+      + '<div id="syncStatus" style="color:#9aa4b2;font-size:calc(12px * var(--fsz,1));margin-top:10px"></div>'
       + '<div style="display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap;border-top:1px solid #242c36;padding-top:12px">'
-      + '<span style="color:#9aa4b2;font-size:12px">不想给令牌？</span>'
-      + '<button id="syncDump" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">导出备份</button>'
-      + '<button id="syncLoad" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer">导入备份</button>'
+      + '<span style="color:#9aa4b2;font-size:calc(12px * var(--fsz,1))">不想给令牌？</span>'
+      + '<button id="syncDump" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:calc(12px * var(--fsz,1));cursor:pointer">导出备份</button>'
+      + '<button id="syncLoad" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:6px 12px;font-size:calc(12px * var(--fsz,1));cursor:pointer">导入备份</button>'
       + '<input id="syncFile" type="file" accept=".json" style="display:none">'
       + '</div>'
       + '<div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">'
@@ -218,13 +218,13 @@
     var c = cfg(), body = document.getElementById('syncBody');
     if (!c.token) {
       body.innerHTML =
-        '<div style="background:#131922;border:1px solid #242c36;border-radius:8px;padding:12px;font-size:12.5px;color:#9aa4b2;line-height:1.9">'
+        '<div style="background:#131922;border:1px solid #242c36;border-radius:8px;padding:12px;font-size:calc(12.5px * var(--fsz,1));color:#9aa4b2;line-height:1.9">'
         + '① 打开 <a href="https://github.com/settings/tokens/new" target="_blank" style="color:#4c8dff">github.com/settings/tokens/new</a><br>'
         + '② Note 随便写，Expiration 选 No expiration，<b style="color:#e6e9ee">只勾 gist</b> 这一项<br>'
         + '③ 生成后复制 <code>ghp_…</code> 粘到下面</div>'
-        + '<div style="display:flex;gap:8px;margin-top:10px"><input id="syncTok" placeholder="ghp_ 开头的令牌" style="flex:1;background:#0e1116;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:9px 11px;font-size:13px">'
+        + '<div style="display:flex;gap:8px;margin-top:10px"><input id="syncTok" placeholder="ghp_ 开头的令牌" style="flex:1;background:#0e1116;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:9px 11px;font-size:calc(13px * var(--fsz,1))">'
         + '<button id="syncSave" style="background:#4c8dff;border:0;color:#fff;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer">保存并连接</button></div>'
-        + '<div style="color:#9aa4b2;font-size:11.5px;margin-top:8px">换设备时粘同一枚令牌即可，会自动找到你之前那个同步库。</div>';
+        + '<div style="color:#9aa4b2;font-size:calc(11.5px * var(--fsz,1));margin-top:8px">换设备时粘同一枚令牌即可，会自动找到你之前那个同步库。</div>';
       document.getElementById('syncSave').onclick = function () {
         var t = (document.getElementById('syncTok').value || '').trim();
         if (!t) return alertBox('先粘贴令牌');
@@ -236,12 +236,12 @@
     } else {
       var last = c.lastSync ? new Date(c.lastSync).toLocaleString() : '还没同步过';
       body.innerHTML =
-        '<div style="font-size:12.5px;color:#9aa4b2">状态：<b style="color:#2ea043">已开启</b>　Gist：<code>' + (c.gist || '待绑定') + '</code><br>上次同步：' + last + '</div>'
+        '<div style="font-size:calc(12.5px * var(--fsz,1));color:#9aa4b2">状态：<b style="color:#2ea043">已开启</b>　Gist：<code>' + (c.gist || '待绑定') + '</code><br>上次同步：' + last + '</div>'
         + '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">'
         + '<button id="syncNow" style="background:#4c8dff;border:0;color:#fff;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer">立即同步</button>'
         + '<button id="syncOff" style="background:#1d2530;border:1px solid #242c36;color:#e6e9ee;border-radius:8px;padding:8px 14px;cursor:pointer">关闭同步</button>'
         + '<button id="syncForget" style="background:#1d2530;border:1px solid #242c36;color:#f85149;border-radius:8px;padding:8px 14px;cursor:pointer">清除令牌</button></div>'
-        + '<div style="color:#9aa4b2;font-size:11.5px;margin-top:10px">改动后 6 秒自动上传；每次打开页面会自动拉取合并。</div>';
+        + '<div style="color:#9aa4b2;font-size:calc(11.5px * var(--fsz,1));margin-top:10px">改动后 6 秒自动上传；每次打开页面会自动拉取合并。</div>';
       document.getElementById('syncNow').onclick = function () { syncNow(false).then(renderBody).catch(function () {}); };
       document.getElementById('syncOff').onclick = function () { var n = Object.assign({}, cfg(), { enabled: false }); saveCfg(n); renderBody(); };
       document.getElementById('syncForget').onclick = function () {
@@ -273,7 +273,7 @@
   function init() {
     btn = document.createElement('button');
     btn.textContent = '云同步';
-    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9;background:#151a21;border:1px solid #242c36;color:#9aa4b2;border-radius:999px;padding:7px 13px;font-size:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9;background:#151a21;border:1px solid #242c36;color:#9aa4b2;border-radius:999px;padding:7px 13px;font-size:calc(12px * var(--fsz,1));cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.4)';
     btn.onclick = openPanel;
     document.body.appendChild(btn);
 
