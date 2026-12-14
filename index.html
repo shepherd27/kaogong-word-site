@@ -64,8 +64,11 @@ button:disabled{opacity:.5;cursor:default}
 .pw-item{border-left:2px solid var(--purple);padding:8px 0 8px 11px;margin:10px 0;font-size:13px}
 .pw-item .pw-t{font-weight:600;color:var(--fg);text-decoration:none;line-height:1.5}
 .pw-item .pw-t:hover{color:var(--acc);text-decoration:underline}
-.pw-item .pw-s{color:#c9d1db;margin:5px 0 0;font-size:12.5px;line-height:1.7}
-.pw-item .pw-m{color:var(--sub);font-size:11px;margin-top:4px}
+.pw-item .pw-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pw-item .pw-s{color:#dbe2ea;margin:6px 0 0;font-size:12.5px;line-height:1.8}
+.pw-item .pw-ctx{color:var(--sub);opacity:.75}
+.pw-item .pw-hit{color:#eef1f5}
+.pw-item .pw-m{color:var(--sub);font-size:11px;white-space:nowrap}
 .pw-item mark{background:#3b2f66;color:#e6d9ff}
 .q{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:#121720}
 .q .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-bottom:8px;align-items:center}
@@ -163,7 +166,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141613"></script>
+<script src="shim.js?v=202612141621"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -329,10 +332,14 @@ function loadPeopleCards(words){
       for(const {w,items} of live){
         h+='<div class="pw-word"><div style="font-weight:700;font-size:14px;margin:14px 0 2px;color:var(--purple)">'+esc(w)+' <span class="muted" style="font-weight:400;font-size:11px">· '+items.length+' 条</span></div>';
         for(const it of items){
-          const sents=(Array.isArray(it.s)?it.s:(it.s?[it.s]:[])).map(s=>esc(s).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>')).join('<br>');
-          h+='<div class="pw-item"><a class="pw-t" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc(it.t)+'</a>'+
-             '<div class="pw-s">'+sents+'</div>'+
-             '<div class="pw-m">'+esc(it.f||'')+(it.d?' · '+esc(it.d):'')+' · 人民网</div></div>';
+          const hi=t=>esc(t).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>');
+          const sents=(Array.isArray(it.s)?it.s:(it.s?[it.s]:[]));
+          const prev=it.p?'<span class="pw-ctx">…'+hi(it.p).replace(/^…/,'')+'</span>':'';
+          const next=it.n?'<span class="pw-ctx">'+hi(it.n)+'…</span>':'';
+          const mid=sents.map(hi).join('');
+          h+='<div class="pw-item"><div class="pw-h"><a class="pw-t" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc(it.t)+'</a>'+
+             '<span class="pw-m">'+esc(it.f||'')+(it.d?' · '+esc(it.d):'')+'</span></div>'+
+             '<div class="pw-s">'+prev+'<span class="pw-hit">'+mid+'</span>'+next+'</div></div>';
         }
         h+='</div>';
       }
