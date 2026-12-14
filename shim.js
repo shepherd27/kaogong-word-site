@@ -1403,9 +1403,9 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
   /* ---------- 在线查询：词不在本地词典时，按首字拉取词典分片（64 片，按需 100KB） ---------- */
-  var DICT_VER = '20261214a';
+  var DICT_VER = '20261214d';
   var DICT_N = 64;
-  var DICT_IDB = 'dict:v1:';
+  var DICT_IDB = 'dict:v3:';
   var DICT_SHARD = {};      // 片号 -> {词: 释义}
   var ODEF = {};            // 已查到的在线释义（持久化，越用越全）
   var ODEF_IDB = 'odef:v1';
