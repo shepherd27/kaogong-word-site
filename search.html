@@ -173,6 +173,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 @media (max-width:380px){
   .grid{grid-template-columns:1fr}
 }
+.annimg{width:100%;height:auto;display:block;border-radius:10px;background:#1e222a}
 </style></head><body><div class="wrap">
 <h1>逻辑填空 · 词条检索<a class="tlink" href="index.html">← 主页</a></h1>
 <div class="bar">
@@ -189,7 +190,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="weeku-import.js?v=202612142031"></script>
+<script src="weeku-import.js?v=202612142115"></script>
 <script src="shim.js?v=202612142215"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -678,7 +679,7 @@ function pairCard(q){
   return '<div class="wcard pair">'+
     '<button class="wdel" data-favdel="'+esc(del)+'" title="取消收藏这一组">×</button>'+
     '<div class="wp"><a class="wlink" data-w="'+esc(q.w)+'">'+esc(q.w)+'</a><span class="vs">⇄</span><a class="wlink" data-w="'+esc(q.alt)+'">'+esc(q.alt)+'</a></div>'+
-    (q.stem?'<div class="wline"><span class="kw">原文语境</span><div class="wstext">'+stemHTML(q.stem)+'</div></div>':'')+
+    (q.anno?'<div class="wline wanno"><span class="kw">原文语境</span><div class="wstext"><img class="annimg" loading="lazy" src="'+esc(q.anno)+'" alt="题干标注：定位词与空位"></div></div>':(q.stem?'<div class="wline"><span class="kw">原文语境</span><div class="wstext">'+stemHTML(q.stem)+'</div></div>':''))+
     '<div class="wline"><span class="kw">意思</span><span class="k2">'+esc(q.w)+'</span>：'+esc(defs[q.w]||'—')+'　<span class="k2">'+esc(q.alt)+'</span>：'+esc(defs[q.alt]||'—')+'</div>'+
     ((q.why&&q.why.ok)?'<div class="wline"><span class="kw">为什么用 '+esc(q.w)+'</span>'+esc(q.why.ok)+'</div>':'')+
     ((q.why&&q.why.no)?'<div class="wline"><span class="kw">为什么不用 '+esc(q.alt)+'</span>'+esc(q.why.no)+'</div>':'')+

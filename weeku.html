@@ -58,6 +58,7 @@ h1{font-size:20px;margin:0}
 .src{margin-top:6px;font-size:11px;color:#6d7683}
 .empty{color:var(--sub);text-align:center;padding:40px 0}
 @media (max-width:560px){.stem{line-height:1.95}.opts{gap:6px}}
+.annimg{width:100%;height:auto;display:block;border-radius:10px;background:#1e222a}
 </style></head><body><div class="wrap">
 <div class="top"><h1>错题收藏 · 逻辑填空</h1><a class="back" href="index.html">← 主页</a></div>
 <p class="sub">每天把粉笔逻辑填空错题里「选错的实词 / 成语」和正确项配成一对，按日期归档；点词直接查词条。</p>
@@ -66,7 +67,7 @@ h1{font-size:20px;margin:0}
 <div id="list"></div>
 </div>
 
-<script src="weeku-import.js?v=202612142031"></script>
+<script src="weeku-import.js?v=202612142115"></script>
 <script>
 var CIRCLED = '①②③④⑤⑥⑦⑧⑨';
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -96,7 +97,7 @@ function cardHTML(p){
     + (p.rate?'<span class="tag r">正确率 '+esc(p.rate)+'</span>':'')
     + (p.tsec?'<span>用时 '+p.tsec+' 秒</span>':'')
     + '</div>'
-    + '<div class="stem">'+stemHTML(p.stem||'', p.blank)+'</div>'
+    + (p.anno ? '<div class="stem"><img class="annimg" loading="lazy" src="'+esc(p.anno)+'" alt="题干标注"></div>' : '<div class="stem">'+stemHTML(p.stem||'', p.blank)+'</div>')
     + '<div class="words">'
     + '<span class="p"><span class="k">正确项</span>'+wlink(p.w,'ok')+'</span>'
     + '<span class="arrow">vs</span>'
