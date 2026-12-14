@@ -163,7 +163,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141529"></script>
+<script src="shim.js?v=202612141532"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -213,7 +213,7 @@ function profileCard(w,s,c){
       if(!t) continue;
       const k=dnorm(t);
       if(!k) continue;
-      if(seen.some(x=>x.k===k || (k.length>6 && x.k.length>6 && (x.k.includes(k)||k.includes(x.k))))) continue;
+      if(seen.some(x=>x.k===k || (k.length>=2 && x.k.length>=2 && (x.k.includes(k)||k.includes(x.k))))) continue;
       seen.push({t,k});
       if(seen.length>=2) break;
     }
