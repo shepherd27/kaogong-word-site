@@ -44,7 +44,8 @@
             if (isNaN(ts)) ts = Date.now();
             day.pairs.forEach(function (p) {
               var pmeta = { id: p.id, w: p.w, alt: p.alt, no: p.no, blanks: p.blanks || 1, kp: p.kp, kind: p.kind,
-                            note: p.note || '', defs: p.defs || {}, day: day.date };
+                            note: p.note || '', defs: p.defs || {}, why: p.why || {},
+                            stem: p.stem || '', day: day.date };
               if (pairsStore[p.id] == null || JSON.stringify(pairsStore[p.id]) !== JSON.stringify(pmeta)) {
                 pairsStore[p.id] = pmeta; pChanged = true;
               }
