@@ -27,6 +27,16 @@
     var txt = '';
     try { txt = JSON.stringify(FAVORITES); localStorage.setItem(FAVKEY, txt); } catch (e) {}
     if (txt) { try { idbSet('fav:v1', txt).catch(function () {}); } catch (e) {} }
+    try { window.dispatchEvent(new CustomEvent('wordfavsave')); } catch (e) {}
+  }
+  var DELKEY = 'wordFavDelV1';
+  function markDeleted(words) {
+    try {
+      var d = JSON.parse(localStorage.getItem(DELKEY) || '{}') || {};
+      var now = Date.now();
+      (words || []).forEach(function (w) { if (w) d[w] = now; });
+      localStorage.setItem(DELKEY, JSON.stringify(d));
+    } catch (e) {}
   }
   // 浏览器清过缓存、localStorage 丢了的时候，从 IndexedDB 里把收藏捞回来
   function restoreFavorites() {
@@ -78,10 +88,14 @@
       var fv = FAVORITES.words[w];
       if (fv && fv.src === 'weeku') weekuExcl(w, true);   // 手动删掉错题词，不再自动加入
       delete FAVORITES.words[w];
+      markDeleted([w]);
     } else {
+      var ks = [];
       for (var k in FAVORITES.words) {
         if (FAVORITES.words[k] && FAVORITES.words[k].src === 'weeku') weekuExcl(k, true);
+        ks.push(k);
       }
+      markDeleted(ks);
       FAVORITES = { words: {} };
     }
     saveFavorites();

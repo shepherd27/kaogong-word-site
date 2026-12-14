@@ -72,7 +72,7 @@
               });
             });
           });
-          if (added || changed) saveJSON(FAVKEY, fav);
+          if (added || changed) { saveJSON(FAVKEY, fav); try { window.dispatchEvent(new CustomEvent('wordfavsave')); } catch (e) {} }
           if (pChanged) saveJSON(PAIRKEY, pairsStore);
           return { added: added, total: Object.keys(fav.words).length };
         });

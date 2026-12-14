@@ -50,7 +50,7 @@ form.qs button{background:var(--acc);border:1px solid var(--acc);color:#fff;font
   </a>
 </div>
 
-<div class="foot">错题数据每晚 19:00 后更新，按日期分组累积。收藏与词库存于本机浏览器，换设备不会同步。</div>
+<div class="foot">错题数据每晚 19:00 后更新，按日期分组累积。收藏与词库已支持云同步：在检索页点右下角「云同步」，粘一枚只勾 gist 权限的 GitHub 令牌，换电脑自动合并。</div>
 </div>
 
 <script>
@@ -79,4 +79,5 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
   }).catch(function(){ wk.innerHTML='<span>数据读取失败</span>'; });
 })();
 </script>
+<script src="sync.js?v=202612142330"></script>
 </body></html>
