@@ -1457,9 +1457,19 @@ function mdReport(data, rawQ) {
 
   window.__onlineDef = onlineDef;
 
+  function messyDef(t) {
+    // 词典里多义项被冒号/分号串成一长串的，视为脏释义，交给在线分片重取
+    if (!t) return true;
+    var semi = (t.match(/[；;]/g) || []).length;
+    if (semi >= 3) return true;
+    if (t.indexOf('﹐') >= 0) return true;
+    if (t.length > 42 && semi >= 2) return true;
+    return false;
+  }
   function meaningOf(w) {
     if (AIDEF && AIDEF[w]) return AIDEF[w];
-    if (MEAN && MEAN[w]) return MEAN[w];
+    var m = MEAN && MEAN[w];
+    if (m && !messyDef(m)) return m;
     return '';
   }
 
@@ -1538,7 +1548,7 @@ function mdReport(data, rawQ) {
       return ensureData().catch(function () {}).then(function () {
         var favList = Object.keys(FAVORITES.words).map(function (k) {
           var it = FAVORITES.words[k] || {};
-          var dd = meaningOf(k) || ODEF[k] || (MEAN ? '' : (it.def || ''));
+          var dd = meaningOf(k) || ODEF[k] || '';
           return Object.assign({}, it, { word: k, def: dd });
         });
         favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
