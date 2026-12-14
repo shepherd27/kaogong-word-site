@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#0e1116">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>逻辑填空 · 主页</title>
+<title>逻辑填空 · 备考工作台</title>
 <style>
 :root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922}
 *{box-sizing:border-box}
@@ -31,14 +31,6 @@ form.qs button{background:var(--acc);border:1px solid var(--acc);color:#fff;font
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
 .foot{margin-top:24px;color:var(--sub);font-size:11.5px;line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
 </style></head><body><div class="wrap">
-
-<div class="top"><h1>逻辑填空</h1><span class="who">备考工作台</span></div>
-<p class="sub">两个模块：查词语辨析、看每天错题收进来的词。</p>
-
-<form class="qs" id="fs" autocomplete="off">
-  <input id="q" type="text" placeholder="查一个词或一组近义词（逗号分隔，如 遏制,遏止,抑制），回车进入检索">
-  <button type="submit">检索</button>
-</form>
 
 <div class="mods">
   <a class="mod" href="search.html">
@@ -69,7 +61,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
   const q=sp.get('q');
   if(q){ location.replace('search.html'+location.search+'#q='+encodeURIComponent(q)); return; }
 
-  document.getElementById('fs').addEventListener('submit',function(e){
+  const fs=document.getElementById('fs');
+  if(fs) fs.addEventListener('submit',function(e){
     e.preventDefault();
     const v=document.getElementById('q').value.trim();
     if(v) location.href='search.html#q='+encodeURIComponent(v);
