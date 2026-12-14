@@ -101,7 +101,8 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 .wcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.12s}
 .wcard:hover{border-color:var(--acc);transform:translateY(-1px)}
 .wcard .w{font-size:17px;font-weight:700;padding-right:22px}
-.wcard .wmeta{color:var(--sub);font-size:12px;margin:5px 0 8px}
+.wcard .wmeta{color:var(--sub);font-size:12px;margin:5px 0 4px}
+.wcard .wdef{color:var(--fg);opacity:.85;font-size:12.5px;line-height:1.65;margin:0 0 8px}
 .wcard .wmeta b{color:var(--fg)}
 .wchips{display:flex;gap:5px;flex-wrap:wrap;min-height:22px}
 .wchips .chip{font-size:11.5px}
@@ -162,7 +163,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141502"></script>
+<script src="shim.js?v=202612141510"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -552,9 +553,9 @@ function renderFav(){
     box.innerHTML='<div class="empty">'+(FAV_ERR?'收藏数据没读出来：可能是旧缓存里的脚本还没更新。<br>请下拉刷新，或关掉页面重开一次。':'还没有收藏，搜索后点词条右上角的「☆ 收藏」')+'</div>';
     return;
   }
-  let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
+  let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
     '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词</span></div>'+
-    '<button id="clearFav">清空收藏</button></div>';
+    '<div style="display:flex;gap:8px"><button id="expFav">导出词单</button><button id="clearFav">清空收藏</button></div></div>';
   h+='<div class="wgrid">';
   for(const it of FAVORITES){
     const s=it.stats||{};
@@ -566,6 +567,7 @@ function renderFav(){
       '<button class="wdel" data-favdel="'+esc(it.word)+'" title="取消收藏">×</button>'+
       '<div class="w">★ '+esc(it.word)+'</div>'+
       '<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>'+
+      (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
       '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
       '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||'—')+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
       '</div>';
@@ -628,6 +630,16 @@ document.getElementById('fav').addEventListener('click',e=>{
     e.stopPropagation();
     const w=del.dataset.favdel;
     if(confirm('取消收藏「'+w+'」？'))toggleFavorite(w);
+    return;
+  }
+  if(e.target.id==='expFav'){
+    const lines=FAVORITES.map(it=>it.word+(it.def?'　'+it.def:''));
+    const txt='我的收藏（共 '+FAVORITES.length+' 个）\n\n'+lines.join('\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+    a.download='我的收藏.txt';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
     return;
   }
   if(e.target.id==='clearFav'){

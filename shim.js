@@ -24,7 +24,27 @@
     return { words: {} };
   }
   function saveFavorites() {
-    try { localStorage.setItem(FAVKEY, JSON.stringify(FAVORITES)); } catch (e) {}
+    var txt = '';
+    try { txt = JSON.stringify(FAVORITES); localStorage.setItem(FAVKEY, txt); } catch (e) {}
+    if (txt) { try { idbSet('fav:v1', txt).catch(function () {}); } catch (e) {} }
+  }
+  // 浏览器清过缓存、localStorage 丢了的时候，从 IndexedDB 里把收藏捞回来
+  function restoreFavorites() {
+    return idbGet('fav:v1').then(function (cached) {
+      if (!cached) return;
+      var j; try { j = JSON.parse(cached); } catch (e) { return; }
+      if (!j || !j.words || typeof j.words !== 'object') return;
+      var changed = false;
+      for (var k in j.words) {
+        var inc = j.words[k], cur = FAVORITES.words[k];
+        if (!inc || !inc.word) continue;
+        if (!cur) { FAVORITES.words[k] = inc; changed = true; }
+        else if ((inc.added || 0) > (cur.added || 0) || (inc.last || 0) > (cur.last || 0)) {
+          FAVORITES.words[k] = Object.assign({}, cur, inc); changed = true;
+        }
+      }
+      if (changed) saveFavorites();
+    }).catch(function () {});
   }
   function addFavorite(w) {
     if (!w) return;
@@ -33,7 +53,11 @@
       domains: [], kaofa: [], senti: { neg: 0, pos: 0, neu: 0 }
     };
     var prev = FAVORITES.words[w];
-    FAVORITES.words[w] = Object.assign({}, h, { word: w, added: (prev && prev.added) || Date.now() });
+    FAVORITES.words[w] = Object.assign({}, h, {
+      word: w,
+      added: (prev && prev.added) || Date.now(),
+      def: (MEAN && MEAN[w]) || (prev && prev.def) || ''
+    });
     saveFavorites();
   }
   function removeFavorite(w) {
@@ -1360,7 +1384,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(restoreFavorites).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1381,7 +1405,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(restoreFavorites).then(function () { hideLoad(); });
       });
     });
   }
@@ -1421,7 +1445,10 @@ function mdReport(data, rawQ) {
         removeFavorite(favWord);
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length }));
       }
-      var favList = Object.keys(FAVORITES.words).map(function (k) { return FAVORITES.words[k]; });
+      var favList = Object.keys(FAVORITES.words).map(function (k) {
+        var it = FAVORITES.words[k] || {};
+        return Object.assign({}, it, { word: k, def: (MEAN && MEAN[k]) || it.def || '' });
+      });
       favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
       return Promise.resolve(jsonRes({ count: favList.length, words: favList }));
     }
