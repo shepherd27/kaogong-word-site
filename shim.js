@@ -1356,13 +1356,8 @@ function mdReport(data, rawQ) {
   var MEAN_VER = '20261214b';
   var MEAN = null;
   function meanUrls() {
-    var local = 'data/mean.json.gz?v=' + encodeURIComponent(MEAN_VER);
-    if (isGhPages()) {
-      return cdnHosts(MEAN_VER).map(function (u) {
-        return u.replace('words.json.gz', 'mean.json.gz');
-      }).concat([local]);
-    }
-    return [local];
+    // 只走本站：jsDelivr 的 @main 会按路径缓存旧文件，新版词典会被它盖住
+    return ['data/mean.json.gz?v=' + encodeURIComponent(MEAN_VER)];
   }
   function loadMean() {
     return idbGet(MEAN_IDB).then(function (cached) {
