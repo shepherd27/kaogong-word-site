@@ -1456,7 +1456,9 @@ function mdReport(data, rawQ) {
       var t = (sh && sh[w]) || '';
       if (t) {
         t = tidyDef(t);
-        ODEF[w] = t; ODEF_DIRTY = true; saveOdef();
+        // 只做了逐字解释（“越：跨过；俎：……”），没有整词义，直接不用
+        if ((t.match(/：/g) || []).length >= 2 && t.indexOf('。') < 0) t = '';
+        if (t) { ODEF[w] = t; ODEF_DIRTY = true; saveOdef(); }
       }
       return t;
     }).catch(function () { return ''; });
