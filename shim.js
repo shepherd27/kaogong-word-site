@@ -1352,7 +1352,7 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 词典释义（现代汉语词典风格，优先于解析原话） ---------- */
-  var MEAN_IDB = 'mean:v2';
+  var MEAN_IDB = 'mean:v3';
   var MEAN_VER = '20261214b';
   var MEAN = null;
   function meanUrls() {
