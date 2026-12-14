@@ -150,7 +150,6 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <h1>逻辑填空 · 词条检索</h1>
 <div class="bar">
 <input id="q" type="text" placeholder="输入词或词群，回车检索" autofocus>
-<select id="scope"><option value="verbal">仅言语理解（静态版）</option></select>
 <button class="primary" id="go">检索</button>
 <button id="exp" disabled>导出 Markdown</button>
 </div>
@@ -163,7 +162,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141418"></script>
+<script src="shim.js?v=202612141425"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -570,7 +569,7 @@ async function openWord(w,push){
   document.getElementById('q').value=w;
   document.getElementById('out').innerHTML='<div class="empty">载入「'+esc(w)+'」…</div>';
   try{
-    const r=await fetch('/api/word?w='+encodeURIComponent(w)+'&scope='+encodeURIComponent(document.getElementById('scope').value));
+    const r=await fetch('/api/word?w='+encodeURIComponent(w));
     const d=await r.json();
     render(d);
     const bar=document.createElement('div');
@@ -592,7 +591,7 @@ async function go(){
   const q=$('#q').value.trim(); if(!q)return;
   $('#go').disabled=true; $('#out').innerHTML='<div class="empty">检索中…</div>';
   try{
-    const r=await fetch('/api/search?q='+encodeURIComponent(q)+'&scope='+$('#scope').value);
+    const r=await fetch('/api/search?q='+encodeURIComponent(q));
     render(await r.json());
     history.replaceState(null,'','#q='+encodeURIComponent(q));
     await loadHistory();
@@ -602,7 +601,7 @@ async function go(){
 }
 $('#go').onclick=go;
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
-$('#exp').onclick=()=>{location.href='/api/export?q='+encodeURIComponent(lastWords.join(','))+'&scope='+$('#scope').value;};
+$('#exp').onclick=()=>{location.href='/api/export?q='+encodeURIComponent(lastWords.join(','));};
 document.getElementById('viewTabs').addEventListener('click',e=>{
   const b=e.target.closest('.tab'); if(!b)return;
   if(b.dataset.v==='lib'||b.dataset.v==='fav'){ history.replaceState(null,'',location.pathname); showView(b.dataset.v); }
