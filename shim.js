@@ -1328,8 +1328,8 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 词典释义（现代汉语词典风格，优先于解析原话） ---------- */
-  var MEAN_IDB = 'mean:v1';
-  var MEAN_VER = '20261214a';
+  var MEAN_IDB = 'mean:v2';
+  var MEAN_VER = '20261214b';
   var MEAN = null;
   function meanUrls() {
     var local = 'data/mean.json.gz?v=' + encodeURIComponent(MEAN_VER);
