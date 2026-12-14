@@ -1577,8 +1577,10 @@ function mdReport(data, rawQ) {
         removeFavorite(favWord);
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length }));
       }
-      // 等题库/词典就绪再返回，否则释义只能拿到历史里存的旧文本
-      return ensureData().catch(function () {}).then(function () {
+      // 收藏列表不等整库下载完：最多等 1.5 秒，拿不到就先返回（释义缺了也不影响列表）
+      var warm = ensureData().catch(function () {});
+      var quick = new Promise(function (res) { setTimeout(res, 1500); });
+      return Promise.race([warm, quick]).then(function () {
         // 错题词是另一个脚本写进 localStorage 的，重新读一遍，免得拿到开页时的旧快照
         try { var fresh = loadFavorites(); if (fresh && fresh.words) FAVORITES = fresh; } catch (e) {}
         var favList = Object.keys(FAVORITES.words).map(function (k) {

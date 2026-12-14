@@ -177,7 +177,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="lib" style="display:none"></div>
 </div>
 <script src="weeku-import.js?v=202612142120"></script>
-<script src="shim.js?v=202612142125"></script>
+<script src="shim.js?v=202612142215"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -520,8 +520,8 @@ function showView(v){
   document.getElementById('out').style.display=(v==='search'?'':'none');
   document.getElementById('fav').style.display=(v==='fav'?'':'none');
   document.getElementById('lib').style.display=(v==='lib'?'':'none');
-  if(v==='fav')renderFav();
-  if(v==='lib')renderLib();
+  if(v==='fav'){ renderFav(); loadFavorites().then(()=>renderFav()); }
+  if(v==='lib'){ renderLib(); loadHistory().then(()=>renderLib()); }
 }
 async function loadHistory(){
   try{
