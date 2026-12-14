@@ -1402,6 +1402,61 @@ function mdReport(data, rawQ) {
       }).catch(function () {});
     }).catch(function () {});
   }
+  /* ---------- 在线查询：词不在本地词典时，按首字拉取词典分片（64 片，按需 100KB） ---------- */
+  var DICT_VER = '20261214a';
+  var DICT_N = 64;
+  var DICT_IDB = 'dict:v1:';
+  var DICT_SHARD = {};      // 片号 -> {词: 释义}
+  var ODEF = {};            // 已查到的在线释义（持久化，越用越全）
+  var ODEF_IDB = 'odef:v1';
+  var ODEF_DIRTY = false;
+
+  function loadOdef() {
+    return idbGet(ODEF_IDB).then(function (cached) {
+      if (!cached) return;
+      var j; try { j = JSON.parse(cached); } catch (e) { return; }
+      if (j && typeof j === 'object') ODEF = j;
+    }).catch(function () {});
+  }
+  function saveOdef() {
+    if (!ODEF_DIRTY) return;
+    ODEF_DIRTY = false;
+    var keep = {}, n = 0;
+    for (var k in ODEF) { if (n++ > 6000) break; keep[k] = ODEF[k]; }
+    idbSet(ODEF_IDB, JSON.stringify(keep));
+  }
+  function shardNo(w) { return w.charCodeAt(0) % DICT_N; }
+  function shardName(no) { return 'd' + (no < 10 ? '0' : '') + no; }
+  function loadDictShard(no) {
+    if (DICT_SHARD[no]) return Promise.resolve(DICT_SHARD[no]);
+    return idbGet(DICT_IDB + no).then(function (cached) {
+      if (cached) { try { DICT_SHARD[no] = JSON.parse(cached).w || {}; } catch (e) {} }
+      if (DICT_SHARD[no]) return DICT_SHARD[no];
+      return fetchWhole(['data/dict/' + shardName(no) + '.json.gz?v=' + encodeURIComponent(DICT_VER)], null).then(function (text) {
+        try { DICT_SHARD[no] = JSON.parse(text).w || {}; } catch (e) { DICT_SHARD[no] = {}; }
+        idbSet(DICT_IDB + no, text);
+        return DICT_SHARD[no];
+      });
+    }).catch(function () { DICT_SHARD[no] = DICT_SHARD[no] || {}; return DICT_SHARD[no]; });
+  }
+  function onlineDef(w) {
+    w = String(w || '').trim();
+    if (!w || !/[\u4e00-\u9fa5]/.test(w)) return Promise.resolve('');
+    var local = meaningOf(w);
+    if (local) return Promise.resolve(tidyDef(local));
+    if (ODEF[w]) return Promise.resolve(ODEF[w]);
+    return loadDictShard(shardNo(w)).then(function (sh) {
+      var t = (sh && sh[w]) || '';
+      if (t) {
+        t = tidyDef(t);
+        ODEF[w] = t; ODEF_DIRTY = true; saveOdef();
+      }
+      return t;
+    }).catch(function () { return ''; });
+  }
+
+  window.__onlineDef = onlineDef;
+
   function meaningOf(w) {
     if (AIDEF && AIDEF[w]) return AIDEF[w];
     if (MEAN && MEAN[w]) return MEAN[w];
@@ -1418,7 +1473,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(loadOdef).then(restoreFavorites).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1439,7 +1494,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(loadOdef).then(restoreFavorites).then(function () { hideLoad(); });
       });
     });
   }
@@ -1483,7 +1538,7 @@ function mdReport(data, rawQ) {
       return ensureData().catch(function () {}).then(function () {
         var favList = Object.keys(FAVORITES.words).map(function (k) {
           var it = FAVORITES.words[k] || {};
-          var dd = meaningOf(k) || (MEAN ? '' : (it.def || ''));
+          var dd = meaningOf(k) || ODEF[k] || (MEAN ? '' : (it.def || ''));
           return Object.assign({}, it, { word: k, def: dd });
         });
         favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });

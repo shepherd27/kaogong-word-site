@@ -163,7 +163,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141552"></script>
+<script src="shim.js?v=202612141559"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -251,7 +251,7 @@ function profileCard(w,s,c){
   const fav=isFav(w);
   let h='<div class="profile">';
   h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
-  h+='<div class="pdef"><span class="lab">'+((hasDict||hasDef)?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">—</span>')+'</div></div>';
+  h+='<div class="pdef"><span class="lab">'+((hasDict||hasDef)?'释义':'语义侧重')+'</span><div class="pdeftext"'+(meaning?'':' data-ow="'+esc(w)+'"')+'>'+(meaning?esc(meaning):'<span class="muted">查询中…</span>')+'</div></div>';
   h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
   h+='<div class="prow"><span class="lab">常见语境</span><div class="chips">'+dom+'</div></div>';
   if(kao) h+='<div class="prow"><span class="lab">考法</span><div class="chips">'+kao+'</div></div>';
@@ -336,6 +336,17 @@ function loadPeopleCards(words){
       }catch(e){ }
     });
 }
+function fillOnlineDefs(box){
+  if(!box||!window.__onlineDef) return;
+  const els=box.querySelectorAll('.pdeftext[data-ow]');
+  for(const el of els){
+    const w=el.getAttribute('data-ow');
+    window.__onlineDef(w).then(t=>{
+      if(t){ el.textContent=t; const lab=el.parentElement&&el.parentElement.querySelector('.lab'); if(lab) lab.textContent='释义'; }
+      else el.innerHTML='<span class="muted">—</span>';
+    }).catch(()=>{ el.innerHTML='<span class="muted">—</span>'; });
+  }
+}
 function render(d){
   DATA=d; FILTER=null;
   lastWords=d.words||[];
@@ -380,6 +391,7 @@ h+='<div class="card"><h3>词义速览</h3>';
   h+=qlist(d.questions,'all',d.words,null);
   h+='</div></div>';
   $('#out').innerHTML=h;
+  fillOnlineDefs($('#out'));
   loadPeopleCards(d.words);
   $('#tabs').onclick=e=>{
     const b=e.target.closest('.tab'); if(!b)return;
