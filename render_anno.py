@@ -5,7 +5,7 @@
 输入：data/weeku/<day>.json + data/weeku/cues-<day>.json（pair id -> 定位词片段）
 输出：data/weeku/anno/<pair id>.webp，并把 p['anno'] 写回 day json
 """
-import io, json, os, sys
+import io, json, os, re, sys
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import math
 
@@ -74,15 +74,27 @@ def render(stem, cue, blank):
                 toks.append(('BLANK', stem[i + 3:j], BLANK_W * S)); i = j + 3; continue
         toks.append(('CH', stem[i], f.getlength(stem[i]))); i += 1
 
-    # 折行（避头点：标点不在行首）
+    # 自查：除空位外，题干每个字都必须被画进图里，少一个就报错
+    kept = ''.join(t[1] for t in toks if t[0] == 'CH')
+    expect = re.sub(r'___[①②③④⑤⑥⑦⑧⑨]?_*___', '', stem)
+    expect = re.sub(r'\s', '', expect)
+    if kept != expect:
+        raise SystemExit('题干丢字：\n  drawn=%s\n  want =%s' % (kept, expect))
+
+    # 折行（避头点：标点不在行首）；右侧预留 72px 让被“悬挂”的标点也有位置，绝不裁字
     NOSTART = '”’，。、；：！？）》」』'
+    LIM = W * S - 2 * PAD - 72 * S
     lines, cur, curw = [], [], 0
     for t in toks:
         w = t[2]
-        if curw + w > W * S - 2 * PAD and cur and not (t[0] == 'CH' and t[1] in NOSTART):
+        if curw + w > LIM and cur and not (t[0] == 'CH' and t[1] in NOSTART):
             lines.append(cur); cur = []; curw = 0
         cur.append(t); curw += w
     lines.append(cur)
+    # 自查 2：每一行都不能超出画布右边界，否则右边会被裁掉
+    for ln in lines:
+        if sum(t[2] for t in ln) > W * S - 2 * PAD:
+            raise SystemExit('行宽溢出会被裁字：%r' % (''.join(t[1] for t in ln),))
     H = TOP + LH * len(lines) + 30 * S
 
     chars, blanks = [], []
@@ -193,7 +205,7 @@ def main(day):
         im = render(p['stem'], cue, p['blank'])
         name = p['id'] + '.webp'
         im.save(os.path.join(outdir, name), 'WEBP', quality=82, method=6)
-        p['anno'] = 'data/weeku/anno/%s?v=%d' % (name, W)
+        p['anno'] = 'data/weeku/anno/%s?v=%d' % (name, W * 1000 + 801)
     json.dump(day_data, io.open(pj, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('rendered', len(day_data['pairs']), '-> data/weeku/anno/')
 
