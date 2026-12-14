@@ -56,7 +56,7 @@
     FAVORITES.words[w] = Object.assign({}, h, {
       word: w,
       added: (prev && prev.added) || Date.now(),
-      def: (MEAN && MEAN[w]) || (prev && prev.def) || ''
+      def: (typeof meaningOf === 'function' ? meaningOf(w) : ((MEAN && MEAN[w]) || '')) || (prev && prev.def) || ''
     });
     saveFavorites();
   }
@@ -811,7 +811,7 @@ function runSearch(rawQ, scope) {
       loseTo: [...scene.loseTo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => ({ s, c })),
       contexts: dedupeList(scene.contexts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
       contrasts: dedupeList(scene.contrasts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
-      dict: tidyDef((MEAN && MEAN[w]) || ''),
+      dict: tidyDef(meaningOf(w)),
       definitions: dedupeList(scene.defs, (x) => x.text.slice(0, 30), 2),
       examples
     };
@@ -1389,6 +1389,25 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
 
+  /* ---------- AI 释义（人工核准的口语化释义，覆盖词典未收的高频词） ---------- */
+  var AIDEF_IDB = 'aidef:v1';
+  var AIDEF_VER = '20261214a';
+  var AIDEF = null;
+  function loadAidef() {
+    return idbGet(AIDEF_IDB).then(function (cached) {
+      if (cached) { try { AIDEF = JSON.parse(cached).w || null; } catch (e) {} if (AIDEF) return; }
+      return fetchWhole(['data/aidef.json.gz?v=' + encodeURIComponent(AIDEF_VER)], null).then(function (text) {
+        try { AIDEF = JSON.parse(text).w || null; } catch (e) { AIDEF = null; }
+        if (AIDEF) idbSet(AIDEF_IDB, text);
+      }).catch(function () {});
+    }).catch(function () {});
+  }
+  function meaningOf(w) {
+    if (AIDEF && AIDEF[w]) return AIDEF[w];
+    if (MEAN && MEAN[w]) return MEAN[w];
+    return '';
+  }
+
   function loadData() {
     var version = '1';
     var bytes = 0;
@@ -1399,7 +1418,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(restoreFavorites).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1420,7 +1439,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(restoreFavorites).then(function () { hideLoad(); });
       });
     });
   }
@@ -1464,7 +1483,8 @@ function mdReport(data, rawQ) {
       return ensureData().catch(function () {}).then(function () {
         var favList = Object.keys(FAVORITES.words).map(function (k) {
           var it = FAVORITES.words[k] || {};
-          return Object.assign({}, it, { word: k, def: MEAN ? (MEAN[k] || '') : (it.def || '') });
+          var dd = meaningOf(k) || (MEAN ? '' : (it.def || ''));
+          return Object.assign({}, it, { word: k, def: dd });
         });
         favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
         return jsonRes({ count: favList.length, words: favList });
@@ -1479,7 +1499,10 @@ function mdReport(data, rawQ) {
         saveHistory();
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(HISTORY.words).length }));
       }
-      var list = Object.keys(HISTORY.words).map(function (k) { return HISTORY.words[k]; });
+      var list = Object.keys(HISTORY.words).map(function (k) {
+        var it = HISTORY.words[k] || {};
+        return Object.assign({}, it, { word: k, def: it.def || meaningOf(k) });
+      });
       list.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
       return Promise.resolve(jsonRes({ count: list.length, words: list }));
     }
