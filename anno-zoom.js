@@ -12,13 +12,13 @@
     + 'font:12px/1.3 -apple-system,"PingFang SC",sans-serif;cursor:pointer}'
     + '#annMask .annbar .grow{flex:1;color:#7f8b9c;font:11px/1.4 -apple-system,"PingFang SC",sans-serif}'
     + '#annBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 0 16px;display:flex;align-items:flex-start;justify-content:flex-start}'
-    + '#annBody img{display:block;margin:0;max-width:none;transition:none;border-radius:0}';
+    + '#annBody img{display:block;margin:0 auto;max-width:none;border-radius:0}';
 
   var style = document.createElement('style');
   style.textContent = css;
   document.head.appendChild(style);
 
-  var mask, body, img, rot = 0, oneToOne = true;
+  var mask, body, img, rot = 0, oneToOne = false;
 
   function apply() {
     if (!img) return;
@@ -37,8 +37,8 @@
   function build() {
     mask = document.createElement('div');
     mask.id = 'annMask';
-    mask.innerHTML = '<div class="annbar"><span class="grow">点空白处关闭</span>'
-      + '<button id="annFit">适屏</button>'
+    mask.innerHTML = '<div class="annbar"><span class="grow">点空白处关闭 · 双击切换 1:1</span>'
+      + '<button id="annFit">原图</button>'
       + '<button id="annRot">旋转</button>'
       + '<button id="annClose">关闭</button></div><div id="annBody"></div>';
     document.body.appendChild(mask);
@@ -57,7 +57,7 @@
       img.addEventListener('touchstart', tapDismiss, { passive: true });
     }
     img.src = src;
-    rot = 0; oneToOne = true;
+    rot = 0; oneToOne = false;
     mask.style.display = 'flex';
     document.body.style.overflow = 'hidden';
     if (img.complete) apply(); else img.onload = apply;

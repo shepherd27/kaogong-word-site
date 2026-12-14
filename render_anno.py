@@ -14,13 +14,50 @@ F = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 def ft(sz, idx=2):
     return ImageFont.truetype(F, sz, index=idx)
 
-W = 1360
+W = 800
 S = 2                # 超采样倍数
 BG = (30, 34, 42)
 FG = (236, 239, 246)
 AMBER = (247, 170, 48)
 DIM = (150, 158, 173)
 BLANK_W = 120
+
+
+def pick_cue(stem, blank_no, note=''):
+    """没人工指定时自动挑定位词：先看解析里引号内被点名的词，再取空位前后最近的短语。"""
+    import re
+    cands = [q for q in re.findall('“(.+?)”', note or '') if q and q in stem and '___' not in q]
+    if cands:
+        cands.sort(key=len)
+        return cands[0]
+    marks = [m.start() for m in re.finditer(r'___([①②③④⑤⑥⑦⑧⑨])___', stem)]
+    if not marks:
+        return ''
+    i = min(max(blank_no - 1, 0), len(marks) - 1)
+    at = marks[i]
+    segs = re.split(r'[，。；：、！？,;]', stem[:at])
+    before = segs[-1].strip() if segs else ''
+    m2 = re.search(r'___[①②③④⑤⑥⑦⑧⑨]___', stem[at:])
+    after_raw = stem[at + (m2.end() if m2 else 7):]
+    segs2 = re.split(r'[，。；：、！？,;]', after_raw)
+    after = segs2[0].strip() if segs2 else ''
+    STOP = '的地得了着过及和与并就也都还又而且是在把被让给对为以之其这那'
+    def clean(t):
+        return t.strip().strip(STOP).strip()
+    pick = ''
+    for seg in (before, after):
+        seg = seg.replace('“', '').replace('”', '')
+        c = clean(seg)
+        if 2 <= len(c) <= 12:
+            pick = c[-8:] if seg == before else c[:8]
+            break
+    if not pick:
+        for seg in (before, after):
+            c = clean(seg.replace('“', '').replace('”', ''))
+            if len(c) > 12:
+                pick = (c[-8:] if seg == before else c[:8])
+                break
+    return pick.strip('的地得')
 
 
 def render(stem, cue, blank):
@@ -152,11 +189,11 @@ def main(day):
     outdir = os.path.join(HERE, 'data/weeku/anno')
     os.makedirs(outdir, exist_ok=True)
     for p in day_data['pairs']:
-        cue = cues.get(p['id'], '')
+        cue = cues.get(p['id'], '') or pick_cue(p['stem'], p['blank'], p.get('note', ''))
         im = render(p['stem'], cue, p['blank'])
         name = p['id'] + '.webp'
         im.save(os.path.join(outdir, name), 'WEBP', quality=82, method=6)
-        p['anno'] = 'data/weeku/anno/' + name
+        p['anno'] = 'data/weeku/anno/%s?v=%d' % (name, W)
     json.dump(day_data, io.open(pj, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('rendered', len(day_data['pairs']), '-> data/weeku/anno/')
 

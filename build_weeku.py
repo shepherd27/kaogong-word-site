@@ -115,13 +115,22 @@ def load_stem_map(stems_path):
             lines = [l.strip() for l in (r.get('stem') or '').split('\n') if l.strip()]
             if not lines:
                 continue
-            # 材料行 = 含空位标记(隐形空格 [[B]] 或 空括号（    ）) 且最长的一行，排除指导语
-            cand = [l for l in lines
-                    if not re.match(r'^(依次)?填入', l)
-                    and ('[[B]]' in l or re.search(r'（[\s\u3000]{1,}）', l))]
-            if not cand:
-                cand = [max([l for l in lines if not re.match(r'^(依次)?填入', l)] or lines, key=len)]
-            material = max(cand, key=len)
+            # 材料 = 指导语之前的全部段落（不能只取最长一行，否则题干前半段会丢）
+            idx = None
+            for i, l in enumerate(lines):
+                if re.match(r'^(依次)?填[入到]', l) or re.match(r'^(请)?(选择|选出|最适合|最恰当)', l):
+                    idx = i
+                    break
+            if idx is None:
+                mat_lines = lines
+            else:
+                pre = lines[:idx]
+                if pre:
+                    mat_lines = pre
+                else:   # 指导语在最前面（少见的排版），取后面带空位的段落
+                    mat_lines = [l for l in lines[idx + 1:]
+                                 if '[[B]]' in l or re.search(r'（[\s\u3000]{1,}）', l)] or lines[:1]
+            material = ''.join(mat_lines)
             # 空括号也当空位，先统一成 [[B]]
             material = re.sub(r'（[\s\u3000]{1,}）', '[[B]]', material)
             out[(ex, r.get('no', '').rstrip('.'))] = material
