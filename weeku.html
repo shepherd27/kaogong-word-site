@@ -59,7 +59,7 @@ h1{font-size:20px;margin:0}
 .empty{color:var(--sub);text-align:center;padding:40px 0}
 @media (max-width:560px){.stem{line-height:1.95}.opts{gap:6px}}
 </style></head><body><div class="wrap">
-<div class="top"><h1>错题收藏 · 逻辑填空</h1><a class="back" href="toolbox.html">← 工具箱</a></div>
+<div class="top"><h1>错题收藏 · 逻辑填空</h1><a class="back" href="index.html">← 主页</a></div>
 <p class="sub">每天把粉笔逻辑填空错题里「选错的实词 / 成语」和正确项配成一对，按日期归档；点词直接查词条。</p>
 
 <div class="sum" id="sum"><span>读取中…</span></div>
@@ -71,7 +71,7 @@ h1{font-size:20px;margin:0}
 var CIRCLED = '①②③④⑤⑥⑦⑧⑨';
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function wlink(w,cls){
-  return '<a class="wl" href="index.html#w='+encodeURIComponent(w)+'" title="查词条「'+esc(w)+'」"><b class="v '+cls+'">'+esc(w)+'</b></a>';
+  return '<a class="wl" href="search.html#w='+encodeURIComponent(w)+'" title="查词条「'+esc(w)+'」"><b class="v '+cls+'">'+esc(w)+'</b></a>';
 }
 function stemHTML(s, activeNo){
   var idx = 0;

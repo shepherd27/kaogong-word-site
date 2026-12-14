@@ -1,0 +1,765 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<script src="pako.min.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>逻辑填空 · 词条检索</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:22px 18px 80px}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:12px;margin-bottom:16px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;border-bottom:1px solid var(--line)}
+input[type=text]{flex:1;min-width:220px;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:10px 12px;border-radius:8px;font-size:14px;outline:none}
+input[type=text]:focus{border-color:var(--acc)}
+select,button{background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:10px 12px;border-radius:8px;font-size:13px;cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin:14px 0}
+.card h3{margin:0 0 10px;font-size:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:#1d2530;border:1px solid var(--line);border-radius:20px;padding:2px 9px;font-size:12px;color:var(--sub)}
+.wlink{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(90,150,255,.5);cursor:pointer;transition:.1s}
+.wlink:hover{background:rgba(90,150,255,.15);border-bottom-color:var(--acc);border-radius:3px}
+.chip .wlink{color:inherit;border-bottom:1px dotted var(--line)}
+.chip .wlink:hover{color:var(--acc);border-bottom-color:var(--acc);background:transparent}
+.chip b{color:var(--fg);font-weight:600}
+.chip.click{cursor:pointer;transition:.12s}
+.chip.click:hover{border-color:var(--acc);color:var(--fg)}
+.chip.active{border-color:var(--acc);background:#16233a;color:#fff}
+.banner{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#16233a;border:1px solid var(--acc);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:12.5px}
+.banner button{background:#1d2530;border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:3px 9px;font-size:12px;cursor:pointer}
+.b-senti{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.stat{background:#131922;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.scene{background:#131922;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.scene .head{font-weight:700;font-size:15px;margin-bottom:10px}
+.scene .row{margin:7px 0;font-size:13px}
+.scene .lab{color:var(--sub);display:inline-block;min-width:66px;font-size:12px;vertical-align:top}
+.profile{background:#131922;border:1px solid var(--line);border-radius:10px;padding:14px;margin:10px 0}
+.profile+.profile{border-top:1px dashed var(--line)}
+.profile .phead{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px;font-weight:700;margin-bottom:8px}
+.profile .phead .pname{font-size:18px;font-weight:700;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.profile .phead span{font-size:11px;color:var(--sub);font-weight:400;border:1px solid var(--line);border-radius:10px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+.favbtn{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:16px;padding:3px 9px;font-size:12px;line-height:1.5;cursor:pointer;white-space:nowrap}
+.favbtn:hover{border-color:var(--acc);color:var(--fg)}
+.favbtn.on{color:#f0c674;border-color:#6b5320;background:rgba(240,198,116,.08)}
+.profile .pdef{display:flex;gap:8px;margin:4px 0 10px}
+.profile .pdef .lab,.profile .prow .lab{color:var(--sub);font-size:12px;min-width:58px;flex:none;padding-top:2px}
+.profile .pdeftext{font-size:14px;line-height:1.7;color:var(--fg)}
+.profile .psrc{font-size:11px;color:var(--sub);margin-top:2px}
+.profile .prow{display:flex;gap:8px;margin:8px 0;font-size:12.5px}
+.profile .prow .chips{margin-top:0;flex:1}
+.profile .psub{font-size:11px;color:var(--sub);margin-top:3px;margin-left:66px}
+.profile .pex{border-left:2px solid var(--line);padding-left:9px;margin-top:3px;font-size:12.5px;color:#c9d1db;flex:1}
+.profile .pex .src{display:block;color:var(--sub);font-size:11px;margin-top:2px}
+.muted{color:var(--sub)}
+.ex{border-left:2px solid var(--line);padding-left:9px;margin:6px 0;color:#c9d1db;font-size:12.5px}
+.ex.bad{border-left-color:var(--bad)}
+.ex .src{color:var(--sub);font-size:11px;display:block;margin-top:2px}
+.pw-item{border-left:2px solid var(--purple);padding:8px 0 8px 11px;margin:10px 0;font-size:13px}
+.pw-item .pw-t{font-weight:600;color:var(--fg);text-decoration:none;line-height:1.5}
+.pw-item .pw-t:hover{color:var(--acc);text-decoration:underline}
+.pw-item .pw-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pw-item .pw-s{color:#dbe2ea;margin:6px 0 0;font-size:12.5px;line-height:1.8}
+.pw-item .pw-ctx{color:var(--sub);opacity:.75}
+.pw-item .pw-hit{color:#eef1f5}
+.pw-item .pw-m{color:var(--sub);font-size:11px;white-space:nowrap}
+.pw-item mark{background:#3b2f66;color:#e6d9ff}
+.blk{display:inline-block;min-width:2.2em;height:1em;border-bottom:1.5px solid #8b949e;vertical-align:-2px;margin:0 3px}
+.bn{font-size:10px;color:#8b949e;vertical-align:super}
+.q{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:#121720}
+.q .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-bottom:8px;align-items:center}
+.badge{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid}
+.b-correct{color:var(--ok);border-color:var(--ok)}
+.b-distractor{color:var(--warn);border-color:var(--warn)}
+.b-stem{color:var(--acc);border-color:var(--acc)}
+.b-material{color:var(--purple);border-color:var(--purple)}
+.b-analysis{color:var(--sub);border-color:var(--line)}
+.q .content{white-space:pre-wrap;margin-bottom:8px}
+.opts{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.opts li{padding:5px 9px;border-radius:6px;border:1px solid transparent}
+.opts li.hit{background:#1b2431;border-color:#2c3a4d}
+.opts li.right{background:#12301b;border-color:var(--ok)}
+.opts .k{color:var(--sub);display:inline-block;width:18px}
+.onote{display:block;color:var(--sub);font-size:11.5px;margin:2px 0 0 18px;line-height:1.5}
+.ana{border-top:1px dashed var(--line);margin-top:8px;padding-top:8px;color:var(--sub);font-size:12.5px}
+mark{background:#7a5c00;color:#fff;border-radius:2px;padding:0 1px}
+.empty{color:var(--sub);text-align:center;padding:40px 0}
+details summary{cursor:pointer;color:var(--sub);font-size:12px}
+.tabs{display:flex;gap:6px;margin:12px 0 4px;flex-wrap:wrap}
+.tab{padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--sub);font-size:12px;cursor:pointer}
+.tab.on{color:#fff;border-color:var(--acc);background:#16233a}
+.note{color:var(--sub);font-size:11.5px;margin-top:8px}
+.cmpwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+.cmp{border-collapse:collapse;width:100%;min-width:640px;font-size:12.5px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:7px 9px;vertical-align:top;text-align:left}
+.cmp th{background:#131922;color:var(--sub);font-weight:600;white-space:nowrap}
+.cmp td:first-child{font-weight:700;white-space:nowrap}
+.cmp .muted{color:var(--sub)}
+.cmp .tagc{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid var(--line);display:inline-block;margin-bottom:3px}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:10px}
+.dhead{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 7px;margin:20px 0 10px}
+.dhead .dt{font-size:14.5px;font-weight:700}
+.dhead .dw{font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 6px}
+.dhead .dm{font-size:11.5px;color:var(--sub);margin-left:auto}
+.dhead .dm em{font-style:normal;color:var(--warn)}
+.chip.wk{color:#c9a8ff;border-color:#3a2d5a;background:rgba(163,113,247,.1)}
+.tlink{margin-left:10px;font-size:12px;color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:1px 9px;vertical-align:2px}
+.tlink:hover{color:var(--fg);border-color:var(--acc)}
+.wcard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:.12s}
+.wcard:hover{border-color:var(--acc);transform:translateY(-1px)}
+.wcard .w{font-size:17px;font-weight:700;padding-right:22px}
+.wcard .wmeta{color:var(--sub);font-size:12px;margin:5px 0 4px}
+.wcard .wdef{color:var(--fg);opacity:.85;font-size:12.5px;line-height:1.65;margin:0 0 8px}
+.wcard .wmeta b{color:var(--fg)}
+.wchips{display:flex;gap:5px;flex-wrap:wrap;min-height:22px}
+.wchips .chip{font-size:11.5px}
+.wfoot{display:flex;justify-content:space-between;gap:8px;color:var(--sub);font-size:11px;margin-top:9px;border-top:1px dashed var(--line);padding-top:7px}
+.wdel{position:absolute;top:6px;right:6px;background:transparent;border:none;color:var(--sub);font-size:17px;line-height:1;padding:4px 7px;border-radius:6px;cursor:pointer}
+.wdel:hover{color:var(--bad);background:#241a1a}
+.backbar{margin:12px 0 0}
+.backbar button{background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer}
+.backbar button:hover{border-color:var(--acc)}
+#viewTabs{margin:10px 0 0}
+#viewTabs .tab b{color:var(--acc);margin-left:3px}
+@media (max-width:560px){
+  .wgrid{grid-template-columns:1fr}
+  .wcard{padding:11px 13px}
+  .wcard .w{font-size:16px}
+  .profile .phead .pname{font-size:16px}
+  .favbtn{padding:3px 8px;font-size:11px}
+}
+@media (max-width:560px){
+  .wrap{padding:14px 12px calc(60px + env(safe-area-inset-bottom))}
+  h1{font-size:18px}
+  .sub{font-size:12px;line-height:1.5;margin-bottom:10px}
+  .bar{gap:6px;padding:8px 0}
+  input[type=text]{flex:1 1 100%;min-width:0;font-size:16px;padding:11px 12px}
+  .bar select,.bar button{flex:1 1 0;min-width:0;padding:11px 8px;overflow:hidden;text-overflow:ellipsis}
+  .card,.scene{padding:12px}
+  .scene .head{font-size:14.5px}
+  .scene .lab{display:block;min-width:0;margin-bottom:1px}
+.profile{padding:12px}
+  .profile .phead{font-size:16px}
+  .profile .pdef,.profile .prow{display:block}
+  .profile .pdef .lab,.profile .prow .lab{display:block;min-width:0;margin-bottom:2px}
+  .profile .prow .chips{margin-top:4px}
+  .profile .psub{margin-left:0}
+  .q{padding:10px}
+  .grid{grid-template-columns:1fr 1fr;gap:8px}
+  .stat{padding:8px 10px}
+  .chip{padding:3px 9px}
+  .opts li{padding:7px 9px}
+  .tabs{gap:5px}
+}
+@media (max-width:380px){
+  .grid{grid-template-columns:1fr}
+}
+</style></head><body><div class="wrap">
+<h1>逻辑填空 · 词条检索<a class="tlink" href="index.html">← 主页</a></h1>
+<div class="bar">
+<input id="q" type="text" placeholder="输入词或词群，回车检索" autofocus>
+<button class="primary" id="go">检索</button>
+<button id="exp" disabled>导出 Markdown</button>
+</div>
+<div class="tabs" id="viewTabs">
+<button class="tab on" data-v="search">检索</button>
+<button class="tab" data-v="fav">我的收藏 <b id="favCount">0</b></button>
+<button class="tab" data-v="lib">我的词库 <b id="libCount">0</b></button>
+</div>
+<div id="out"><div class="empty">等待检索…</div></div>
+<div id="fav" style="display:none"></div>
+<div id="lib" style="display:none"></div>
+</div>
+<script src="weeku-import.js?v=202612142120"></script>
+<script src="shim.js?v=202612142215"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lastWords=[];
+let DATA=null, FILTER=null;
+function blanks(t){
+  const n=(t.match(/____/g)||[]).length;
+  let i=0;
+  return t.replace(/____/g,()=>{
+    i++;
+    return '<u class="blk"></u>'+(n>1?'<sup class="bn">'+String(i).replace(/1/,'①').replace(/2/,'②').replace(/3/,'③').replace(/4/,'④')+'</sup>':'');
+  });
+}
+function hl(text,words){
+  let t=blanks(esc(text));
+  const ws=[...words].sort((a,b)=>b.length-a.length);
+  for(const w of ws){ if(!w) continue; t=t.split(esc(w)).join('<mark>'+esc(w)+'</mark>'); }
+  return t;
+}
+function wl(s){ return '<a class="wlink" data-w="'+esc(s)+'" title="查「'+esc(s)+'」">'+esc(s)+'</a>'; }
+function roleBadge(r){
+  const m={correct:['作为正确项','b-correct'],distractor:['作为干扰项','b-distractor'],stem:['题干命中','b-stem'],material:['材料命中','b-material'],analysis:['仅解析命中','b-analysis']};
+  const x=m[r]||['命中','b-analysis'];
+  return '<span class="badge '+x[1]+'">'+x[0]+'</span>';
+}
+function fmt(t){
+  return blanks(esc(t||'')).replace(/\[\[([\s\S]*?)\]\]/g,'<mark>$1</mark>');
+}
+function shortMeaning(s,w){
+  let t=String(s||'').replace(/\s+/g,' ').trim();
+  if(w){
+    const marks=[['“','”'],['"','"'],['「','」']];
+    for(const m of marks){
+      const j=t.indexOf(m[0]+w+m[1]);
+      if(j>=0){ t=t.slice(j+m[0].length+w.length+m[1].length); break; }
+    }
+  }
+  t=t.replace(/^[，,、：:\s]+/,'');
+  t=t.replace(/^[A-H]\s*(?:项|选项)?\s*[、，,：:]?\s*/,'');
+  t=t.replace(/^[“"「][^”"」]{1,16}[”"」]\s*/,'');
+  t=t.replace(/^(?:指|是指|意为|意思是|形容|表示|比喻|侧重|强调)\s*/,'');
+  t=t.split(/[，,]\s*(?:符合|当选|正确|故|排除|不选|错误|不当|不符|与文意|与语境|和文意|文段|材料|题干)/)[0];
+  t=t.split(/[，,]\s*与[^，,]{0,24}(?:搭配|语义|重复|不符|矛盾|无关)/)[0];
+  t=t.split(/[，,]\s*(?:B|C|D|A)\s*项/)[0];
+  t=t.replace(/[，,；;、\s]+$/,'');
+  return t.length>60?t.slice(0,60)+'…':t;
+}
+function profileCard(w,s,c){
+  const dict=(s.dict||'').trim();
+  const dnorm=t=>String(t||'').replace(/^(?:是指|指的是|指|意为|意思是|形容|比喻|表示|即)/,'').replace(/[，,。；;、\s]/g,'');
+  const defs=(function(){
+    const seen=[];
+    for(const e of (s.definitions||[])){
+      const t=e.clean?e.text:shortMeaning(e.text,w);
+      if(!t) continue;
+      const k=dnorm(t);
+      if(!k) continue;
+      if(seen.some(x=>x.k===k || (k.length>=2 && x.k.length>=2 && (x.k.includes(k)||k.includes(x.k))))) continue;
+      seen.push({t,k});
+      if(seen.length>=2) break;
+    }
+    return seen.map(x=>x.t);
+  })();
+  const focus=s.focus?shortMeaning(s.focus,w):'';
+  const hasDef=defs.length>0;
+  const hasDict=!!dict;
+  const meaning=hasDict?dict:(hasDef?defs.join('；'):focus);
+  const uses=[];
+  for(const x of (c.left||[]).slice(0,6)) uses.push({s:x.s,c:x.c,q:x.q||0,side:'left'});
+  for(const x of (c.right||[]).slice(0,6)) uses.push({s:x.s,c:x.c,q:x.q||0,side:'right'});
+  uses.sort((a,b)=>(b.q||b.c)-(a.q||a.c)||(b.c||0)-(a.c||0));
+  const use=uses.slice(0,7).map(x=>{
+    const n=x.c||0, q=x.q||0;
+    const phrase=x.side==='left'?wl(x.s)+'·'+esc(w):esc(w)+'·'+wl(x.s);
+    return '<span class="chip" title="抽样中出现 '+n+' 次">'+phrase+' <b>'+(q||n)+'</b>题'+(q&&n!==q?'<span class="muted">/'+n+'次</span>':'')+'</span>';
+  }).join('')||(function(){
+    const raw=[];
+    for(const x of (c.leftRaw||[]).slice(0,2)) raw.push({s:x.s,c:x.c,q:x.q||0,side:'left'});
+    for(const x of (c.rightRaw||[]).slice(0,2)) raw.push({s:x.s,c:x.c,q:x.q||0,side:'right'});
+    raw.sort((a,b)=>(b.q||b.c)-(a.q||a.c)||(b.c||0)-(a.c||0));
+    return raw.slice(0,1).map(x=>{
+      const phrase=x.side==='left'?wl(x.s)+'·'+esc(w):esc(w)+'·'+wl(x.s);
+      return '<span class="chip" style="opacity:.72" title="只在 '+((x.q||x.c))+' 题里出现，供参考">'+phrase+' <b>'+(x.q||x.c)+'</b>题</span>';
+    }).join('');
+  })()||'<span class="chip">—</span>';
+  const dom=(s.domains||[]).slice(0,4).map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-domain="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b>题</span>').join('')||'<span class="chip">—</span>';
+  const kao=(s.kaofa||[]).slice(0,4).map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-kaofa="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b></span>').join('')||'<span class="chip">—</span>';
+  const lose=(s.loseTo||[]).filter(x=>x.s&&x.s.length<=8).slice(0,3).map(x=>wl(x.s)+' <b>'+x.c+'</b>次').join('、');
+  const ctx=(s.contexts||[])[0];
+  const ctxText=ctx&&ctx.text?(ctx.text.length>180?ctx.text.slice(0,180)+'…':ctx.text):'';
+  const ex=(s.examples||[]).find(e=>e.role==='correct')||(s.examples||[])[0];
+  const sample=s.sampled||s.sample||0;
+  const fav=isFav(w);
+  let h='<div class="profile">';
+  h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
+  if(hasDict){
+    h+='<div class="pdef"><span class="lab">释义</span><div class="pdeftext">'+esc(dict)+'</div></div>';
+  }else{
+    h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext" data-ow="'+esc(w)+'"'+(hasDef?' data-keep="1"':'')+'>'+(meaning?esc(meaning):'<span class="muted">查询中…</span>')+'</div></div>';
+  }
+  h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
+  h+='<div class="prow"><span class="lab">常见语境</span><div class="chips">'+dom+'</div></div>';
+  if(kao) h+='<div class="prow"><span class="lab">考法</span><div class="chips">'+kao+'</div></div>';
+  if(lose) h+='<div class="prow"><span class="lab">常输给</span><div class="chips">'+lose+'</div></div>';
+  if(ctx) h+='<div class="prow"><span class="lab">正确语境</span><div class="pex">'+fmt(ctxText)+'<span class="src">——'+esc(ctx.paper||'')+'</span></div></div>';
+  else if(ex) h+='<div class="prow"><span class="lab">真题原句</span><div class="pex">'+hl(ex.text,[w])+'<span class="src">——'+esc(ex.paper||'')+'</span></div></div>';
+  h+='</div>';
+  return h;
+}
+function exLine(e,bad){
+  const ks=(e.kaofa||[]).map(k=>'<span class="b-senti">'+esc(k)+'</span>').join('');
+  return '<div class="ex'+(bad?' bad':'')+'">'+fmt(e.text)+' '+ks+
+    '<span class="src">——'+esc(e.paper||'')+'</span></div>';
+}
+function sceneCard(w,s,c,co){
+  const dom=(s.domains.length?s.domains.map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-domain="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b></span>').join(''):'<span class="chip">样本不足，未能归类</span>');
+  const sty=(s.styles.length?s.styles.map(d=>'<span class="chip">'+esc(d.name)+' <b>'+d.count+'</b></span>').join(''):'<span class="chip">无明显标记</span>');
+  const sent='<span class="chip click" data-w="'+esc(w)+'" data-senti="neg">负面 <b>'+s.sentiment.neg+'</b></span>'+
+    '<span class="chip click" data-w="'+esc(w)+'" data-senti="pos">正面 <b>'+s.sentiment.pos+'</b></span>'+
+    '<span class="chip click" data-w="'+esc(w)+'" data-senti="neu">中性 <b>'+s.sentiment.neu+'</b></span>';
+  const kao=(s.kaofa&&s.kaofa.length?s.kaofa.map(d=>'<span class="chip click" data-w="'+esc(w)+'" data-kaofa="'+esc(d.name)+'">'+esc(d.name)+' <b>'+d.count+'</b></span>').join(''):'<span class="chip">—</span>');
+const coll=(x)=>'<span class="chip">'+wl(x.s)+' <b>'+(x.q||x.c)+'</b>题'+(x.q&&x.c!==x.q?'<span class="muted">/'+x.c+'次</span>':'')+'</span>';
+  const left=c.left.map(coll).join('')||'—';
+  const right=c.right.map(coll).join('')||'—';
+  const lose=s.loseTo.length?s.loseTo.map(x=>'<span class="chip">'+wl(x.s)+' <b>'+x.c+'</b></span>').join(''):'<span class="chip">无</span>';
+  const ctx=(s.contexts&&s.contexts.length)?s.contexts.map(e=>exLine(e,false)).join(''):'<div class="ex">样本不足</div>';
+  const con=(s.contrasts&&s.contrasts.length)?s.contrasts.map(e=>'<div class="ex bad">'+fmt(e.text)+'　<span class="b-senti">本题正解 '+esc(e.answer)+'</span>'+(e.reason?'<span class="src">理由：'+esc(e.reason)+'</span>':'')+'</div>').join(''):'<div class="ex">样本不足</div>';
+  const def=(s.definitions&&s.definitions.length)?s.definitions.map(e=>'<div class="ex">'+esc(e.text)+'<span class="src">——'+esc(e.paper||'')+'</span></div>').join(''):'<div class="ex">解析未给出释义</div>';
+  return '<div class="scene"><div class="head">'+esc(w)+' <span style="color:var(--sub);font-weight:400;font-size:12px">（样本 '+(s.sampled||s.sample||0)+' 题 / 命中 '+(s.hitTotal||s.sample||0)+' 题）</span></div>'+
+    '<div class="row"><span class="lab">主题领域</span>'+dom+'</div>'+
+    '<div class="row"><span class="lab">语体倾向</span>'+sty+'</div>'+
+    '<div class="row"><span class="lab">情感语境</span>'+sent+'</div>'+
+    '<div class="row"><span class="lab">考法分布</span>'+kao+'</div>'+
+    '<div class="row"><span class="lab">左搭配</span>'+left+'</div>'+
+    '<div class="row"><span class="lab">右搭配</span>'+right+'</div>'+
+    '<div class="row"><span class="lab">反例</span>'+lose+'</div>'+
+    '<div class="row"><span class="lab">正确语境</span></div>'+ctx+
+    '<div class="row"><span class="lab">反例对照</span></div>'+con+
+    '<div class="row"><span class="lab">释义原话</span></div>'+def+
+    '</div>';
+}
+function diffCard(diff){
+  let t='<div class="cmpwrap"><table class="cmp"><thead><tr><th>词</th><th>语义侧重</th><th>程度轻重</th><th>感情色彩</th><th>典型搭配</th><th>常败给</th></tr></thead><tbody>';
+  for(const r of diff.rows){
+    const obj=(r.objects||[]).slice(0,3).map(x=>wl(x.s)+' <span class="muted">'+x.c+'</span>').join('、')||'—';
+    const riv=(r.rival||[]).slice(0,2).map(x=>wl(x.s)+' <span class="muted">'+x.c+'</span>').join('、')||'—';
+    t+='<tr><td>'+esc(r.word)+'<div class="muted" style="font-weight:400;font-size:11px">命中'+r.hitTotal+' 样本'+r.sampled+'</div></td>'+
+       '<td>'+(r.focus?esc(r.focus):'<span class="muted">解析未给出</span>')+'</td>'+
+       '<td>'+(r.degree?esc(r.degree):'<span class="muted">未提及</span>')+'</td>'+
+       '<td><span class="tagc">'+esc(r.color)+'</span><div class="muted">'+esc(r.colorStat)+'</div></td>'+
+       '<td>'+obj+'</td><td>'+riv+'</td></tr>';
+  }
+  t+='</tbody></table></div>';
+  return '<div class="card"><h3>近义词差异对照</h3>'+t+'</div>';
+}
+// 人民网语料卡片：异步逐词请求，高亮词条
+function loadPeopleCards(words){
+  const body=document.getElementById('pwBody');
+  if(!body||!words||!words.length)return;
+  loadPeopleCards.calls=(loadPeopleCards.calls||0)+1;
+  loadPeopleCards.seq=(loadPeopleCards.seq||0)+1;
+  const seq=loadPeopleCards.seq;
+  Promise.all(words.map(w=>fetch('/api/people?q='+encodeURIComponent(w)).then(r=>r.json()).then(j=>({w,items:j.items||[]})).catch(()=>({w,items:[]}))))
+    .then(list=>{
+      
+      if(seq!==loadPeopleCards.seq)return; // 已被更新的检索覆盖
+      const live=list.filter(x=>x.items.length);
+      if(!live.length){ body.innerHTML='<div class="muted" style="font-size:12.5px">这批词暂未收录人民网语料。</div>';return; }
+      try{
+      let h='';
+      for(const {w,items} of live){
+        h+='<div class="pw-word"><div style="font-weight:700;font-size:14px;margin:14px 0 2px;color:var(--purple)">'+esc(w)+' <span class="muted" style="font-weight:400;font-size:11px">· '+items.length+' 条</span></div>';
+        for(const it of items){
+          const hi=t=>esc(t).replace(new RegExp(esc(w),'g'),m=>'<mark>'+m+'</mark>');
+          const sents=(Array.isArray(it.s)?it.s:(it.s?[it.s]:[]));
+          const prev=it.p?'<span class="pw-ctx">…'+hi(it.p).replace(/^…/,'')+'</span>':'';
+          const next=it.n?'<span class="pw-ctx">'+hi(it.n)+'…</span>':'';
+          const mid=sents.map(hi).join('');
+          h+='<div class="pw-item"><div class="pw-h"><a class="pw-t" href="'+esc(it.u)+'" target="_blank" rel="noopener">'+esc(it.t)+'</a>'+
+             '<span class="pw-m">'+esc(it.f||'')+(it.d?' · '+esc(it.d):'')+'</span></div>'+
+             '<div class="pw-s">'+prev+'<span class="pw-hit">'+mid+'</span>'+next+'</div></div>';
+        }
+        h+='</div>';
+      }
+      body.innerHTML=h;
+      }catch(e){ }
+    });
+}
+function fillOnlineDefs(box){
+  if(!box||!window.__onlineDef) return;
+  const els=box.querySelectorAll('.pdeftext[data-ow]');
+  for(const el of els){
+    const w=el.getAttribute('data-ow');
+    window.__onlineDef(w).then(t=>{
+      if(t){ el.textContent=t; const lab=el.parentElement&&el.parentElement.querySelector('.lab'); if(lab) lab.textContent='释义'; }
+      else if(el.getAttribute('data-keep')!=='1') el.innerHTML='<span class="muted">—</span>';
+    }).catch(()=>{ el.innerHTML='<span class="muted">—</span>'; });
+  }
+}
+function render(d){
+  DATA=d; FILTER=null;
+  lastWords=d.words||[];
+  $('#exp').disabled=!lastWords.length;
+  if(!d.words.length){$('#out').innerHTML='<div class="empty">请输入词条</div>';return;}
+  let h='';
+h+='<div class="card"><h3>词义速览</h3>';
+  for(const w of d.words) h+=profileCard(w, d.scenes[w]||{definitions:[],focus:'',domains:[],kaofa:[],examples:[],contexts:[],loseTo:[],sampled:0}, d.collocations[w]||{left:[],right:[]});
+  h+='</div>';
+  // 人民网语料：异步加载，逐词填入
+  h+='<div class="card" id="pwCard"><h3>人民网语料 · 真实新闻用例</h3><div id="pwBody"><div class="muted" style="font-size:12.5px">加载中…</div></div></div>';
+  h+='<div class="card"><div class="chips">'+(d.words.map(w=>'<span class="chip">'+esc(w)+'</span>').join('')||'')+'</div>';
+  h+='<div class="grid" style="margin-top:12px">';
+  for(const w of d.words){
+    const s=d.stats[w]||{};
+    h+='<div class="stat"><div style="font-weight:700;margin-bottom:6px">'+esc(w)+'</div>'+
+       '<div class="chips"><span class="chip">命中 <b>'+ (s.total||0) +'</b> 题</span>'+
+       '<span class="chip">抽样 <b>'+ (s.sampled||0) +'</b></span>'+
+       '<span class="chip">正确项 <b>'+ (s.asCorrect||0) +'</b></span>'+
+       '<span class="chip">干扰项 <b>'+ (s.asDistractor||0) +'</b></span>'+
+       '<span class="chip">题干 <b>'+ (s.inStem||0) +'</b></span></div></div>';
+  }
+  h+='</div>'+'</div>';
+
+  if(d.diff&&d.diff.rows.length) h+=diffCard(d.diff);
+
+  h+='<div class="card"><h3>使用场景卡（基于真题统计）</h3>';
+  for(const w of d.words){
+    h+=sceneCard(w, d.scenes[w]||{sample:0,domains:[],styles:[],sentiment:{neg:0,pos:0,neu:0},loseTo:[],examples:[]}, d.collocations[w]||{left:[],right:[]});
+  }
+  h+='</div>';
+
+  if(d.cooccur&&d.cooccur.length){
+    h+='<div class="card"><h3>同组共现（命题人对照考查）</h3><div class="chips">'+
+       d.cooccur.map(c=>'<span class="chip">'+wl(c.a)+' ↔ '+wl(c.b)+'：<b>'+c.count+'</b> 题</span>').join('')+'</div></div>';
+  }
+
+  const roles=['all','correct','distractor','stem','analysis'];
+  const names={all:'全部',correct:'作为正确项',distractor:'作为干扰项',stem:'题干/材料',analysis:'仅解析'};
+  h+='<div class="card" id="qs"><div style="font-weight:700">真题语境（共 '+d.questions.length+' 条）</div><div class="tabs" id="tabs">'+
+     roles.map((r,i)=>'<button class="tab'+(i===0?' on':'')+'" data-r="'+r+'">'+names[r]+'</button>').join('')+'</div><div id="qbar"></div><div id="qlist">';
+  h+=qlist(d.questions,'all',d.words,null);
+  h+='</div></div>';
+  $('#out').innerHTML=h;
+  fillOnlineDefs($('#out'));
+  loadPeopleCards(d.words);
+  $('#tabs').onclick=e=>{
+    const b=e.target.closest('.tab'); if(!b)return;
+    [...$('#tabs').children].forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    FILTER=null; rerenderList();
+  };
+}
+function filterBanner(f){
+  return '<div class="banner">已筛选：'+esc(f.w)+' · '+esc(f.label)+'　<button id="clr">清除筛选</button></div>';
+}
+function rerenderList(){
+  if(!DATA)return;
+  const on=document.querySelector('#tabs .tab.on');
+  const role=on?on.dataset.r:'all';
+  const bar=document.getElementById('qbar');
+  if(bar) bar.innerHTML=FILTER?filterBanner(FILTER):'';
+  const list=document.getElementById('qlist');
+  if(list) list.innerHTML=qlist(DATA.questions,role,DATA.words,FILTER);
+}
+const SENTI_NAME={neg:'负面语境',pos:'正面语境',neu:'中性语境'};
+$('#out').addEventListener('click',e=>{
+  const fav=e.target.closest('.favbtn');
+  if(fav){ e.preventDefault(); e.stopPropagation(); toggleFavorite(fav.dataset.fav); return; }
+  const link=e.target.closest('.wlink');
+  if(link){ e.preventDefault(); openWord(link.dataset.w); return; }
+  const chip=e.target.closest('.chip[data-senti],.chip[data-domain],.chip[data-kaofa]');
+  if(chip){
+    if(chip.dataset.domain){
+      FILTER={w:chip.dataset.w,type:'domain',value:chip.dataset.domain,label:'主题：'+chip.dataset.domain};
+    }else if(chip.dataset.kaofa){
+      FILTER={w:chip.dataset.w,type:'kaofa',value:chip.dataset.kaofa,label:'考法：'+chip.dataset.kaofa};
+    }else{
+      FILTER={w:chip.dataset.w,type:'senti',value:chip.dataset.senti,label:(SENTI_NAME[chip.dataset.senti]||'语境')};
+    }
+    const first=document.querySelector('#tabs .tab');
+    if(first){ document.querySelectorAll('#tabs .tab').forEach(x=>x.classList.remove('on')); first.classList.add('on'); }
+    rerenderList();
+    const qs=document.getElementById('qs'); if(qs) qs.scrollIntoView({behavior:'smooth',block:'start'});
+    return;
+  }
+  if(e.target.id==='clr'){ FILTER=null; rerenderList(); return; }
+  const c=e.target.closest('.q .content');
+  if(c){ const dt=c.parentElement.querySelector('details'); if(dt) dt.open=!dt.open; }
+});
+function qlist(qs,role,words,filter){
+  let arr=qs.filter(q=>role==='all'?true:(role==='stem'?(q.role==='stem'||q.role==='material'):q.role===role));
+  if(filter) arr=arr.filter(q=>q.word===filter.w && (filter.type==='senti' ? q.senti===filter.value : filter.type==='kaofa' ? (q.kaofa||[]).includes(filter.value) : (q.domains||[]).includes(filter.value)));
+  if(!arr.length) return '<div class="empty">该筛选条件下无结果</div>';
+  return arr.map(q=>{
+    const sm={neg:'负面',pos:'正面',neu:'中性'}[q.senti]||'中性';
+    const dtags=(q.domains||[]).slice(0,3).map(d=>'<span class="b-senti">'+esc(d)+'</span>').join('');
+    const ktags=(q.kaofa||[]).slice(0,2).map(d=>'<span class="b-senti">'+esc(d)+'</span>').join('');
+    const opts=q.options.map((o,i)=>{
+      const hit=words.some(w=>o.includes(w));
+      const right=i===q.answerIndex;
+      const L=String.fromCharCode(65+i);
+      const nt=((q.optionNotes||{})[L]||[]).join('；');
+      const body=String(o).replace(/\u00a0/g,'｜').split(/([\s、，,；;\/｜]+)/).map(p=>{
+        if(/^[\u4e00-\u9fa5]{2,8}$/.test(p) && !words.includes(p))
+          return '<a class="wlink" data-w="'+esc(p)+'" href="#w='+encodeURIComponent(p)+'" title="查「'+esc(p)+'」">'+esc(p)+'</a>';
+        return hl(p,words);
+      }).join('');
+      return '<li class="'+(right?'right':'')+(hit?' hit':'')+'"><span class="k">'+L+'.</span>'+body+
+        (nt?'<span class="onote">'+hl(nt,words)+'</span>':'')+'</li>';
+    }).join('');
+    const mat=q.materialSnippet?'<div class="ana">材料：'+hl(q.materialSnippet,words)+'</div>':'';
+    return '<div class="q" id="q-'+q.qid+'"><div class="meta">'+roleBadge(q.role)+'<span class="b-senti">'+sm+'</span>'+dtags+ktags+
+      '<span>'+esc(q.paper||'')+'</span><span>·</span><span>'+esc(q.chapter||'')+'</span></div>'+
+      '<div class="content">'+hl(q.content,words)+'</div>'+
+      '<ul class="opts">'+opts+'</ul>'+(mat||'')+
+      (q.hasAnalysis?'<details data-id="'+q.id+'" data-qid="'+esc(q.qid)+'"><summary>查看完整解析（点题干可展开）</summary><div class="ana" data-full="0">'+hl(q.analysisSnippet,words)+'</div></details>':'')+
+      '</div>';
+  }).join('');
+}
+document.addEventListener('toggle',async e=>{
+  const d=e.target;
+  if(!d || !d.dataset || !d.dataset.id || !d.open) return;
+  const box=d.querySelector('.ana');
+  if(!box || box.dataset.full==='1') return;
+  box.dataset.full='1';
+  box.textContent='载入中…';
+  try{
+    const r=await fetch('/api/analysis?id='+encodeURIComponent(d.dataset.id)+'&qid='+encodeURIComponent(d.dataset.qid||''));
+    const j=await r.json();
+    box.innerHTML=hl(j.analysis||'（本题无解析）',(DATA&&DATA.words)||[]);
+  }catch(err){ box.textContent='载入失败：'+err.message; box.dataset.full='0'; }
+},true);
+let HISTORY=[];
+let FAVORITES=[];
+let FAV_ERR=false;
+let VIEW='search';
+let RETURN_VIEW='lib';
+function showView(v){
+  VIEW=v;
+  document.querySelectorAll('#viewTabs .tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));
+  document.getElementById('out').style.display=(v==='search'?'':'none');
+  document.getElementById('fav').style.display=(v==='fav'?'':'none');
+  document.getElementById('lib').style.display=(v==='lib'?'':'none');
+  if(v==='fav'){ renderFav(); loadFavorites().then(()=>renderFav()); }
+  if(v==='lib'){ renderLib(); loadHistory().then(()=>renderLib()); }
+}
+async function loadHistory(){
+  try{
+    const r=await fetch('/api/history');
+    const j=await r.json();
+    HISTORY=j.words||[];
+    const c=document.getElementById('libCount'); if(c)c.textContent=HISTORY.length;
+  }catch(e){}
+}
+async function loadFavorites(){
+  try{
+    const r=await fetch('/api/favorites');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const j=await r.json();
+    FAVORITES=j.words||[];
+    FAV_ERR=false;
+    const c=document.getElementById('favCount'); if(c)c.textContent=FAVORITES.length;
+    refreshFavButtons();
+  }catch(e){ FAV_ERR=true; }
+}
+function isFav(w){ return FAVORITES.some(x=>x.word===w); }
+function setFavBtn(b,on){
+  b.classList.toggle('on',on);
+  b.textContent=on?'★ 已收藏':'☆ 收藏';
+  b.title=(on?'取消收藏':'收藏')+'「'+b.dataset.fav+'」';
+}
+function refreshFavButtons(){
+  document.querySelectorAll('.favbtn').forEach(b=>setFavBtn(b,isFav(b.dataset.fav)));
+}
+async function toggleFavorite(w){
+  if(!w)return;
+  const on=isFav(w);
+  try{
+    const r=await fetch('/api/favorites?w='+encodeURIComponent(w),{method:on?'DELETE':'POST'});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    await loadFavorites();
+    if(VIEW==='fav')renderFav();
+  }catch(e){ alert('收藏操作失败：'+e.message); }
+}
+function fmtDate(t){
+  const d=new Date(t); const p=n=>(n<10?'0':'')+n;
+  return (d.getMonth()+1)+'-'+p(d.getDate());
+}
+function renderLib(){
+  const box=document.getElementById('lib'); if(!box)return;
+  if(!HISTORY.length){box.innerHTML='<div class="empty">还没有查过词，去「检索」里搜一个试试</div>';return;}
+  let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">'+
+    '<div style="font-weight:700">我的词库 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+HISTORY.length+' 个词</span></div>'+
+    '<button id="clearAll">清空</button></div>';
+  h+='<div class="wgrid">';
+  for(const it of HISTORY){
+    const s=it.stats||{};
+    const l=(it.left||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+    const r=(it.right||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+    const dom=(it.domains&&it.domains[0])?it.domains[0].name:'';
+    const kao=(it.kaofa&&it.kaofa[0])?it.kaofa[0].name:'';
+    h+='<div class="wcard" data-w="'+esc(it.word)+'">'+
+      '<button class="wdel" data-del="'+esc(it.word)+'" title="删除">×</button>'+
+      '<div class="w">'+esc(it.word)+'</div>'+
+      '<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>'+
+      (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
+      '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
+      '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||'—')+'</span><span>'+fmtDate(it.last)+' · '+(it.count||1)+' 次</span></div>'+
+      '</div>';
+  }
+  h+='</div>';
+  box.innerHTML=h;
+}
+function renderFav(){
+  const box=document.getElementById('fav'); if(!box)return;
+  if(!FAVORITES.length){
+    box.innerHTML='<div class="empty">'+(FAV_ERR?'收藏数据没读出来：可能是旧缓存里的脚本还没更新。<br>请下拉刷新，或关掉页面重开一次。':'还没有收藏，搜索后点词条右上角的「☆ 收藏」')+'</div>';
+    return;
+  }
+  let h='<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
+    '<div style="font-weight:700">我的收藏 <span style="color:var(--sub);font-weight:400;font-size:12px">共 '+FAVORITES.length+' 个词</span></div>'+
+    '<div style="display:flex;gap:8px"><button id="expFav">导出词单</button><button id="clearFav">清空收藏</button></div></div>';
+  // 按日期分组：手动收藏与错题自动收录都按「哪一天进来」归档
+  const groups={};
+  for(const it of FAVORITES){
+    const k=it.day||dayKey(it.added||it.last);
+    (groups[k]=groups[k]||[]).push(it);
+  }
+  const keys=Object.keys(groups).sort((a,b)=>a<b?1:-1);
+  for(const k of keys){
+    const items=groups[k].sort((a,b)=>(b.added||0)-(a.added||0));
+    const wk=items.filter(x=>x.src==='weeku').length;
+    h+='<div class="dhead"><span class="dt">'+esc(k)+'</span><span class="dw">'+esc(weekDay(k))+'</span>'+
+       '<span class="dm">'+items.length+' 词'+(wk?' · 错题收录 '+wk:'')+'</span></div>';
+    h+='<div class="wgrid">';
+    for(const it of items){
+      const s=it.stats||{};
+      const l=(it.left||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+      const r=(it.right||[]).slice(0,2).map(x=>esc(x.s)+' '+x.c).join(' · ');
+      const dom=(it.domains&&it.domains[0])?it.domains[0].name:'';
+      const kao=(it.kaofa&&it.kaofa[0])?it.kaofa[0].name:'';
+      const wkChip=(it.src==='weeku'&&it.weeku)
+        ? '<span class="chip wk">错题 · '+(it.weeku.role==='alt'
+            ? '你选的（正确项「'+esc(it.weeku.w||'')+'」）'
+            : '正确项（你选「'+esc(it.weeku.alt||'')+'」）')+(it.weeku.kp?' · '+esc(it.weeku.kp):'')+'</span>'
+        : '';
+      const hitLine=(s.total||s.unique)?'<div class="wmeta">命中 <b>'+(s.total||s.unique||0)+'</b> 题 · 正确 '+(s.asCorrect||0)+' · 干扰 '+(s.asDistractor||0)+'</div>':'';
+      h+='<div class="wcard" data-w="'+esc(it.word)+'">'+
+        '<button class="wdel" data-favdel="'+esc(it.word)+'" title="取消收藏">×</button>'+
+        '<div class="w">★ '+esc(it.word)+'</div>'+
+        hitLine+
+        (it.def?'<div class="wdef">'+esc(it.def)+'</div>':'')+
+        (wkChip?'<div class="wchips">'+wkChip+'</div>':'')+
+        '<div class="wchips">'+(l?'<span class="chip">左 '+l+'</span>':'')+(r?'<span class="chip">右 '+r+'</span>':'')+'</div>'+
+        '<div class="wfoot"><span>'+esc([dom,kao].filter(Boolean).join(' · ')||(it.src==='weeku'?'来自粉笔错题':'—'))+'</span><span>收藏 '+fmtDate(it.added||it.last)+'</span></div>'+
+        '</div>';
+    }
+    h+='</div>';
+  }
+  box.innerHTML=h;
+}
+function dayKey(t){
+  const d=new Date(t); const p=n=>(n<10?'0':'')+n;
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+function weekDay(k){
+  const d=new Date(k+'T00:00:00'); if(isNaN(d)) return '';
+  return '周'+'日一二三四五六'[d.getDay()];
+}
+async function openWord(w,push){
+  if(!w)return;
+  const from=VIEW;
+  if(push!==false && (from==='fav'||from==='lib')) RETURN_VIEW=from;
+  const cur=history.state||{};
+  const backTo=(push!==false)?(cur.w||null):(cur.prev||null);
+  showView('search');
+  window.scrollTo(0,0);
+  document.getElementById('q').value=w;
+  document.getElementById('out').innerHTML='<div class="empty">载入「'+esc(w)+'」…</div>';
+  try{
+    const r=await fetch('/api/word?w='+encodeURIComponent(w));
+    const d=await r.json();
+    render(d);
+    const bar=document.createElement('div');
+    bar.className='backbar';
+    bar.innerHTML='<button id="backLib">← '+(backTo?'返回 '+esc(backTo):(RETURN_VIEW==='fav'?'返回我的收藏':'返回词库'))+'</button>';
+    document.getElementById('out').insertBefore(bar,document.getElementById('out').firstChild);
+    document.getElementById('backLib').onclick=()=>{
+      if(history.state && history.state.w)history.back();
+      else { if(location.hash)history.replaceState(null,'',location.pathname); showView(RETURN_VIEW); }
+    };
+    if(push!==false && location.hash!=='#w='+encodeURIComponent(w))history.pushState({w:w,prev:backTo},'','#w='+encodeURIComponent(w));
+    await loadHistory();
+    await loadFavorites();
+  }catch(e){
+    document.getElementById('out').innerHTML='<div class="empty">出错：'+esc(e.message)+'</div>';
+  }
+}
+async function go(){
+  const q=$('#q').value.trim(); if(!q)return;
+  $('#go').disabled=true; $('#out').innerHTML='<div class="empty">检索中…</div>';
+  try{
+    const r=await fetch('/api/search?q='+encodeURIComponent(q));
+    render(await r.json());
+    history.replaceState(null,'','#q='+encodeURIComponent(q));
+    await loadHistory();
+    await loadFavorites();
+  }catch(e){ $('#out').innerHTML='<div class="empty">出错：'+esc(e.message)+'</div>'; }
+  $('#go').disabled=false;
+}
+$('#go').onclick=go;
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+$('#exp').onclick=()=>{location.href='/api/export?q='+encodeURIComponent(lastWords.join(','));};
+document.getElementById('viewTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b)return;
+  if(b.dataset.v==='lib'||b.dataset.v==='fav'){ history.replaceState(null,'',location.pathname); showView(b.dataset.v); }
+  else showView('search');
+});
+document.getElementById('fav').addEventListener('click',e=>{
+  const del=e.target.closest('.wdel[data-favdel]');
+  if(del){
+    e.stopPropagation();
+    const w=del.dataset.favdel;
+    if(confirm('取消收藏「'+w+'」？'))toggleFavorite(w);
+    return;
+  }
+  if(e.target.id==='expFav'){
+    const lines=FAVORITES.map(it=>it.word+(it.def?'　'+it.def:''));
+    const txt='我的收藏（共 '+FAVORITES.length+' 个）\n\n'+lines.join('\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+    a.download='我的收藏.txt';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    return;
+  }
+  if(e.target.id==='clearFav'){
+    if(confirm('清空整个收藏夹？此操作不可恢复')){
+      fetch('/api/favorites',{method:'DELETE'}).then(()=>loadFavorites()).then(()=>{renderFav();showView('fav');});
+    }
+    return;
+  }
+  const card=e.target.closest('.wcard');
+  if(card&&card.dataset.w)openWord(card.dataset.w);
+});
+document.getElementById('lib').addEventListener('click',e=>{
+  const del=e.target.closest('.wdel');
+  if(del){
+    e.stopPropagation();
+    const w=del.dataset.del;
+    if(confirm('从词库删除「'+w+'」？')){
+      fetch('/api/history?w='+encodeURIComponent(w),{method:'DELETE'}).then(()=>{
+        HISTORY=HISTORY.filter(x=>x.word!==w);
+        renderLib();
+        const c=document.getElementById('libCount'); if(c)c.textContent=HISTORY.length;
+      });
+    }
+    return;
+  }
+  if(e.target.id==='clearAll'){
+    if(confirm('清空整个词库？此操作不可恢复')){
+      fetch('/api/history',{method:'DELETE'}).then(()=>{
+        HISTORY=[]; renderLib();
+        const c=document.getElementById('libCount'); if(c)c.textContent=0;
+      });
+    }
+    return;
+  }
+  const card=e.target.closest('.wcard');
+  if(card)openWord(card.dataset.w);
+});
+window.addEventListener('popstate',()=>{
+  const m=location.hash.match(/^#w=(.+)$/);
+  const mq=location.hash.match(/^#q=(.+)$/);
+  if(m)openWord(decodeURIComponent(m[1]),false);
+  else if(mq){ showView('search'); document.getElementById('q').value=decodeURIComponent(mq[1]); go(); }
+  else showView(RETURN_VIEW||'lib');
+});
+Promise.all([(window.__weekuReady||Promise.resolve()).then(loadFavorites).catch(loadFavorites), loadHistory()]).then(()=>{
+  const m=location.hash.match(/^#w=(.+)$/);
+  const mq=location.hash.match(/^#q=(.+)$/);
+  if(m)openWord(decodeURIComponent(m[1]),false);
+  else if(mq){ document.getElementById('q').value=decodeURIComponent(mq[1]); go(); }
+  else go();
+});
+</script></body></html>
