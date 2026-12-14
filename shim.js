@@ -1472,6 +1472,8 @@ function mdReport(data, rawQ) {
     if (t.indexOf('﹐') >= 0) return true;
     if (t.length > 42 && semi >= 2) return true;
     if (t.indexOf('：') > 0) return true;
+    // 只做了逐字解释（“超：跨过；俎：……”），没有整词义
+    if ((t.match(/：/g) || []).length >= 2 && !/[。]/.test(t.slice(1))) return true;
     return false;
   }
   function meaningOf(w) {

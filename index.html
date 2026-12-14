@@ -71,6 +71,7 @@ button:disabled{opacity:.5;cursor:default}
 .pw-item .pw-m{color:var(--sub);font-size:11px;white-space:nowrap}
 .pw-item mark{background:#3b2f66;color:#e6d9ff}
 .blk{display:inline-block;min-width:2.2em;height:1em;border-bottom:1.5px solid #8b949e;vertical-align:-2px;margin:0 3px}
+.bn{font-size:10px;color:#8b949e;vertical-align:super}
 .q{border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;background:#121720}
 .q .meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--sub);margin-bottom:8px;align-items:center}
 .badge{font-size:11px;border-radius:4px;padding:1px 6px;border:1px solid}
@@ -167,13 +168,20 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612141630"></script>
+<script src="shim.js?v=202612141633"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let lastWords=[];
 let DATA=null, FILTER=null;
-function blanks(t){ return t.replace(/____/g,'<u class="blk"></u>'); }
+function blanks(t){
+  const n=(t.match(/____/g)||[]).length;
+  let i=0;
+  return t.replace(/____/g,()=>{
+    i++;
+    return '<u class="blk"></u>'+(n>1?'<sup class="bn">'+String(i).replace(/1/,'①').replace(/2/,'②').replace(/3/,'③').replace(/4/,'④')+'</sup>':'');
+  });
+}
 function hl(text,words){
   let t=blanks(esc(text));
   const ws=[...words].sort((a,b)=>b.length-a.length);
