@@ -1361,9 +1361,10 @@ function mdReport(data, rawQ) {
   }
   function loadMean() {
     return idbGet(MEAN_IDB).then(function (cached) {
-      if (cached) { try { MEAN = JSON.parse(cached); } catch (e) {} if (MEAN) return; }
+      if (cached) { try { MEAN = JSON.parse(cached); } catch (e) {} window.__meanDbg = { src: 'idb', n: MEAN ? Object.keys(MEAN).length : -1, len: cached ? cached.length : 0 }; if (MEAN) return; }
       return fetchWhole(meanUrls(), null).then(function (text) {
         try { MEAN = JSON.parse(text); } catch (e) { MEAN = null; }
+        window.__meanDbg = { src: 'net', n: MEAN ? Object.keys(MEAN).length : -1, len: text.length };
         if (MEAN) idbSet(MEAN_IDB, text);
       }).catch(function () {});
     }).catch(function () {});
