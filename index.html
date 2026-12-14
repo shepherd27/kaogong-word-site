@@ -148,7 +148,6 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 }
 </style></head><body><div class="wrap">
 <h1>逻辑填空 · 词条检索</h1>
-<div class="sub">输入一个词或一组近义词（逗号分隔，如：遏制,遏止,抑制）→ 词义速览 + 真题场景卡 + 角色分类 + 搭配统计 · 言语 12,303 题 + 事业单位联考 C 类逻辑填空补充 71 题</div>
 <div class="bar">
 <input id="q" type="text" placeholder="输入词或词群，回车检索" autofocus>
 <select id="scope"><option value="verbal">仅言语理解（静态版）</option></select>
@@ -164,7 +163,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:12px}
 <div id="fav" style="display:none"></div>
 <div id="lib" style="display:none"></div>
 </div>
-<script src="shim.js?v=202612140633"></script>
+<script src="shim.js?v=202612141418"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -237,9 +236,8 @@ function profileCard(w,s,c){
   const fav=isFav(w);
   let h='<div class="profile">';
   h+='<div class="phead"><div class="pname">'+esc(w)+'</div><button class="favbtn'+(fav?' on':'')+'" data-fav="'+esc(w)+'" title="'+(fav?'取消收藏':'收藏')+'「'+esc(w)+'」">'+(fav?'★ 已收藏':'☆ 收藏')+'</button></div>';
-  h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">题库解析未给出直接释义，可看下面的真题语境</span>')+(hasDef?'<div class="psrc">取自真题解析原话，未做人工改写</div>':'')+'</div></div>';
+  h+='<div class="pdef"><span class="lab">'+(hasDef?'释义':'语义侧重')+'</span><div class="pdeftext">'+(meaning?esc(meaning):'<span class="muted">—</span>')+""+'</div></div>';
   h+='<div class="prow"><span class="lab">常用搭配</span><div class="chips">'+use+'</div></div>';
-  h+='<div class="psub">抽样 '+sample+' 题内统计；只取题干与材料里的真实语境，搭配成分先过常用词表（不是词的半截字直接剔除），再取贴词的 2–4 字完整词组；只列 2 题以上重复的，未达门槛的标出一次性用法</div>';
   h+='<div class="prow"><span class="lab">常见语境</span><div class="chips">'+dom+'</div></div>';
   if(kao) h+='<div class="prow"><span class="lab">考法</span><div class="chips">'+kao+'</div></div>';
   if(lose) h+='<div class="prow"><span class="lab">常输给</span><div class="chips">'+lose+'</div></div>';
@@ -275,10 +273,10 @@ const coll=(x)=>'<span class="chip">'+wl(x.s)+' <b>'+(x.q||x.c)+'</b>题'+(x.q&&
     '<div class="row"><span class="lab">左搭配</span>'+left+'</div>'+
     '<div class="row"><span class="lab">右搭配</span>'+right+'</div>'+
     '<div class="row"><span class="lab">反例</span>'+lose+'</div>'+
-    '<div class="row"><span class="lab">正确语境</span><span style="color:var(--sub);font-size:12px">（原题回填，高亮处为本题答案）</span></div>'+ctx+
-    '<div class="row"><span class="lab">反例对照</span><span style="color:var(--sub);font-size:12px">（此处用该词会判错）</span></div>'+con+
+    '<div class="row"><span class="lab">正确语境</span></div>'+ctx+
+    '<div class="row"><span class="lab">反例对照</span></div>'+con+
     '<div class="row"><span class="lab">释义原话</span></div>'+def+
-    '<div class="note">* 均按真题命中统计与解析原话提取，非人工释义</div></div>';
+    '</div>';
 }
 function diffCard(diff){
   let t='<div class="cmpwrap"><table class="cmp"><thead><tr><th>词</th><th>语义侧重</th><th>程度轻重</th><th>感情色彩</th><th>典型搭配</th><th>常败给</th></tr></thead><tbody>';
@@ -292,7 +290,7 @@ function diffCard(diff){
        '<td>'+obj+'</td><td>'+riv+'</td></tr>';
   }
   t+='</tbody></table></div>';
-  return '<div class="card"><h3>近义词差异对照<span class="note" style="margin:0 0 0 8px;font-weight:400">全部取自真题解析与命中统计，不含模型臆断</span></h3>'+t+'</div>';
+  return '<div class="card"><h3>近义词差异对照</h3>'+t+'</div>';
 }
 // 人民网语料卡片：异步逐词请求，高亮词条
 function loadPeopleCards(words){
@@ -329,11 +327,11 @@ function render(d){
   $('#exp').disabled=!lastWords.length;
   if(!d.words.length){$('#out').innerHTML='<div class="empty">请输入词条</div>';return;}
   let h='';
-h+='<div class="card"><h3>词义速览<span class="note" style="margin:0 0 0 8px;font-weight:400">先看释义和高频用法，再看下面的统计与真题</span></h3>';
+h+='<div class="card"><h3>词义速览</h3>';
   for(const w of d.words) h+=profileCard(w, d.scenes[w]||{definitions:[],focus:'',domains:[],kaofa:[],examples:[],contexts:[],loseTo:[],sampled:0}, d.collocations[w]||{left:[],right:[]});
   h+='</div>';
   // 人民网语料：异步加载，逐词填入
-  h+='<div class="card" id="pwCard"><h3>人民网语料 · 真实新闻用例<span class="note" style="margin:0 0 0 8px;font-weight:400">来自人民网公开报道，例句中的词条已高亮</span></h3><div id="pwBody"><div class="muted" style="font-size:12.5px">加载中…</div></div></div>';
+  h+='<div class="card" id="pwCard"><h3>人民网语料 · 真实新闻用例</h3><div id="pwBody"><div class="muted" style="font-size:12.5px">加载中…</div></div></div>';
   h+='<div class="card"><div class="chips">'+(d.words.map(w=>'<span class="chip">'+esc(w)+'</span>').join('')||'')+'</div>';
   h+='<div class="grid" style="margin-top:12px">';
   for(const w of d.words){
@@ -345,7 +343,7 @@ h+='<div class="card"><h3>词义速览<span class="note" style="margin:0 0 0 8px
        '<span class="chip">干扰项 <b>'+ (s.asDistractor||0) +'</b></span>'+
        '<span class="chip">题干 <b>'+ (s.inStem||0) +'</b></span></div></div>';
   }
-  h+='</div>'+(d.sampled?'<div class="note">* 命中数为题库去重后的真实题量（库内同一题存在多份重复导入）；分类统计基于随机抽样，最多每词 300 题</div>':'')+'</div>';
+  h+='</div>'+'</div>';
 
   if(d.diff&&d.diff.rows.length) h+=diffCard(d.diff);
 
@@ -362,7 +360,7 @@ h+='<div class="card"><h3>词义速览<span class="note" style="margin:0 0 0 8px
 
   const roles=['all','correct','distractor','stem','analysis'];
   const names={all:'全部',correct:'作为正确项',distractor:'作为干扰项',stem:'题干/材料',analysis:'仅解析'};
-  h+='<div class="card" id="qs"><div style="font-weight:700">真题语境（共 '+d.questions.length+' 条）<span class="note" style="margin:0 0 0 8px;font-weight:400">点选项里的词可直接跳查</span></div><div class="tabs" id="tabs">'+
+  h+='<div class="card" id="qs"><div style="font-weight:700">真题语境（共 '+d.questions.length+' 条）</div><div class="tabs" id="tabs">'+
      roles.map((r,i)=>'<button class="tab'+(i===0?' on':'')+'" data-r="'+r+'">'+names[r]+'</button>').join('')+'</div><div id="qbar"></div><div id="qlist">';
   h+=qlist(d.questions,'all',d.words,null);
   h+='</div></div>';
