@@ -167,8 +167,9 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
     </div>
     <div id="tokbox" style="display:none;margin-top:10px">
       <input class="tokinp" id="tokinp" type="password" placeholder="粘贴 GitHub 授权码（只存本机）">
-      <div class="mrow"><button class="mbtn p" id="toksave">保存</button><button class="mbtn" id="tokdel">清除</button></div>
-      <div class="ms2" style="margin-top:8px">取码：本机 PowerShell 跑<br><code>$c=@("protocol=https","host=github.com","");($c|git credential fill|Select-String '^password=').ToString().Replace('password=','')|Set-Clipboard</code><br>然后粘到上面。</div>
+      <input type="file" id="tokfile" accept=".txt,text/plain" style="display:none">
+      <div class="mrow"><button class="mbtn p" id="toksave">保存</button><button class="mbtn" id="tokimp">从文件导入</button><button class="mbtn" id="tokdel">清除</button></div>
+      <div class="ms2" style="margin-top:8px">取码：本机 PowerShell 跑<br><code>$c=@("protocol=https","host=github.com","");($c|git credential fill|Select-String '^password=').ToString().Replace('password=','')|Set-Clipboard</code><br>然后粘到上面；或存成 txt 点「从文件导入」。</div>
     </div>
     <div class="ms2" style="margin-top:14px">没授权码也行，用二维码把记录带到手机：</div>
     <div id="qrbox"></div>
@@ -550,22 +551,31 @@ function fetchCloud(){
    return r.json().then(function(j){cloudData=j;renderCloud(j);});
  }).catch(function(e){cstat("云端读取失败："+e.message)});
 }
+function decB64(s){return decodeURIComponent(escape(atob(s.replace(/[\r\n]/g,""))))}
+function mergeRecs(a,b){
+ var m={},out=[];
+ (a||[]).concat(b||[]).forEach(function(r){var k=String(r.ts||0)+"|"+r.i;if(!m[k]){m[k]=1;out.push(r)}});
+ out.sort(function(x,y){return (x.ts||0)-(y.ts||0)});
+ return out;
+}
 function uploadCloud(){
  var t=getTok();
  if(!t){$("tokbox").style.display="";cstat("先填授权码，再上传");return}
- var recs=load();
- if(!recs.length){cstat("还没有记录，先做几题");return}
- cstat("正在上传 "+recs.length+" 条…");
- var payload={v:1,ts:Date.now(),records:recs.slice(-800)};
+ var local=load();
+ if(!local.length){cstat("这台设备还没有记录，先做几题");return}
+ cstat("正在上传…");
  var hdr={Accept:"application/vnd.github+json",Authorization:"token "+t};
  fetch(APIURL,{headers:hdr}).then(function(r){return r.status===200?r.json():null}).then(function(j){
-   var body={message:"zlfx: 云端记录更新",content:b64u(JSON.stringify(payload))};
+   var remote=[];
+   if(j&&j.content){try{remote=((JSON.parse(decB64(j.content))||{}).records)||[]}catch(e){}}
+   var all=mergeRecs(local,remote);
+   var body={message:"zlfx: 云端记录更新（合并 "+all.length+" 条）",content:b64u(JSON.stringify({v:1,ts:Date.now(),records:all.slice(-800)}))};
    if(j&&j.sha) body.sha=j.sha;
-   return fetch(APIURL,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},hdr),body:JSON.stringify(body)});
- }).then(function(r){
-   return r.json().then(function(j){
-     if(r.ok){cstat("已上传 "+recs.length+" 条 · "+new Date().toLocaleTimeString("zh-CN",{hour12:false}));setTimeout(fetchCloud,2500)}
-     else cstat("上传失败："+((j&&j.message)||("HTTP "+r.status)));
+   return fetch(APIURL,{method:"PUT",headers:Object.assign({"Content-Type":"application/json"},hdr),body:JSON.stringify(body)}).then(function(r){
+     return r.json().then(function(k){
+       if(r.ok){cstat("已上传：本机 "+local.length+" 条 + 云端已有 "+remote.length+" 条 → 合并 "+all.length+" 条 · "+new Date().toLocaleTimeString("zh-CN",{hour12:false}));setTimeout(fetchCloud,2500)}
+       else cstat("上传失败："+((k&&k.message)||("HTTP "+r.status)));
+     });
    });
  }).catch(function(e){cstat("上传失败："+e.message)});
 }
@@ -576,6 +586,18 @@ fetchCloud(); setInterval(function(){if(!document.hidden) fetchCloud()},60000);
 
 $("syncbtn").onclick=function(){openSync();tokState();fetchCloud();};
 $("upbtn").onclick=uploadCloud;
+$("tokimp").onclick=function(){$("tokfile").click()};
+$("tokfile").onchange=function(){
+ var f=this.files&&this.files[0];if(!f)return;
+ var fr=new FileReader(),el=this;
+ fr.onload=function(){
+   var v=String(fr.result||"").replace(/\s/g,"");
+   if(v.length<20){cstat("文件里没读到有效授权码");return}
+   try{localStorage.setItem(TOKENKEY,v)}catch(e){}
+   cstat("授权码已从文件导入");$("tokbox").style.display="none";tokState();
+ };
+ fr.readAsText(f);el.value="";
+};
 $("tokbtn").onclick=function(){var b=$("tokbox");b.style.display=(b.style.display==="none"?"":"none")};
 $("toksave").onclick=function(){
  var v=$("tokinp").value.replace(/\s/g,"");
