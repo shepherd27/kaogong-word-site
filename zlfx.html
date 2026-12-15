@@ -526,7 +526,7 @@ function renderCloud(j,err){
  var box=$("cloud");
  if(!j||!j.records||!j.records.length){box.className="syncd";box.innerHTML="";return}
  var a=j.records.slice().sort(function(x,y){return (y.ts||0)-(x.ts||0)});
- var n=a.length,ok=a.filter(function(r){return r.right}).length,hit=a.filter(function(r){return r.hit}).length;
+ var n=a.length,ok=a.filter(function(r){return r.right}).length,hit=a.filter(function(r){return r.hit==="full"||r.hit==="part"}).length;
  var rows=a.slice(0,40).map(function(r){
    var c=CARDS[r.i]||{ans:"—"};
    var cls=r.right?'<span class="ok2">✔ 对</span>':'<span class="no">✘ '+((CAUSE_MAP[r.cause]||"未归因"))+'</span>';
