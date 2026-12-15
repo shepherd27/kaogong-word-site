@@ -29,7 +29,9 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .mat-txt p{margin:0 0 11px;font-size:calc(15.4px * var(--fsz,1));line-height:2.05;color:#dde3ea}
 .sen{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sen:hover{background:#1c2534}
-.sen.pick{background:rgba(76,141,255,.16);box-shadow:inset 0 0 0 1px #3b6fcf}
+.sen.pick{background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1.5px var(--qc,#4c8dff)}
+.qb{display:inline-block;min-width:14px;height:14px;line-height:12px;text-align:center;border:1px solid;border-radius:8px;font-size:calc(9.5px * var(--fsz,1));font-style:normal;margin-left:2px;vertical-align:super;background:#0e1116;font-weight:600}
+.qc{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .sen.good{background:rgba(46,160,67,.16);box-shadow:inset 0 0 0 1px #2ea043}
 .sen.bad{background:rgba(248,73,73,.12);box-shadow:inset 0 0 0 1px #f85149;color:#ffb3ae}
 .legend{padding:7px 12px;border-top:1px solid #222a35;font-size:calc(11px * var(--fsz,1));color:var(--sub);display:none;flex:0 0 auto}
@@ -106,7 +108,7 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
         <div class="r2" id="mhint">先在材料里点出这道题要用的句子</div>
       </div>
       <div class="mat-body"><div class="mat-txt" id="matbody"></div></div>
-      <div class="legend" id="legend"><span><i class="dotk" style="background:#2ea043"></i>该用这句</span><span><i class="dotk" style="background:#f85149"></i>干扰句</span><span><i class="dotk" style="background:#3b6fcf"></i>你点的</span></div>
+      <div class="legend" id="legend"><span><i class="dotk" style="background:#2ea043"></i>该用这句</span><span><i class="dotk" style="background:#f85149"></i>干扰句</span><span>右上圈号＝哪道题点的（每题一色）</span></div>
     </div>
   </div>
   <div id="qs"></div>
@@ -203,6 +205,8 @@ var CARDS=[
 ];
 
 var CIRCLED="①②③④";
+var QCOL=["#4c8dff","#b07dff","#2fd0c8","#ffa64c","#ff79b0"];
+var QNAME=["蓝","紫","青","橙","粉"];
 var CAUSES=[["notype","没认出题型"],["pick","认出题型，但取错数"],["calc","认出题型，但算错"],["blind","材料那两句压根没看到"]];
 var CAUSE_MAP={notype:"没认出题型",pick:"认出但取错数",calc:"认出但算错",blind:"材料没看到"};
 var KEY="zlfx.rec.v3";
@@ -234,32 +238,36 @@ function renderMaterial(){
  renderHint();
  $("matbody").innerHTML=PARAS.map(function(p){
    return '<p>'+p.map(function(id){
-     var cls="sen",f=focus;
-     if(f>=0){
-       var r=res[f];
-       if(r){ if(CARDS[f].s.indexOf(id)>=0) cls+=" good"; else if(CARDS[f].ds.indexOf(id)>=0) cls+=" bad"; }
-       else if(pickOf(f).indexOf(id)>=0) cls+=" pick";
+     var cls="sen",st="",bd="",qs=[];
+     for(var i=0;i<CARDS.length;i++) if(pickOf(i).indexOf(id)>=0) qs.push(i);
+     if(qs.length){
+       cls+=" pick"; st=' style="--qc:'+QCOL[qs[0]]+'"';
+       bd=qs.map(function(i){return '<i class="qb" style="color:'+QCOL[i]+';border-color:'+QCOL[i]+'">'+(i+1)+'</i>'}).join('');
      }
-     return '<span class="'+cls+'" data-s="'+id+'">'+SEN[id]+'</span>';
+     var f=focus;
+     if(f>=0&&res[f]){ if(CARDS[f].s.indexOf(id)>=0) cls+=" good"; else if(CARDS[f].ds.indexOf(id)>=0) cls+=" bad"; }
+     return '<span class="'+cls+'" data-s="'+id+'"'+st+'>'+SEN[id]+bd+'</span>';
    }).join('')+'</p>';
  }).join('');
- $("legend").className="legend"+(focus>=0&&res[focus]?" on":"");
+ $("legend").className="legend"+(focus>=0?" on":"");
 }
 function renderHint(){
- var f=focus;
- if(f<0){$("mhint").textContent="5 题都答完了 · 下面的题卡里是回顾";return}
- if(res[f]){$("mhint").textContent="第 "+(f+1)+" 题解析：绿框＝该用这句，红框＝干扰句";return}
+ var f=focus,el=$("mhint");
+ if(f<0){el.style.color="";el.textContent="5 题都答完了 · 下面的题卡里是回顾";return}
+ el.style.color=QCOL[f];
+ if(res[f]){el.textContent="第 "+(f+1)+" 题解析：绿框＝该用这句，红框＝干扰句；圈号＝哪道题点了它";return}
  var n=pickOf(f).length;
- $("mhint").textContent="第 "+(f+1)+" 题：在材料里点出这道题要用的句子（可点多句，再点一次取消）"+(n?"　已点 "+n+" 句":"");
+ el.textContent="第 "+(f+1)+" 题（"+QNAME[f]+"色）：在材料里点出这道题要用的句子（可点多句，再点一次取消）"+(n?"　已点 "+n+" 句":"");
 }
 
 function pickbar(i){
  var r=res[i],n=pickOf(i).length;
+ var head='<span class="st"><i class="qc" style="background:'+QCOL[i]+'"></i>第 '+(i+1)+' 题</span>';
  if(r){
    var v={full:"取数句全中",part:"漏了一句该用的",bad:"点到了干扰句",none:"没点句就作答"}[r.hit];
-   return '<div class="pickbar done"><span class="st">'+v+'</span><span>· 你点了 '+n+' 句</span></div>';
+   return '<div class="pickbar done">'+head+'<span>'+v+' · 你点了 '+n+' 句</span></div>';
  }
- return '<div class="pickbar"><span class="st">'+(n?"已锁定 "+n+" 句":"未锁定")+'</span><span>'+(n?"再点一次可取消；已可作答":"先在左侧材料里点出要用的句子，才能选选项")+'</span></div>';
+ return '<div class="pickbar">'+head+'<span>'+(n?"已锁定 "+n+" 句（材料里"+QNAME[i]+"色框）· 再点一次可取消":"未锁定 · 先在左侧材料里点出要用的句子，才能选选项")+'</span></div>';
 }
 
 function build(){
