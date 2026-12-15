@@ -187,15 +187,15 @@ function build(){
   lastT=performance.now();
 }
 
-function syncMat(){
-  const qs=[].slice.call(document.querySelectorAll(".q"));
-  let best=null, d=1e9;
-  qs.forEach(function(el){
-    const r=el.getBoundingClientRect();
+function pickMat(){
+  const qs=document.querySelectorAll(".q[data-m]");
+  let best=-1, d=1e9;
+  for(let k=0;k<qs.length;k++){
+    const r=qs[k].getBoundingClientRect();
     const c=Math.abs(r.top+r.height/2-window.innerHeight/2);
-    if(c<d){ d=c; best=el; }
-  });
-  if(best) setMat(Number(best.dataset.m));
+    if(c<d){ d=c; best=k; }
+  }
+  if(best>=0) setMat(Number(qs[best].dataset.m));
 }
 
 function answer(i,j){
@@ -246,10 +246,14 @@ build();
 setMat(0);
 $("qs").addEventListener("click",function(e){
   const b=e.target.closest(".opt"); if(!b) return;
-  answer(Number(b.dataset.i), Number(b.dataset.j));
+  const i=Number(b.dataset.i), j=Number(b.dataset.j);
+  setMat(CARDS[i].m);
+  answer(i,j);
 });
-window.addEventListener("scroll",syncMat,{passive:true});
-window.addEventListener("resize",syncMat);
-syncMat();
+window.addEventListener("scroll",pickMat,{passive:true});
+window.addEventListener("resize",pickMat);
+document.addEventListener("scroll",pickMat,{passive:true});
+setInterval(pickMat,400);
+pickMat();
 </script>
 </body></html>
