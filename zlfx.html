@@ -322,7 +322,7 @@ function answer(i,j){
  $("pb"+i).innerHTML=pickbar(i);
  focus=i;
  renderMaterial(); refreshActive(); refreshHist();
- if(right){ persist(i,"ok"); showRev(i); if(done===CARDS.length) finish(); }
+ if(right){ persist(i,"ok"); refreshHist(); showRev(i); if(done===CARDS.length) finish(); }
  else { showCause(i); }
 }
 
