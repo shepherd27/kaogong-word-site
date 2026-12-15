@@ -1,1 +1,1 @@
-{"v":1,"ts":0,"records":[]}
+{"v":1,"ts":1797345529930,"records":[{"cause":null,"ts":1797345229930,"ans":"两期比重","i":0,"hit":true,"right":true},{"cause":"calc","ts":1797345329930,"ans":"基期计算","i":1,"hit":true,"right":false},{"cause":null,"ts":1797345429930,"ans":"现期比重","i":4,"hit":false,"right":true}]}
