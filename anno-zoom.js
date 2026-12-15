@@ -4,7 +4,7 @@
   var css = ''
     + '.annwrap{position:relative;display:block;line-height:0}'
     + '.annwrap .annscroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}'
-    + '.annwrap .annimg{cursor:zoom-in;width:calc(100% * var(--fsz,1));height:auto;display:block}'
+    + '.annwrap .annimg{cursor:zoom-in;width:100%;height:auto;display:block}'
     + '.annwrap .annslide{position:absolute;left:8px;bottom:8px;background:rgba(14,17,22,.86);border:1px solid #3a4553;'
     + 'color:#dfe6ef;border-radius:999px;padding:3px 9px;font-size:calc(11px * var(--fsz,1));line-height:1.4;pointer-events:none;display:none}'
     + '.annwrap .annslide.on{display:inline-block}'
