@@ -208,7 +208,6 @@ function render(){
 function start(){
   if(started) return; started=true;
   $("gate").style.display="none"; $("qa").style.display="";
-  $("matbody").className="mat-body off"; $("toggle").textContent="再看材料";
   t0=performance.now();
   const bar=$("bar");
   clearInterval(timer);
