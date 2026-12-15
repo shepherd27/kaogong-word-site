@@ -28,6 +28,7 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .mat-hd .tg2{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:7px;padding:2px 9px;cursor:pointer;font:inherit}
 .mat-body{padding:12px 14px;max-height:250px;overflow:auto}
 .mat-body.off{display:none}
+.mat-body.tall{max-height:none}
 .mat-txt p{margin:0 0 9px;font-size:calc(12.8px * var(--fsz,1));line-height:1.95;color:#d7dde5;text-indent:2em}
 .mat-img{display:block;max-width:100%;margin:4px auto;border-radius:6px;cursor:zoom-in}
 .mat-cap{font-size:calc(11px * var(--fsz,1));color:var(--sub);text-align:center;margin:6px 0 0}
@@ -193,7 +194,7 @@ function render(){
   $("meta").innerHTML='<span class="tag n">第 '+(idx+1)+' / '+CARDS.length+' 题</span>'
     +'<span class="tag m">'+c.mat+'</span><span class="tag">'+c.src+'</span>';
   $("matname").textContent=c.matTitle||c.mat;
-  $("matbody").innerHTML=c.matHTML; $("matbody").className="mat-body";
+  $("matbody").innerHTML=c.matHTML; $("matbody").className=(c.matHTML.indexOf("<img")>=0?"mat-body tall":"mat-body");
   $("toggle").textContent="收起";
   $("stem").textContent=c.stem;
   $("opts").innerHTML=c.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+CIRCLED[i]+'</span><span>'+o+'</span></button>').join('');
@@ -267,8 +268,9 @@ function showEnd(){
 
 $("toggle").addEventListener("click",function(){
   const b=$("matbody");
-  if(b.className.indexOf("off")>=0){ b.className="mat-body"; this.textContent="收起"; }
-  else { b.className="mat-body off"; this.textContent="再看材料"; }
+  const base=(b.innerHTML.indexOf("<img")>=0?"mat-body tall":"mat-body");
+  if(b.className.indexOf("off")>=0){ b.className=base; this.textContent="收起"; }
+  else { b.className=base+" off"; this.textContent="再看材料"; }
 });
 $("go").addEventListener("click",start);
 $("opts").addEventListener("click",function(e){
