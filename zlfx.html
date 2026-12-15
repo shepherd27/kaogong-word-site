@@ -13,30 +13,57 @@ a:hover{text-decoration:underline}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .top .back{font-size:calc(12px * var(--fsz,1));color:var(--sub)}
-.sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:12px 0 14px;font-size:calc(12.5px * var(--fsz,1));color:var(--sub)}
+.sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:12px 0 6px;font-size:calc(12.5px * var(--fsz,1));color:var(--sub)}
 .sum b{color:var(--fg);font-weight:600}
-.layout{display:grid;grid-template-columns:minmax(340px,44%) 1fr;gap:16px;align-items:start}
+.hist{font-size:calc(12px * var(--fsz,1));color:#7d8798;margin:0 0 14px 2px}
+.hist b{color:#b7c0cd;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(340px,46%) 1fr;gap:16px;align-items:start}
 .side{position:sticky;top:12px;align-self:start}
 .matw{border:1px solid #2b3442;background:#111620;border-radius:11px;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
-.mat-hd{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #222a35;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);flex:0 0 auto}
+.mat-hd{padding:8px 12px 6px;border-bottom:1px solid #222a35;flex:0 0 auto}
+.mat-hd .r1{display:flex;gap:8px;align-items:center;font-size:calc(11.5px * var(--fsz,1));color:var(--sub)}
 .mat-hd .tg{color:var(--warn);border:1px solid #4a3a17;border-radius:9px;padding:0 6px;font-size:calc(10.5px * var(--fsz,1));white-space:nowrap;flex:0 0 auto}
 .mat-hd .nm{color:#cfd6df;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.mat-body{padding:13px 15px;overflow:auto;flex:1 1 auto}
-.mat-txt p{margin:0 0 11px;font-size:calc(15.4px * var(--fsz,1));line-height:2;color:#dde3ea;text-indent:2em}
+.mat-hd .r2{margin-top:5px;font-size:calc(11.5px * var(--fsz,1));color:#7fb2ff}
+.mat-body{padding:12px 15px;overflow:auto;flex:1 1 auto}
+.mat-txt p{margin:0 0 11px;font-size:calc(15.4px * var(--fsz,1));line-height:2.05;color:#dde3ea}
+.sen{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .12s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sen:hover{background:#1c2534}
+.sen.pick{background:rgba(76,141,255,.16);box-shadow:inset 0 0 0 1px #3b6fcf}
+.sen.good{background:rgba(46,160,67,.16);box-shadow:inset 0 0 0 1px #2ea043}
+.sen.bad{background:rgba(248,73,73,.12);box-shadow:inset 0 0 0 1px #f85149;color:#ffb3ae}
+.legend{padding:7px 12px;border-top:1px solid #222a35;font-size:calc(11px * var(--fsz,1));color:var(--sub);display:none;flex:0 0 auto}
+.legend.on{display:block}
+.legend span{margin-right:12px}
+.dotk{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
 .q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px 17px;margin:0 0 14px}
+.q.act{border-color:#33445e}
 .qh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);margin-bottom:12px}
 .tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:calc(11px * var(--fsz,1))}
 .tag.n{color:#c9d1db;font-weight:600}
 .tag.m{color:var(--warn);border-color:#4a3a17}
-.stem{font-size:calc(19px * var(--fsz,1));line-height:1.95;color:#eff3f8;margin:0 0 16px;letter-spacing:.3px;font-weight:500}
+.tag.w{color:#ff9d95;border-color:#5b2320}
+.stem{font-size:calc(19px * var(--fsz,1));line-height:1.95;color:#eff3f8;margin:0 0 13px;letter-spacing:.3px;font-weight:500}
+.pickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:calc(12px * var(--fsz,1));color:#8b95a4;background:#111620;border:1px dashed #2c3644;border-radius:8px;padding:7px 11px;margin-bottom:12px}
+.pickbar .st{color:#5db0ff}
+.pickbar.done{border-style:solid;color:#9aa4b2}
 .opts{display:grid;gap:9px}
 .opt{display:flex;gap:10px;align-items:flex-start;background:#111620;border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:calc(14.5px * var(--fsz,1));transition:.12s}
 .opt:hover{border-color:var(--acc)}
 .opt .k{color:var(--sub);font-weight:600;min-width:1.1em}
+.opt.lock{opacity:.42;cursor:not-allowed}
+.opt.lock:hover{border-color:var(--line)}
 .opt.ok{border-color:var(--ok);background:#12200f}
 .opt.bad{border-color:var(--bad);background:#200f10}
 .opt.dim{opacity:.55}
 .opt.dim:hover{border-color:var(--line)}
+.cause{margin-top:14px;border:1px solid #3a2a12;background:#1a1710;border-radius:10px;padding:12px 13px}
+.cause .t{font-size:calc(13px * var(--fsz,1));color:#f0c674;margin-bottom:9px}
+.cause .bs{display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{background:#221d13;border:1px solid #4a3a17;color:#ecd9a8;border-radius:8px;padding:7px 12px;font:inherit;font-size:calc(13px * var(--fsz,1));cursor:pointer}
+.cbtn:hover{border-color:#8a6a1f;background:#2a2317}
+.cause .skip{margin-top:9px;font-size:calc(11.5px * var(--fsz,1));color:#7d8798}
+.cause .skip a{color:#9aa4b2;text-decoration:underline;cursor:pointer}
 .rev{margin-top:15px;border-top:1px dashed var(--line);padding-top:13px;display:none}
 .rev.on{display:block}
 .line{display:flex;gap:10px;margin:8px 0;font-size:calc(13.2px * var(--fsz,1));line-height:1.9}
@@ -44,35 +71,42 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .line .vv{color:#dde3ea}
 .line .vv b{color:var(--ok)}
 .line .vv.warn b{color:var(--bad)}
-.line .vv.quote{color:#f0d9a8;background:#1b1a12;border-left:2px solid var(--warn);padding:3px 9px;border-radius:0 6px 6px 0;font-size:calc(12.6px * var(--fsz,1))}
+.line .vv .pk{color:#7fb2ff}
 .li{background:#111620;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px;padding:11px 13px;font-size:calc(13px * var(--fsz,1));line-height:1.9;margin-top:10px}
 .li .t{color:#dde3ea}
 .li .g{color:var(--sub)}
 .big{font-size:calc(24px * var(--fsz,1));font-weight:700;margin:4px 0 2px}
+.sub2{color:var(--sub);font-size:calc(13px * var(--fsz,1))}
+.agg{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px}
+.agg .h{font-size:calc(12px * var(--fsz,1));color:var(--sub);margin-bottom:8px}
+.bars{display:grid;gap:6px;margin-top:6px}
+.bar{display:flex;gap:9px;align-items:center;font-size:calc(12.5px * var(--fsz,1));color:#c9d1db}
+.bar .nm2{min-width:8.6em;color:#9aa4b2}
+.bar .tr{flex:1;height:7px;background:#1b2230;border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:#f85149;border-radius:4px}
+.bar .n2{color:#9aa4b2;min-width:2.4em;text-align:right}
+.clr{margin-top:14px;font-size:calc(11.5px * var(--fsz,1));color:#7d8798}
+.clr a{color:#9aa4b2;text-decoration:underline;cursor:pointer}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr}
   .side{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px}
-  .matw{max-height:40vh}
+  .matw{max-height:42vh}
   .stem{font-size:calc(17.5px * var(--fsz,1))}
 }
 </style></head><body><div class="wrap">
 <div class="top"><h1>资料分析 · 题型识别</h1><a class="back" href="index.html">← 主页</a></div>
-<div class="sum"><span>共 <b>5</b> 题</span><span>·</span><span>已答 <b id="s-done">0</b></span><span>·</span><span>答对 <b id="s-ok">0</b></span></div>
+<div class="sum"><span>共 <b>5</b> 题</span><span>·</span><span>已答 <b id="s-done">0</b></span><span>·</span><span>答对 <b id="s-ok">0</b></span><span>·</span><span>取数句命中 <b id="s-hit">0</b></span></div>
+<div class="hist" id="hist"></div>
 
 <div class="layout">
   <div class="side">
     <div class="matw">
-      <div class="mat-hd"><span class="tg">材料</span><span class="nm">2023年H市主要经济数据（文字资料）</span></div>
-      <div class="mat-body">
-        <div class="mat-txt">
-          <p>2023年，H市实现地区生产总值5015.06亿元，同比增长7.8%。其中第一产业增加值462.95亿元，增长3.3%；第二产业增加值2023.21亿元，增长5.8%；第三产业增加值2528.90亿元，增长10.3%。</p>
-          <p>2023年，H市规模以上工业增加值增长6.2%。1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。</p>
-          <p>2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。</p>
-          <p>2023年，全市规模以上固定资产投资同比增长10.4%。其中，项目投资中，房地产开发投资下降21.7%。</p>
-          <p>2023年，H市实现进出口总额76.72亿美元，同比增长19.7%，其中出口56.14亿美元，增长16.7%。注册外资实际到账额5.49亿美元，同比下降46.1%。</p>
-          <p>12月末，H市金融机构本外币存款余额6715.73亿元，同比增长15.1%，其中人民币存款余额6683.14亿元，增长15.2%；金融机构本外币贷款余额7637.46亿元，增长18.2%，其中人民币贷款余额7634.42亿元，增长18.4%。</p>
-        </div>
+      <div class="mat-hd">
+        <div class="r1"><span class="tg">材料</span><span class="nm">2023年H市主要经济数据（文字资料）</span></div>
+        <div class="r2" id="mhint">先在材料里点出这道题要用的句子</div>
       </div>
+      <div class="mat-body"><div class="mat-txt" id="matbody"></div></div>
+      <div class="legend" id="legend"><span><i class="dotk" style="background:#2ea043"></i>该用这句</span><span><i class="dotk" style="background:#f85149"></i>干扰句</span><span><i class="dotk" style="background:#3b6fcf"></i>你点的</span></div>
     </div>
   </div>
   <div id="qs"></div>
@@ -81,18 +115,42 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <div id="end" style="display:none" class="q">
   <div class="tag n">本轮结束</div>
   <div class="big" id="e-rate">—</div>
-  <div style="color:var(--sub);font-size:calc(13px * var(--fsz,1))" id="e-sub"></div>
+  <div class="sub2" id="e-sub"></div>
   <div id="e-list"></div>
+  <div class="agg">
+    <div class="h" id="a-hd">本机累计</div>
+    <div id="a-body"></div>
+  </div>
+  <div class="clr"><a id="clr">清空本机记录</a></div>
 </div>
 </div>
 
 <script src="ui-zoom.js?v=202612142530"></script>
 <script>
-const CARDS=[
+var SEN={
+ a1:"2023年，H市实现地区生产总值5015.06亿元，同比增长7.8%。",
+ a2:"其中第一产业增加值462.95亿元，增长3.3%；第二产业增加值2023.21亿元，增长5.8%；第三产业增加值2528.90亿元，增长10.3%。",
+ b1:"2023年，H市规模以上工业增加值增长6.2%。",
+ b2:"1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。",
+ c1:"2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。",
+ c2:"其中工业用电量174.51亿千瓦时，增长17.9%。",
+ d1:"2023年，全市规模以上固定资产投资同比增长10.4%。",
+ d2:"其中，项目投资中，房地产开发投资下降21.7%。",
+ e1:"2023年，H市实现进出口总额76.72亿美元，同比增长19.7%。",
+ e2:"其中出口56.14亿美元，增长16.7%。",
+ e3:"注册外资实际到账额5.49亿美元，同比下降46.1%。",
+ f1:"12月末，H市金融机构本外币存款余额6715.73亿元，同比增长15.1%。",
+ f2:"其中人民币存款余额6683.14亿元，增长15.2%。",
+ f3:"金融机构本外币贷款余额7637.46亿元，增长18.2%。",
+ f4:"其中人民币贷款余额7634.42亿元，增长18.4%。"
+};
+var PARAS=[["a1","a2"],["b1","b2"],["c1","c2"],["d1","d2"],["e1","e2","e3"],["f1","f2","f3","f4"]];
+
+var CARDS=[
  {src:"0802 · 第6题",mat:"文字资料",m:0,
   stem:"已知，2023年1~11月H市规模以上工业利润率比上年同期（　　）。",ans:"两期比重",
   opts:["现期比重","两期比重","基期比重","一般增长率计算"],
-  loc:"1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。",
+  s:["b2"],ds:["b1"],
   take:"利润率 = 利润 ÷ 营业收入，得把这两个量连同它们的增速一起取（8.3% 与 4.4%）",
   f:"先定方向：分子（利润）增速 8.3% > 分母（营收）增速 4.4% ⇒ 比重上升；幅度 ≈ 本期比重 × (8.3%−4.4%) ÷ (1+8.3%)，单位是百分点",
   why:{"现期比重":"现期比重只算一个时点的 利润÷营业收入，题干要的是“比上年同期”变了多少",
@@ -102,29 +160,29 @@ const CARDS=[
  {src:"0802 · 第7题",mat:"文字资料",m:0,
   stem:"2022～2023年，H市注册外资实际到账额约为多少亿美元？",ans:"基期计算",
   opts:["基期计算","现期计算","基期比较","一般增长率计算"],
-  loc:"注册外资实际到账额5.49亿美元，同比下降46.1%。",
+  s:["e3"],ds:["e1","e2"],
   take:"2023 年的 5.49 亿美元 + 增速 −46.1%（负号要当成 ÷(1−0.461)，不是乘）",
   f:"2022 年 = 5.49 ÷ (1−0.461) = 5.49 ÷ 0.539 ≈ 10.18；2022～2023 合计 ≈ 10.18 + 5.49 ≈ 15.7 亿美元",
   why:{"现期计算":"现期计算只取 2023 年一年的 5.49，题干要的是“2022～2023 年”两年合计",
        "基期比较":"基期比较是把两年（或两地）的基期值排序看谁大，这里问的是具体金额",
        "一般增长率计算":"问“下降百分之几”才是增长率，这里问的是亿美元"},
-  noise:"材料里还有“进出口总额76.72亿美元 +19.7%”“出口56.14亿美元 +16.7%”，都是干扰；本题只认“注册外资实际到账额”这一句。",
+  noise:"“进出口总额76.72亿美元 +19.7%”“出口56.14亿美元 +16.7%”都是干扰：同是“额”、同是亿美元，但和“注册外资实际到账额”不是一个口径。",
   tip:"题干给年份区间＝要把区间内各年加起来；增速为负时基期 = 现期 ÷ (1 − |r|)，写成乘法就把值算小了。"},
  {src:"0802 · 第8题",mat:"文字资料",m:0,
   stem:"2023年12月末，H市金融机构本外币存款余额同比增量较本外币贷款余额同比增量（　　）。",ans:"增长量计算",
   opts:["增长量计算","增长量比较","基期和差","一般增长率计算"],
-  loc:"金融机构本外币存款余额6715.73亿元，同比增长15.1%……金融机构本外币贷款余额7637.46亿元，增长18.2%。",
+  s:["f1","f3"],ds:["f2","f4"],
   take:"存款 6715.73 亿元 + 15.1%；贷款 7637.46 亿元 + 18.2%（各取一对“现期值＋增速”）",
   f:"增量 = 现期 ÷ (1+增速) × 增速：存款 ≈ 6715.73÷1.151×0.151 ≈ 881 亿元；贷款 ≈ 7637.46÷1.182×0.182 ≈ 1176 亿元；作差 ≈ −295 亿元，即存款增量少不到 400 亿元",
   why:{"增长量比较":"增长量比较是“谁的增量最多／最少”的排序题，这里是把两个增量相减比大小",
        "基期和差":"基期和差是“上年两个量的和或差”，这里比的是增量（增长值）",
        "一般增长率计算":"题干问的是量（亿元），不是增速（%）"},
-  noise:"同段还有“人民币存款余额6683.14亿元 +15.2%”“人民币贷款余额7634.42亿元 +18.4%”两组数；题干问“本外币”，别拿人民币的数去算。",
+  noise:"“人民币存款余额…+15.2%”“人民币贷款余额…+18.4%”两句就是干扰：题干问“本外币”，人民币是本外币里的一部分，只用它会算小。",
   tip:"“增量较…多／少”＝两个增长量做差；“增量最多／最少”才是增长量比较。看到“同比增量”先写 现期÷(1+r)×r 再动手。"},
  {src:"0802 · 第9题",mat:"文字资料",m:0,
   stem:"2023年，H市除工业之外的用电量约比上年增长了（　　）。",ans:"混合增长率",
   opts:["混合增长率","一般增长率计算","增长量计算","现期比重"],
-  loc:"2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。",
+  s:["c1","c2"],ds:[],
   take:"整体：276.26 亿千瓦时 + 11.1%；部分：工业 174.51 亿千瓦时 + 17.9%（“其余部分”＝整体减工业，现期 101.75）",
   f:"整体增速必落在两部分之间。工业基期 174.51÷1.179 ≈ 148.0，整体基期 276.26÷1.111 ≈ 248.7，其余基期 ≈ 100.7；其余增速 =（101.75−100.7）÷100.7 ≈ 1%（也可用十字交叉反推）",
   why:{"一般增长率计算":"材料没给“除工业之外”单独的现期、基期值，无法直接算，只能由整体与工业反推",
@@ -134,8 +192,8 @@ const CARDS=[
  {src:"0802 · 第10题",mat:"文字资料",m:0,
   stem:"以下饼图中，最能准确反映2023年H市地区生产总值同比增量中，第一产业、第二产业和第三产业增加值同比增量占比关系的是（　　）。",ans:"现期比重（增量的占比）",
   opts:["现期比重（增量的占比）","两期比重","增长量比较","基期比重"],
-  loc:"地区生产总值5015.06亿元，同比增长7.8%。其中第一产业462.95亿元，增长3.3%；第二产业2023.21亿元，增长5.8%；第三产业2528.90亿元，增长10.3%。",
-  take:"三次产业各自的现期值 + 各自增速（GDP 总量只用来自检，不用来分摊）",
+  s:["a2"],ds:[],
+  take:"三次产业各自的现期值 + 各自增速（第一句的 GDP 总量只用来自检，不用来分摊）",
   f:"各产业增量 = 现期 ÷ (1+r) × r：一产 ≈ 14.8、二产 ≈ 110.9、三产 ≈ 236.2（合 361.9，与总量增量 362.8 吻合）；占比 ≈ 4% / 31% / 65% → 三产独大、明显超过半个饼",
   why:{"两期比重":"两期比重问的是某个“占…比重”上升或下降几个百分点，这里问的是饼图怎么画",
        "增长量比较":"增长量比较只回答“谁的增量最多”，画饼得把三个占比都算出来",
@@ -144,73 +202,233 @@ const CARDS=[
   tip:"看到“饼图 + 同比增量的占比”＝先算三个增量、再算占比；把现值占比直接画成饼（9%/40%/50%）是这类题的第一大坑。"}
 ];
 
-const $=id=>document.getElementById(id);
-const CIRCLED="①②③④";
-let done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], lastT=0, answered=[];
+var CIRCLED="①②③④";
+var CAUSES=[["notype","没认出题型"],["pick","认出题型，但取错数"],["calc","认出题型，但算错"],["blind","材料那两句压根没看到"]];
+var CAUSE_MAP={notype:"没认出题型",pick:"认出但取错数",calc:"认出但算错",blind:"材料没看到"};
+var KEY="zlfx.rec.v3";
 
-function fmt(n){return n.toFixed(1)+"s"}
+var $=function(id){return document.getElementById(id)};
+var picks={}, res={}, focus=-1, done=0, okcnt=0, hitcnt=0, streak=0, best=0, times=[], wrong=[], lastT=0;
+
+function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||"[]");return a instanceof Array?a:[]}catch(e){return []}}
+function persist(i,code){
+ var c=CARDS[i],r=res[i]; if(!r||r.saved) return;
+ r.saved=true;r.cause=code;
+ var a=load();
+ a.push({i:i,ans:c.ans,chosen:r.chosen,right:r.right,hit:r.hit,pick:r.pick,sec:Math.round(r.sec*10)/10,cause:code,ts:Date.now()});
+ try{localStorage.setItem(KEY,JSON.stringify(a.slice(-600)))}catch(e){}
+}
+function agg(){var a=load(),o={n:a.length,ok:0,hit:0,c:{},kp:{},per:{}};
+ a.forEach(function(r){
+  if(r.ans===r.chosen) o.ok++;
+  if(r.hit==="full"||r.hit==="part") o.hit++;
+  if(r.right===false&&r.cause&&r.cause!=="skip") o.c[CAUSE_MAP[r.cause]]=(o.c[CAUSE_MAP[r.cause]]||0)+1;
+  var k=r.ans||"?"; o.kp[k]=o.kp[k]||{w:0,r:0}; o.kp[k][r.right?"r":"w"]++;
+  o.per[r.i]=(o.per[r.i]||0)+(r.right?0:1);
+ });return o}
+
+function firstUnans(){for(var i=0;i<CARDS.length;i++) if(!res[i]) return i; return -1}
+function pickOf(i){return picks[i]||[]}
+
+function renderMaterial(){
+ renderHint();
+ $("matbody").innerHTML=PARAS.map(function(p){
+   return '<p>'+p.map(function(id){
+     var cls="sen",f=focus;
+     if(f>=0){
+       var r=res[f];
+       if(r){ if(CARDS[f].s.indexOf(id)>=0) cls+=" good"; else if(CARDS[f].ds.indexOf(id)>=0) cls+=" bad"; }
+       else if(pickOf(f).indexOf(id)>=0) cls+=" pick";
+     }
+     return '<span class="'+cls+'" data-s="'+id+'">'+SEN[id]+'</span>';
+   }).join('')+'</p>';
+ }).join('');
+ $("legend").className="legend"+(focus>=0&&res[focus]?" on":"");
+}
+function renderHint(){
+ var f=focus;
+ if(f<0){$("mhint").textContent="5 题都答完了 · 下面的题卡里是回顾";return}
+ if(res[f]){$("mhint").textContent="第 "+(f+1)+" 题解析：绿框＝该用这句，红框＝干扰句";return}
+ var n=pickOf(f).length;
+ $("mhint").textContent="第 "+(f+1)+" 题：在材料里点出这道题要用的句子（可点多句，再点一次取消）"+(n?"　已点 "+n+" 句":"");
+}
+
+function pickbar(i){
+ var r=res[i],n=pickOf(i).length;
+ if(r){
+   var v={full:"取数句全中",part:"漏了一句该用的",bad:"点到了干扰句",none:"没点句就作答"}[r.hit];
+   return '<div class="pickbar done"><span class="st">'+v+'</span><span>· 你点了 '+n+' 句</span></div>';
+ }
+ return '<div class="pickbar"><span class="st">'+(n?"已锁定 "+n+" 句":"未锁定")+'</span><span>'+(n?"再点一次可取消；已可作答":"先在左侧材料里点出要用的句子，才能选选项")+'</span></div>';
+}
 
 function build(){
-  $("qs").innerHTML=CARDS.map(function(c,i){
-    return '<div class="q" data-m="'+c.m+'" data-i="'+i+'">'
-      +'<div class="qh"><span class="tag n">第 '+(i+1)+' / '+CARDS.length+' 题</span><span class="tag m">'+c.mat+'</span><span class="tag">'+c.src+'</span></div>'
-      +'<div class="stem">'+c.stem+'</div>'
-      +'<div class="opts">'+c.opts.map(function(o,j){
-          return '<button class="opt" data-i="'+i+'" data-j="'+j+'"><span class="k">'+CIRCLED[j]+'</span><span>'+o+'</span></button>';
-        }).join('')+'</div>'
-      +'<div class="rev" id="rv'+i+'"></div></div>';
-  }).join('');
-  lastT=performance.now();
+ var o=agg();
+ $("qs").innerHTML=CARDS.map(function(c,i){
+   var bad=o.per[i]||0;
+   return '<div class="q" data-m="'+c.m+'" data-i="'+i+'">'
+     +'<div class="qh"><span class="tag n">第 '+(i+1)+' / '+CARDS.length+' 题</span><span class="tag m">'+c.mat+'</span><span class="tag">'+c.src+'</span>'+(bad?'<span class="tag w">本机错过 '+bad+' 次</span>':'')+'</div>'
+     +'<div class="stem">'+c.stem+'</div>'
+     +'<div id="pb'+i+'">'+pickbar(i)+'</div>'
+     +'<div class="opts">'+c.opts.map(function(o2,j){
+        return '<button class="opt lock" data-i="'+i+'" data-j="'+j+'" disabled><span class="k">'+CIRCLED[j]+'</span><span>'+o2+'</span></button>';
+      }).join('')+'</div>'
+     +'<div id="cz'+i+'"></div>'
+     +'<div class="rev" id="rv'+i+'"></div></div>';
+ }).join('');
+ lastT=performance.now();
+}
+
+function refreshActive(){
+ var f=focus;
+ CARDS.forEach(function(c,i){
+   var box=document.querySelector('.q[data-i="'+i+'"]');
+   if(!box) return;
+   box.className="q"+(f===i&&!res[i]?" act":"");
+   if(res[i]) return;
+   var can=pickOf(i).length>0;
+   [].slice.call(box.querySelectorAll(".opt")).forEach(function(b){
+     b.disabled=!can; b.className="opt"+(can?"":" lock");
+   });
+   $("pb"+i).innerHTML=pickbar(i);
+ });
 }
 
 function answer(i,j){
-  const c=CARDS[i];
-  if(answered.indexOf(i)>=0) return;
-  answered.push(i);
-  const sec=Math.max(0.1,(performance.now()-lastT)/1000); lastT=performance.now();
-  const right=c.opts[j]===c.ans;
-  times.push(sec); done++;
-  if(right){ okcnt++; streak++; if(streak>best) best=streak; } else { streak=0; wrong.push({i:i,chose:c.opts[j]}); }
-  const box=document.querySelector('.q[data-i="'+i+'"]');
-  [].slice.call(box.querySelectorAll(".opt")).forEach(function(b,k){
-    const name=c.opts[k];
-    if(name===c.ans) b.classList.add("ok");
-    else if(k===j) b.classList.add("bad");
-    else b.classList.add("dim");
-    b.disabled=true;
-  });
-  const chosen=c.opts[j];
-  const why=(!right && c.why[chosen]) ? '<div class="line"><span class="lb">为什么不是它</span><span class="vv warn"><b>'+chosen+'</b>：'+c.why[chosen]+'</span></div>' : '';
-  const noise=c.noise ? '<div class="line"><span class="lb">材料里的干扰</span><span class="vv">'+c.noise+'</span></div>' : '';
-  const rv=$("rv"+i);
-  rv.className="rev on";
-  rv.innerHTML='<div class="line"><span class="lb">正确考点</span><span class="vv"><b>'+c.ans+'</b>'+(right?'　✔ 你选对了':'　✘ 你选了 '+chosen)+'</span></div>'
-    +'<div class="line"><span class="lb">材料里找</span><span class="vv quote">'+c.loc+'</span></div>'
-    +'<div class="line"><span class="lb">要取哪些量</span><span class="vv">'+c.take+'</span></div>'
-    +'<div class="line"><span class="lb">列式</span><span class="vv">'+c.f+'</span></div>'
-    + why + noise
-    +'<div class="line"><span class="lb">防错信号</span><span class="vv">'+c.tip+'</span></div>';
-  $("s-done").textContent=done; $("s-ok").textContent=okcnt;
-  if(done===CARDS.length) finish();
+ var c=CARDS[i];
+ if(res[i]) return;
+ var pk=pickOf(i);
+ if(!pk.length) return;
+ var sec=Math.max(0.1,(performance.now()-lastT)/1000); lastT=performance.now();
+ var chosen=c.opts[j], right=(chosen===c.ans);
+ var wrongPick=pk.some(function(id){return c.ds.indexOf(id)>=0});
+ var got=pk.filter(function(id){return c.s.indexOf(id)>=0}).length;
+ var hit=(!got&&!wrongPick)?"none":(wrongPick?"bad":(got===c.s.length?"full":"part"));
+ res[i]={chosen:chosen,right:right,hit:hit,pick:pk.slice(),sec:sec,cause:null,saved:false};
+ times.push(sec); done++;
+ if(right){okcnt++;streak++;if(streak>best)best=streak;} else {streak=0;wrong.push(i);}
+ if(hit==="full"||hit==="part") hitcnt++;
+ $("s-done").textContent=done;$("s-ok").textContent=okcnt;$("s-hit").textContent=hitcnt;
+ var box=document.querySelector('.q[data-i="'+i+'"]');
+ [].slice.call(box.querySelectorAll(".opt")).forEach(function(b,k){
+   var name=c.opts[k];
+   b.className="opt";
+   if(name===c.ans) b.classList.add("ok");
+   else if(k===j) b.classList.add("bad");
+   else b.classList.add("dim");
+   b.disabled=true;
+ });
+ box.className="q";
+ $("pb"+i).innerHTML=pickbar(i);
+ focus=i;
+ renderMaterial(); refreshActive(); refreshHist();
+ if(right){ persist(i,"ok"); showRev(i); if(done===CARDS.length) finish(); }
+ else { showCause(i); }
+}
+
+function showCause(i){
+ $("cz"+i).innerHTML='<div class="cause"><div class="t">先归个因（只记在本机，用来定位下次该改什么），再看解析</div>'
+  +'<div class="bs">'+CAUSES.map(function(c){return '<button class="cbtn" data-i="'+i+'" data-c="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div>'
+  +'<div class="skip"><a data-i="'+i+'" data-c="skip">跳过，直接看解析</a></div></div>';
+}
+
+function setCause(i,code){
+ var r=res[i]; if(!r||r.saved) return;
+ persist(i,code);
+ $("cz"+i).innerHTML='<div class="pickbar done"><span class="st">错因已记：'+(code==="skip"?"未归因":CAUSE_MAP[code])+'</span><span>· 同类题先按这个方向修</span></div>';
+ showRev(i); refreshHist();
+ if(done===CARDS.length) finish();
+}
+
+function showRev(i){
+ var c=CARDS[i],r=res[i];
+ if(!r) return;
+ var rv=$("rv"+i);
+ var myPk=r.pick.map(function(id){return "「"+SEN[id].replace(/。/g,"")+"」"}).join("");
+ var rightPk=c.s.map(function(id){return "「"+SEN[id].replace(/。/g,"")+"」"}).join("");
+ var miss=c.s.filter(function(id){return r.pick.indexOf(id)<0}).length;
+ var hitTxt={full:"<b>取数句全中</b>",part:"该用的少点了 "+miss+" 句",bad:"点到了干扰句",none:"没点句就作答"}[r.hit];
+ var vv=(r.hit==="bad"||r.hit==="none")?"vv warn":"vv";
+ var why=(!r.right&&c.why[r.chosen])?'<div class="line"><span class="lb">为什么不是它</span><span class="vv warn"><b>'+r.chosen+'</b>：'+c.why[r.chosen]+'</span></div>':'';
+ var noise=c.noise?'<div class="line"><span class="lb">材料里的干扰</span><span class="vv">'+c.noise+'</span></div>':'';
+ rv.className="rev on";
+ rv.innerHTML='<div class="line"><span class="lb">取数句</span><span class="'+vv+'">'+hitTxt+'<br>你点：<span class="pk">'+(myPk||"（没点）")+'</span><br>该点：<b>'+rightPk+'</b></span></div>'
+  +'<div class="line"><span class="lb">正确考点</span><span class="vv"><b>'+c.ans+'</b>'+(r.right?'　✔ 你选对了':'　✘ 你选了 '+r.chosen)+'</span></div>'
+  +'<div class="line"><span class="lb">要取哪些量</span><span class="vv">'+c.take+'</span></div>'
+  +'<div class="line"><span class="lb">列式</span><span class="vv">'+c.f+'</span></div>'
+  +why+noise
+  +'<div class="line"><span class="lb">防错信号</span><span class="vv">'+c.tip+'</span></div>';
 }
 
 function finish(){
-  const rate=Math.round(okcnt/CARDS.length*100);
-  $("e-rate").textContent=okcnt+' / '+CARDS.length+'　正确率 '+rate+'%';
-  $("e-sub").textContent='平均每题 '+(times.reduce(function(a,b){return a+b},0)/times.length).toFixed(1)+' 秒 · 最长连对 '+best+' 题';
-  const uniq=[]; wrong.forEach(function(w){ if(!uniq.some(function(x){return x.i===w.i})) uniq.push(w); });
-  $("e-list").innerHTML=uniq.length? uniq.map(function(w){
-      const c=CARDS[w.i];
-      return '<div class="li"><div class="t">第 '+(w.i+1)+' 题 · '+c.mat+'　你选 <b>'+w.chose+'</b> → 正确是 <b>'+c.ans+'</b></div><div class="g">'+c.tip+'</div></div>';
-    }).join('') : '<div class="li" style="border-left-color:var(--ok)"><div class="t">5 题全对，识别已经成了</div><div class="g">下一轮可以换更难的混合增长率、两期比重组合题。</div></div>';
-  $("end").style.display="";
-  $("end").scrollIntoView({behavior:"smooth", block:"start"});
+ var rate=Math.round(okcnt/CARDS.length*100);
+ $("e-rate").textContent=okcnt+' / '+CARDS.length+'　正确率 '+rate+'%';
+ $("e-sub").textContent='取数句命中 '+hitcnt+' 题 · 平均每题 '+(times.reduce(function(a,b){return a+b},0)/times.length).toFixed(1)+' 秒 · 最长连对 '+best+' 题';
+ $("e-list").innerHTML=wrong.length? wrong.map(function(i){
+   var c=CARDS[i],r=res[i];
+   var hitTxt={full:"取数句全中",part:"漏了一句",bad:"点到干扰句",none:"没点句"}[r.hit];
+   var cz=r.cause?CAUSE_MAP[r.cause]:"未归因";
+   return '<div class="li"><div class="t">第 '+(i+1)+' 题 · '+c.mat+'　你选 <b>'+r.chosen+'</b> → 正确是 <b>'+c.ans+'</b></div>'
+     +'<div class="g">取数：'+hitTxt+'　错因：'+cz+'</div><div class="g">'+c.tip+'</div></div>';
+ }).join('') : '<div class="li" style="border-left-color:var(--ok)"><div class="t">5 题全对，识别已经成了</div><div class="g">下一轮换更难的混合增长率、两期比重组合题。</div></div>';
+ renderAgg();
+ $("end").style.display="";
+ $("end").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
-build();
+function renderAgg(){
+ var o=agg();
+ $("a-hd").textContent="本机累计 · "+o.n+" 题";
+ if(!o.n){$("a-body").innerHTML='<div class="sub2">这台电脑还没有历史记录，答完 5 题就会开始积累。</div>';return}
+ var rate=Math.round(o.ok/o.n*100),hr=Math.round(o.hit/o.n*100);
+ var kps=Object.keys(o.kp).map(function(k){return {k:k,w:o.kp[k].w}}).filter(function(x){return x.w>0}).sort(function(a,b){return b.w-a.w}).slice(0,4);
+ var mx=kps.length?kps[0].w:1;
+ var causes=Object.keys(o.c).map(function(k){return {k:k,n:o.c[k]}}).sort(function(a,b){return b.n-a.n});
+ $("a-body").innerHTML='<div class="sub2">正确率 <b>'+rate+'%</b>（'+o.ok+'/'+o.n+'）· 取数句命中 <b>'+hr+'%</b></div>'
+  + (kps.length?'<div class="bars">'+kps.map(function(x){
+      return '<div class="bar"><span class="nm2">'+x.k+'</span><span class="tr"><span class="fl" style="width:'+Math.max(6,Math.round(x.w/mx*100))+'%"></span></span><span class="n2">错'+x.w+'</span></div>';
+    }).join('')+'</div>':'')
+  + (causes.length?'<div class="sub2" style="margin-top:9px">最常见错因：<b>'+causes[0].k+'</b>（'+causes[0].n+' 次）</div>':'');
+}
+
+function refreshHist(){
+ var o=agg();
+ $("hist").innerHTML=o.n?('历史：这台电脑已练 <b>'+o.n+'</b> 题，正确率 <b>'+Math.round(o.ok/o.n*100)+'%</b>，取数句命中 <b>'+Math.round(o.hit/o.n*100)+'%</b>'):'历史：暂无记录，答完自动累计（只存本机）';
+}
+
+build(); focus=firstUnans(); renderMaterial(); refreshActive(); refreshHist();
+
+$("matbody").addEventListener("click",function(e){
+ var t=e.target.closest?e.target.closest(".sen"):null;
+ if(!t) return;
+ var f=firstUnans();
+ if(f<0) return;
+ var id=t.getAttribute("data-s");
+ var arr=(picks[f]||[]).slice();
+ var k=arr.indexOf(id);
+ if(k>=0) arr.splice(k,1); else arr.push(id);
+ picks[f]=arr; focus=f;
+ renderMaterial(); refreshActive();
+});
+
 $("qs").addEventListener("click",function(e){
-  const b=e.target.closest(".opt"); if(!b) return;
-  answer(Number(b.dataset.i), Number(b.dataset.j));
+ var cb=e.target.closest?e.target.closest(".cbtn"):null;
+ if(cb){ setCause(Number(cb.getAttribute("data-i")),cb.getAttribute("data-c")); return; }
+ var sk=e.target.closest?e.target.closest(".skip a"):null;
+ if(sk){ setCause(Number(sk.getAttribute("data-i")),"skip"); return; }
+ var b=e.target.closest?e.target.closest(".opt"):null;
+ if(!b||b.disabled) return;
+ answer(Number(b.getAttribute("data-i")),Number(b.getAttribute("data-j")));
+});
+
+$("clr").addEventListener("click",function(){
+ if(!confirm("清空这台电脑上的全部练习记录？")) return;
+ try{localStorage.removeItem(KEY)}catch(e){}
+ done=0;okcnt=0;hitcnt=0;streak=0;best=0;times=[];wrong=[];picks={};res={};
+ build(); focus=firstUnans(); lastT=performance.now();
+ renderMaterial(); refreshActive(); refreshHist(); renderAgg();
+ $("s-done").textContent="0";$("s-ok").textContent="0";$("s-hit").textContent="0";
+ $("end").style.display="none";
 });
 </script>
 </body></html>
