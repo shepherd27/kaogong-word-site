@@ -1,0 +1,216 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>资料分析 · 题型识别</title>
+<style>
+:root{--fsz:1;--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:calc(20px * var(--fsz,1));margin:0}
+.top .back{font-size:calc(12px * var(--fsz,1));color:var(--sub)}
+.sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin:14px 0 16px;font-size:calc(12.5px * var(--fsz,1));color:var(--sub)}
+.sum b{color:var(--fg);font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 18px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);margin-bottom:12px}
+.tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:calc(11px * var(--fsz,1))}
+.tag.n{color:#c9d1db;font-weight:600}
+.tag.m{color:var(--warn);border-color:#4a3a17}
+.stem{font-size:calc(17px * var(--fsz,1));line-height:1.95;color:#e9edf3;margin:2px 0 20px;letter-spacing:.2px}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#111620;border:1px solid var(--line);border-radius:9px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:calc(14px * var(--fsz,1));transition:.12s}
+.opt:hover{border-color:var(--acc)}
+.opt .k{color:var(--sub);font-weight:600;min-width:1.1em}
+.opt.ok{border-color:var(--ok);background:#12200f}
+.opt.bad{border-color:var(--bad);background:#200f10}
+.opt.dim{opacity:.55}
+.opt.dim:hover{border-color:var(--line)}
+.rev{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;display:none}
+.rev.on{display:block}
+.line{display:flex;gap:10px;margin:9px 0;font-size:calc(13px * var(--fsz,1));line-height:1.9}
+.line .lb{flex:0 0 auto;color:var(--sub);min-width:4.2em}
+.line .vv{color:#dde3ea}
+.line .vv b{color:var(--ok)}
+.line .vv.warn b{color:var(--bad)}
+.lb{color:var(--sub)}
+.bar{height:3px;background:#1b2230;border-radius:2px;overflow:hidden;margin:14px 0 0}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s linear}
+.bar.tight i{background:var(--bad)}
+.foot{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.btn{background:var(--acc);border:1px solid var(--acc);color:#fff;font-weight:600;padding:9px 16px;border-radius:8px;cursor:pointer;font-size:calc(13px * var(--fsz,1))}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--sub);font-weight:400}
+.btn[disabled]{opacity:.4;cursor:default}
+.hint{margin-left:auto;font-size:calc(11.5px * var(--fsz,1));color:var(--sub)}
+.end{display:none}
+.end.on{display:block}
+.big{font-size:calc(28px * var(--fsz,1));font-weight:700;margin:6px 0 2px}
+.list{margin-top:14px;display:grid;gap:10px}
+.li{background:#111620;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px;padding:11px 13px;font-size:calc(12.5px * var(--fsz,1));line-height:1.9}
+.li .t{color:#dde3ea}
+.li .g{color:var(--sub)}
+.li .g b{color:var(--bad)}
+</style></head><body><div class="wrap">
+<div class="top"><h1>资料分析 · 题型识别</h1><a class="back" href="index.html">← 主页</a></div>
+<div class="sum" id="sum"><span>共 <b>5</b> 题</span><span>·</span><span>已答 <b id="s-done">0</b></span><span>·</span><span>答对 <b id="s-ok">0</b></span><span>·</span><span>连对 <b id="s-str">0</b></span><span>·</span><span>均时 <b id="s-t">—</b></span></div>
+
+<div id="quiz">
+  <div class="card">
+    <div class="meta" id="meta"></div>
+    <div class="stem" id="stem"></div>
+    <div class="opts" id="opts"></div>
+    <div class="bar" id="bar"><i></i></div>
+    <div class="rev" id="rev"></div>
+    <div class="foot">
+      <button class="btn" id="next" disabled>下一题</button>
+      <span class="hint" id="hint">先判断考点，再想取哪几个量</span>
+    </div>
+  </div>
+</div>
+
+<div class="end" id="end">
+  <div class="card">
+    <div class="lb">本轮结束</div>
+    <div class="big" id="e-rate">—</div>
+    <div class="lb" id="e-sub"></div>
+    <div class="list" id="e-list"></div>
+    <div class="foot"><button class="btn" id="again">再做一轮</button><span class="hint">重做会清空本轮记录，从头开始</span></div>
+  </div>
+</div>
+</div>
+
+<script src="ui-zoom.js?v=202612142530"></script>
+<script>
+const CARDS=[
+ {src:"0802 · 第6题",mat:"文字资料",stem:"已知，2023年1~11月H市规模以上工业利润率比上年同期（　　）。",ans:"两期比重",
+  opts:["现期比重","两期比重","基期比重","一般增长率计算"],
+  take:"本期利润率、上年同期利润率（或：利润总额增速 + 营业收入增速）",
+  f:"两期比重差 = 本期比重 − 基期比重；先看方向（分子增速 > 分母增速则上升），再算幅度（单位是百分点）",
+  why:{"现期比重":"现期比重只算一个时点的 利润÷营业收入，题干要的是“比上年同期”的变化",
+       "基期比重":"基期比重问的是“上年那个比重是多少”，不是变化了多少",
+       "一般增长率计算":"问“利润率增长百分之几”才是增长率；这里是几个百分点，是比重差"},
+  tip:"“占…比重比上年同期”两动作：先定方向（分子、分母谁快），再算幅度（百分点）。"},
+ {src:"0802 · 第8题",mat:"文字资料",stem:"2023年12月末，H市金融机构本外币存款余额同比增量较本外币贷款余额同比增量（　　）。",ans:"增长量计算",
+  opts:["增长量计算","增长量比较","基期和差","一般增长率计算"],
+  take:"存款、贷款各自的 2023年12月末余额 + 同比增速",
+  f:"增量 = 现期 ÷ (1+增速) × 增速；两个增量作差，答“多/少多少亿元”",
+  why:{"增长量比较":"增长量比较是“谁的增量最多/最少”的排序题，这里是把两个增量相减比大小",
+       "基期和差":"基期和差是“上年两个量的和或差”，这里比的是增量（增长值）",
+       "一般增长率计算":"题干问的是量（亿元），不是增速（%）"},
+  tip:"“增量较…多/少”= 两个增长量做差；只有“增量最多/最少”才是增长量比较。"},
+ {src:"0802 · 第9题",mat:"文字资料",stem:"2023年，H市除工业之外的用电量约比上年增长了（　　）。",ans:"混合增长率",
+  opts:["混合增长率","一般增长率计算","增长量计算","现期比重"],
+  take:"全社会用电量增速、工业用电量增速，以及两者的基期体量（用来定权重）",
+  f:"整体增速一定落在两部分增速之间；其余部分增速 =（整体基期×整体r − 工业基期×工业r）÷ 其余基期，或直接用十字交叉",
+  why:{"一般增长率计算":"材料里没有“除工业之外”单独的现期值和基期值，只能由整体与工业反推",
+       "增长量计算":"问的是增长率（%），不是增量（亿千瓦时）",
+       "现期比重":"比重是占多少，这里是增速"},
+  tip:"凡是“总量 − 某一部分”的增速，一律按混合增长率：先划区间，再十字交叉定位。"},
+ {src:"0730 · 第2题",mat:"统计图",stem:"2021—2023年间，月均全球医疗健康产业融资事件数在以下哪个范围内？",ans:"现期平均数",
+  opts:["现期平均数","基期平均数","平均数增长率","现期比重"],
+  take:"2021、2022、2023 三年的融资事件数合计",
+  f:"月均 = 三年合计 ÷ 36 个月（整年按 12 个月计）",
+  why:{"基期平均数":"基期平均数是“上一段时间的月均”，这里问的就是这三年本身的月均",
+       "平均数增长率":"问“月均增长百分之几”才是平均数增长率，单位是 %",
+       "现期比重":"比重是占比问题，和“月均”无关"},
+  tip:"平均数三个问法记死：月均多少、上年月均多少、月均增长百分之几。区间平均先确认月数。"},
+ {src:"0730 · 第9题",mat:"综合资料",stem:"2023年，S市货物出口总额约是进口总额的多少倍？",ans:"基期倍数",
+  opts:["基期倍数","现期倍数","基期比重","一般增长率计算"],
+  take:"材料给的 2024 年出口额、进口额，以及各自的同比增速",
+  f:"基期A = 现期A ÷ (1+rA)，基期B = 现期B ÷ (1+rB)，倍数 = 基期A ÷ 基期B",
+  why:{"现期倍数":"直接拿 2024 年数据相除时间就错了，题干问的是 2023 年",
+       "基期比重":"比重是部分÷整体（出口÷进出口总额），这里问出口对进口的倍数",
+       "一般增长率计算":"问的是倍数关系，不是增长率"},
+  tip:"题干年份比材料早一年 = 基期题；倍数、比重都要把两边先各自回推基期再比。"}
+];
+
+const $=id=>document.getElementById(id);
+let idx=0, done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], t0=0, timer=null, locked=false;
+const CIRCLED="①②③④";
+
+function fmt(n){return n.toFixed(1)+"s"}
+
+function render(){
+  const c=CARDS[idx]; locked=false;
+  $("meta").innerHTML='<span class="tag n">第 '+(idx+1)+' / '+CARDS.length+' 题</span>'
+    +'<span class="tag m">'+c.mat+'</span><span class="tag">'+c.src+'</span>';
+  $("stem").textContent=c.stem;
+  $("opts").innerHTML=c.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+CIRCLED[i]+'</span><span>'+o+'</span></button>').join('');
+  $("rev").className="rev"; $("rev").innerHTML="";
+  $("next").disabled=true; $("next").textContent = (idx===CARDS.length-1?'看结果':'下一题');
+  $("hint").textContent="先判断考点，再想取哪几个量";
+  t0=performance.now();
+  const bar=$("bar"); bar.className="bar"; bar.firstElementChild.style.width="0";
+  clearInterval(timer);
+  timer=setInterval(function(){
+    const s=(performance.now()-t0)/1000, p=Math.min(100,s/5*100);
+    bar.firstElementChild.style.width=p+"%";
+    if(s>=5){ bar.className="bar tight"; }
+  },100);
+}
+
+function answer(i){
+  if(locked) return; locked=true; clearInterval(timer);
+  const c=CARDS[idx], sec=(performance.now()-t0)/1000;
+  const right=c.opts[i]===c.ans;
+  times.push(sec); done++;
+  if(right){ okcnt++; streak++; if(streak>best) best=streak; } else { streak=0; wrong.push({i:idx,chose:c.opts[i]}); }
+  document.querySelectorAll(".opt").forEach(function(b,j){
+    const name=c.opts[j];
+    if(name===c.ans) b.classList.add("ok");
+    else if(j===i) b.classList.add("bad");
+    else b.classList.add("dim");
+    b.disabled=true;
+  });
+  const chosen=c.opts[i];
+  const why=(!right && c.why[chosen]) ? '<div class="line"><span class="lb">为什么不是它</span><span class="vv warn"><b>'+chosen+'</b>：'+c.why[chosen]+'</span></div>' : '';
+  $("rev").className="rev on";
+  $("rev").innerHTML='<div class="line"><span class="lb">正确考点</span><span class="vv"><b>'+c.ans+'</b></span></div>'
+    +'<div class="line"><span class="lb">要取哪些量</span><span class="vv">'+c.take+'</span></div>'
+    +'<div class="line"><span class="lb">列式</span><span class="vv">'+c.f+'</span></div>'
+    + why
+    +'<div class="line"><span class="lb">防错信号</span><span class="vv">'+c.tip+'</span></div>';
+  $("hint").textContent=(right?'✔ 对':'✘ 错')+' · 用时 '+fmt(sec)+(sec>5?' · 超过 5 秒':'');
+  $("next").disabled=false; $("next").focus();
+  $("s-done").textContent=done; $("s-ok").textContent=okcnt; $("s-str").textContent=streak;
+  $("s-t").textContent=fmt(times.reduce((a,b)=>a+b,0)/times.length);
+}
+
+function next(){
+  if(idx<CARDS.length-1){ idx++; render(); }
+  else { showEnd(); }
+}
+
+function showEnd(){
+  $("quiz").style.display="none"; $("end").className="end on";
+  const rate=Math.round(okcnt/CARDS.length*100);
+  $("e-rate").textContent=okcnt+' / '+CARDS.length+'　正确率 '+rate+'%';
+  $("e-sub").textContent='总用时 '+times.reduce((a,b)=>a+b,0).toFixed(1)+' 秒 · 平均 '+fmt(times.reduce((a,b)=>a+b,0)/times.length)+' · 最长连对 '+best+' 题';
+  const uniq=[]; wrong.forEach(function(w){ if(!uniq.some(x=>x.i===w.i)) uniq.push(w); });
+  $("e-list").innerHTML=uniq.length? uniq.map(function(w){
+    const c=CARDS[w.i];
+    return '<div class="li"><div class="t">第 '+(w.i+1)+' 题 · '+c.mat+'　你选 <b>'+w.chose+'</b> → 正确是 <b>'+c.ans+'</b></div>'
+      +'<div class="g">'+c.tip+'</div></div>';
+  }).join('') : '<div class="li" style="border-left-color:var(--ok)"><div class="t">5 题全对，识别已经成了</div><div class="g">下一轮可以加时长压力，或换更难的混合增长率、两期比重组合题。</div></div>';
+}
+
+$("opts").addEventListener("click",function(e){
+  const b=e.target.closest(".opt"); if(!b) return; answer(Number(b.dataset.i));
+});
+$("next").addEventListener("click",next);
+$("again").addEventListener("click",function(){
+  idx=0;done=0;okcnt=0;streak=0;best=0;times=[];wrong=[];
+  $("end").className="end"; $("quiz").style.display="";
+  $("s-done").textContent=0;$("s-ok").textContent=0;$("s-str").textContent=0;$("s-t").textContent="—";
+  render();
+});
+document.addEventListener("keydown",function(e){
+  if(e.key>="1"&&e.key<="4"){ const i=Number(e.key)-1; if(!locked&&i<CARDS[idx].opts.length){ answer(i); } }
+  else if(e.key==="Enter"&&!$("next").disabled){ next(); }
+});
+render();
+</script>
+</body></html>
