@@ -515,7 +515,7 @@ function renderSync(){
 /* ===== 云同步：记录写进站点仓库 data/zlfx/records.json，手机打开本页自动读 ===== */
 var TOKENKEY="zlfx.gh.token";
 var REPO="shepherd27/kaogong-word-site", CLOUDPATH="data/zlfx/records.json";
-var RAWURL="https://raw.githubusercontent.com/"+REPO+"/main/"+CLOUDPATH;
+var RAWURL="data/zlfx/records.json";
 var APIURL="https://api.github.com/repos/"+REPO+"/contents/"+CLOUDPATH;
 var cloudData=null;
 function b64u(s){return btoa(unescape(encodeURIComponent(s)))}
