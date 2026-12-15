@@ -20,7 +20,19 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:calc(11px * var(--fsz,1))}
 .tag.n{color:#c9d1db;font-weight:600}
 .tag.m{color:var(--warn);border-color:#4a3a17}
-.stem{font-size:calc(17px * var(--fsz,1));line-height:1.95;color:#e9edf3;margin:2px 0 20px;letter-spacing:.2px}
+.matw{border:1px solid #2b3442;background:#111620;border-radius:10px;margin:0 0 14px}
+.mat-hd{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #222a35;font-size:calc(11.5px * var(--fsz,1));color:var(--sub)}
+.mat-hd .nm{color:#cfd6df}
+.mat-hd .tg{color:var(--warn);border:1px solid #4a3a17;border-radius:9px;padding:0 6px;font-size:calc(10.5px * var(--fsz,1))}
+.mat-hd .sp{margin-left:auto}
+.mat-hd .tg2{background:transparent;border:1px solid var(--line);color:var(--sub);border-radius:7px;padding:2px 9px;cursor:pointer;font:inherit}
+.mat-body{padding:12px 14px;max-height:250px;overflow:auto}
+.mat-body.off{display:none}
+.mat-txt p{margin:0 0 9px;font-size:calc(12.8px * var(--fsz,1));line-height:1.95;color:#d7dde5;text-indent:2em}
+.mat-img{display:block;max-width:100%;margin:4px auto;border-radius:6px;cursor:zoom-in}
+.mat-cap{font-size:calc(11px * var(--fsz,1));color:var(--sub);text-align:center;margin:6px 0 0}
+.gate{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:4px 0 2px}
+.stem{font-size:calc(17px * var(--fsz,1));line-height:1.95;color:#e9edf3;margin:2px 0 18px;letter-spacing:.2px}
 .opts{display:grid;gap:9px}
 .opt{display:flex;gap:10px;align-items:flex-start;background:#111620;border:1px solid var(--line);border-radius:9px;padding:11px 13px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:calc(14px * var(--fsz,1));transition:.12s}
 .opt:hover{border-color:var(--acc)}
@@ -32,10 +44,11 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .rev{margin-top:18px;border-top:1px dashed var(--line);padding-top:14px;display:none}
 .rev.on{display:block}
 .line{display:flex;gap:10px;margin:9px 0;font-size:calc(13px * var(--fsz,1));line-height:1.9}
-.line .lb{flex:0 0 auto;color:var(--sub);min-width:4.2em}
+.line .lb{flex:0 0 auto;color:var(--sub);min-width:4.6em}
 .line .vv{color:#dde3ea}
 .line .vv b{color:var(--ok)}
 .line .vv.warn b{color:var(--bad)}
+.line .vv.quote{color:#f0d9a8;background:#1b1a12;border-left:2px solid var(--warn);padding:2px 9px;border-radius:0 6px 6px 0;font-size:calc(12.3px * var(--fsz,1))}
 .lb{color:var(--sub)}
 .bar{height:3px;background:#1b2230;border-radius:2px;overflow:hidden;margin:14px 0 0}
 .bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s linear}
@@ -60,13 +73,23 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <div id="quiz">
   <div class="card">
     <div class="meta" id="meta"></div>
-    <div class="stem" id="stem"></div>
-    <div class="opts" id="opts"></div>
-    <div class="bar" id="bar"><i></i></div>
-    <div class="rev" id="rev"></div>
-    <div class="foot">
-      <button class="btn" id="next" disabled>下一题</button>
-      <span class="hint" id="hint">先判断考点，再想取哪几个量</span>
+    <div class="matw">
+      <div class="mat-hd"><span class="tg">材料</span><span class="nm" id="matname"></span><span class="sp"></span><button class="tg2" id="toggle">收起</button></div>
+      <div class="mat-body" id="matbody"></div>
+    </div>
+    <div class="gate" id="gate">
+      <button class="btn" id="go">读完材料，出题 →</button>
+      <span class="hint">计时只算「看到题干到作出判断」的这 5 秒</span>
+    </div>
+    <div id="qa" style="display:none">
+      <div class="stem" id="stem"></div>
+      <div class="opts" id="opts"></div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="rev" id="rev"></div>
+      <div class="foot">
+        <button class="btn" id="next" disabled>下一题</button>
+        <span class="hint" id="hint">5 秒内判断考点</span>
+      </div>
     </div>
   </div>
 </div>
@@ -84,66 +107,110 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 
 <script src="ui-zoom.js?v=202612142530"></script>
 <script>
+const H_TEXT='<div class="mat-txt">'
+ +'<p>2023年，H市实现地区生产总值5015.06亿元，同比增长7.8%。其中第一产业增加值462.95亿元，增长3.3%；第二产业增加值2023.21亿元，增长5.8%；第三产业增加值2528.90亿元，增长10.3%。</p>'
+ +'<p>2023年，H市规模以上工业增加值增长6.2%。1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。</p>'
+ +'<p>2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。</p>'
+ +'<p>2023年，全市规模以上固定资产投资同比增长10.4%。其中，项目投资中，房地产开发投资下降21.7%。</p>'
+ +'<p>2023年，H市实现进出口总额76.72亿美元，同比增长19.7%，其中出口56.14亿美元，增长16.7%。注册外资实际到账额5.49亿美元，同比下降46.1%。</p>'
+ +'<p>12月末，H市金融机构本外币存款余额6715.73亿元，同比增长15.1%，其中人民币存款余额6683.14亿元，增长15.2%；金融机构本外币贷款余额7637.46亿元，增长18.2%，其中人民币贷款余额7634.42亿元，增长18.4%。</p>'
+ +'</div>';
+
+const S_TEXT='<div class="mat-txt">'
+ +'<p>2024年，S市全年货物进出口总额45048.24亿元，比上年增长16.4%。其中，出口总额28122.16亿元，增长14.6%；进口总额16926.08亿元，增长19.6%。出口总额持续三十二年居内地大中城市首位。</p>'
+ +'<p>全市高新技术产品出口11604.67亿元，增长10.5%，占全市出口总额的比重为41.3%。全年S市新签外商直接投资合同项目9738个，比上年增长21.7%；实际使用外商直接投资金额441.42亿元。其中，东盟国家实际投资金额为29.65亿元，比上年增长361.8%。</p>'
+ +'</div>';
+
+const CHART='<a href="data/zlfx/mat-0730-chart.png" target="_blank"><img class="mat-img" src="data/zlfx/mat-0730-chart.png" alt="2012—2023年全球医疗健康产业融资事件数及融资总额"></a>'
+ +'<div class="mat-cap">柱＝融资总额（亿美元，左轴）｜折线＝融资事件数（起，右轴）　（点击放大）</div>';
+
+const TRADE='<a href="data/zlfx/mat-0730-trade.jpg" target="_blank"><img class="mat-img" src="data/zlfx/mat-0730-trade.jpg" alt="2024年对主要国家和地区货物进出口总额及增长速度"></a>'
+ +'<div class="mat-cap">2024年对主要国家和地区货物进出口总额及增长速度　（点击放大）</div>';
+
 const CARDS=[
- {src:"0802 · 第6题",mat:"文字资料",stem:"已知，2023年1~11月H市规模以上工业利润率比上年同期（　　）。",ans:"两期比重",
+ {src:"0802 · 第6题",mat:"文字资料",matTitle:"2023年H市主要经济数据",matHTML:H_TEXT,
+  stem:"已知，2023年1~11月H市规模以上工业利润率比上年同期（　　）。",ans:"两期比重",
   opts:["现期比重","两期比重","基期比重","一般增长率计算"],
-  take:"本期利润率、上年同期利润率（或：利润总额增速 + 营业收入增速）",
-  f:"两期比重差 = 本期比重 − 基期比重；先看方向（分子增速 > 分母增速则上升），再算幅度（单位是百分点）",
-  why:{"现期比重":"现期比重只算一个时点的 利润÷营业收入，题干要的是“比上年同期”的变化",
+  loc:"1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。",
+  take:"利润率 = 利润 ÷ 营业收入，得把这两个量连同它们的增速一起取（8.3% 与 4.4%）",
+  f:"先定方向：分子（利润）增速 8.3% > 分母（营收）增速 4.4% ⇒ 比重上升；幅度 ≈ 本期比重 × (8.3%−4.4%) ÷ (1+8.3%)，单位是百分点",
+  why:{"现期比重":"现期比重只算一个时点的 利润÷营业收入，题干要的是“比上年同期”变了多少",
        "基期比重":"基期比重问的是“上年那个比重是多少”，不是变化了多少",
-       "一般增长率计算":"问“利润率增长百分之几”才是增长率；这里是几个百分点，是比重差"},
-  tip:"“占…比重比上年同期”两动作：先定方向（分子、分母谁快），再算幅度（百分点）。"},
- {src:"0802 · 第8题",mat:"文字资料",stem:"2023年12月末，H市金融机构本外币存款余额同比增量较本外币贷款余额同比增量（　　）。",ans:"增长量计算",
+       "一般增长率计算":"问“利润率增长百分之几”才是增长率；这里是几个百分点，是比重的差"},
+  tip:"题干出现“比重／占比／比率 + 比上年同期”＝两期比重，只用两个增速：先比大小定升降，再乘差算幅度（百分点）。"},
+ {src:"0802 · 第8题",mat:"文字资料",matTitle:"2023年H市主要经济数据",matHTML:H_TEXT,
+  stem:"2023年12月末，H市金融机构本外币存款余额同比增量较本外币贷款余额同比增量（　　）。",ans:"增长量计算",
   opts:["增长量计算","增长量比较","基期和差","一般增长率计算"],
-  take:"存款、贷款各自的 2023年12月末余额 + 同比增速",
-  f:"增量 = 现期 ÷ (1+增速) × 增速；两个增量作差，答“多/少多少亿元”",
-  why:{"增长量比较":"增长量比较是“谁的增量最多/最少”的排序题，这里是把两个增量相减比大小",
+  loc:"金融机构本外币存款余额6715.73亿元，同比增长15.1%……金融机构本外币贷款余额7637.46亿元，增长18.2%。",
+  take:"存款 6715.73 亿元 + 15.1%；贷款 7637.46 亿元 + 18.2%（各取一对“现期值＋增速”）",
+  f:"增量 = 现期 ÷ (1+增速) × 增速：存款 ≈ 6715.73÷1.151×0.151 ≈ 881 亿元；贷款 ≈ 7637.46÷1.182×0.182 ≈ 1176 亿元；作差 ≈ −295 亿元（存款增量少约 295 亿）",
+  why:{"增长量比较":"增长量比较是“谁的增量最多／最少”的排序题，这里是把两个增量相减比大小",
        "基期和差":"基期和差是“上年两个量的和或差”，这里比的是增量（增长值）",
        "一般增长率计算":"题干问的是量（亿元），不是增速（%）"},
-  tip:"“增量较…多/少”= 两个增长量做差；只有“增量最多/最少”才是增长量比较。"},
- {src:"0802 · 第9题",mat:"文字资料",stem:"2023年，H市除工业之外的用电量约比上年增长了（　　）。",ans:"混合增长率",
+  tip:"“增量较…多／少”＝两个增长量做差；“增量最多／最少”才是增长量比较。看到“同比增量”先写 现期÷(1+r)×r 再动手。"},
+ {src:"0802 · 第9题",mat:"文字资料",matTitle:"2023年H市主要经济数据",matHTML:H_TEXT,
+  stem:"2023年，H市除工业之外的用电量约比上年增长了（　　）。",ans:"混合增长率",
   opts:["混合增长率","一般增长率计算","增长量计算","现期比重"],
-  take:"全社会用电量增速、工业用电量增速，以及两者的基期体量（用来定权重）",
-  f:"整体增速一定落在两部分增速之间；其余部分增速 =（整体基期×整体r − 工业基期×工业r）÷ 其余基期，或直接用十字交叉",
-  why:{"一般增长率计算":"材料里没有“除工业之外”单独的现期值和基期值，只能由整体与工业反推",
+  loc:"2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。",
+  take:"整体：276.26 亿千瓦时 + 11.1%；部分：工业 174.51 亿千瓦时 + 17.9%（“其余部分”＝整体减工业，现期 101.75）",
+  f:"整体增速必落在两部分之间。工业基期 174.51÷1.179 ≈ 148.0，整体基期 276.26÷1.111 ≈ 248.7，其余基期 ≈ 100.7；其余增速 =（101.75−100.7）÷100.7 ≈ 1%（也可用十字交叉反推）",
+  why:{"一般增长率计算":"材料没给“除工业之外”单独的现期、基期值，无法直接算，只能由整体与工业反推",
        "增长量计算":"问的是增长率（%），不是增量（亿千瓦时）",
-       "现期比重":"比重是占多少，这里是增速"},
-  tip:"凡是“总量 − 某一部分”的增速，一律按混合增长率：先划区间，再十字交叉定位。"},
- {src:"0730 · 第2题",mat:"统计图",stem:"2021—2023年间，月均全球医疗健康产业融资事件数在以下哪个范围内？",ans:"现期平均数",
+       "现期比重":"比重是占比多少，这里是增速"},
+  tip:"凡是“总量 − 某一部分”问增速，一律混合增长率：先划区间（其余部分必然比 11.1% 低，因为工业 17.9% 把它拉高了），再十字交叉定位。"},
+ {src:"0730 · 第2题",mat:"统计图",matTitle:"2012—2023年全球医疗健康产业融资事件数及融资总额",matHTML:CHART,
+  stem:"2021—2023年间，月均全球医疗健康产业融资事件数在以下哪个范围内？",ans:"现期平均数",
   opts:["现期平均数","基期平均数","平均数增长率","现期比重"],
-  take:"2021、2022、2023 三年的融资事件数合计",
-  f:"月均 = 三年合计 ÷ 36 个月（整年按 12 个月计）",
-  why:{"基期平均数":"基期平均数是“上一段时间的月均”，这里问的就是这三年本身的月均",
+  loc:"图右侧纵轴（起）：2021年 3591、2022年 3057、2023年 3076 —— 折线才是“事件数”，柱子是融资总额。",
+  take:"2021、2022、2023 三年的折线值；月数 = 3年 × 12 = 36",
+  f:"(3591 + 3057 + 3076) ÷ 36 = 9724 ÷ 36 ≈ 270 起／月",
+  why:{"基期平均数":"基期平均数是“上一段时间的月均”（如 2018—2020 的月均），这里问的就是这三年本身的月均",
        "平均数增长率":"问“月均增长百分之几”才是平均数增长率，单位是 %",
        "现期比重":"比重是占比问题，和“月均”无关"},
-  tip:"平均数三个问法记死：月均多少、上年月均多少、月均增长百分之几。区间平均先确认月数。"},
- {src:"0730 · 第9题",mat:"综合资料",stem:"2023年，S市货物出口总额约是进口总额的多少倍？",ans:"基期倍数",
+  noise:"材料还给了融资总额（亿美元）和 2012—2020 各年数值，全是干扰；只取 2021、2022、2023 三年的折线值。",
+  tip:"双轴图先认轴：柱＝金额、折线＝件数，看清题干问的是哪一个。“月均”跨 n 年就除 12n，别按单年月份数去除。"},
+ {src:"0730 · 第9题",mat:"综合资料",matTitle:"文字段：2024年S市进出口　＋　表格：对主要国家和地区进出口",matHTML:S_TEXT+TRADE,
+  stem:"2023年，S市货物出口总额约是进口总额的多少倍？",ans:"基期倍数",
   opts:["基期倍数","现期倍数","基期比重","一般增长率计算"],
-  take:"材料给的 2024 年出口额、进口额，以及各自的同比增速",
-  f:"基期A = 现期A ÷ (1+rA)，基期B = 现期B ÷ (1+rB)，倍数 = 基期A ÷ 基期B",
-  why:{"现期倍数":"直接拿 2024 年数据相除时间就错了，题干问的是 2023 年",
-       "基期比重":"比重是部分÷整体（出口÷进出口总额），这里问出口对进口的倍数",
+  loc:"2024年……出口总额28122.16亿元，增长14.6%；进口总额16926.08亿元，增长19.6%。",
+  take:"文字段的 2024 年出口、进口额，以及各自增速；表格是干扰",
+  f:"基期出口 = 28122.16 ÷ 1.146 ≈ 24539；基期进口 = 16926.08 ÷ 1.196 ≈ 14152；倍数 ≈ 24539 ÷ 14152 ≈ 1.7 倍",
+  why:{"现期倍数":"直接拿 2024 年数据相除就把时间搞错了，题干问的是 2023 年",
+       "基期比重":"比重是部分÷整体（出口÷进出口总额），这里问的是出口对进口的倍数",
        "一般增长率计算":"问的是倍数关系，不是增长率"},
-  tip:"题干年份比材料早一年 = 基期题；倍数、比重都要把两边先各自回推基期再比。"}
+  noise:"下面那张“对主要国家和地区”表（香港、美国、台湾…）跟本题无关，题干问的是全市总额，别掉进表格里。",
+  tip:"题干年份比材料早一年＝基期题，两边都先各自回推基期再比。综合资料先认主体：题干说“全市”，就走文字段，表格先放着。"}
 ];
 
 const $=id=>document.getElementById(id);
-let idx=0, done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], t0=0, timer=null, locked=false;
+let idx=0, done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], t0=0, timer=null, locked=false, started=false;
 const CIRCLED="①②③④";
 
 function fmt(n){return n.toFixed(1)+"s"}
 
 function render(){
-  const c=CARDS[idx]; locked=false;
+  const c=CARDS[idx]; locked=false; started=false;
   $("meta").innerHTML='<span class="tag n">第 '+(idx+1)+' / '+CARDS.length+' 题</span>'
     +'<span class="tag m">'+c.mat+'</span><span class="tag">'+c.src+'</span>';
+  $("matname").textContent=c.matTitle||c.mat;
+  $("matbody").innerHTML=c.matHTML; $("matbody").className="mat-body";
+  $("toggle").textContent="收起";
   $("stem").textContent=c.stem;
   $("opts").innerHTML=c.opts.map((o,i)=>'<button class="opt" data-i="'+i+'"><span class="k">'+CIRCLED[i]+'</span><span>'+o+'</span></button>').join('');
   $("rev").className="rev"; $("rev").innerHTML="";
   $("next").disabled=true; $("next").textContent = (idx===CARDS.length-1?'看结果':'下一题');
-  $("hint").textContent="先判断考点，再想取哪几个量";
-  t0=performance.now();
+  $("gate").style.display="flex"; $("qa").style.display="none";
+  $("hint").textContent="5 秒内判断考点";
+  clearInterval(timer);
   const bar=$("bar"); bar.className="bar"; bar.firstElementChild.style.width="0";
+}
+
+function start(){
+  if(started) return; started=true;
+  $("gate").style.display="none"; $("qa").style.display="";
+  $("matbody").className="mat-body off"; $("toggle").textContent="再看材料";
+  t0=performance.now();
+  const bar=$("bar");
   clearInterval(timer);
   timer=setInterval(function(){
     const s=(performance.now()-t0)/1000, p=Math.min(100,s/5*100);
@@ -153,7 +220,7 @@ function render(){
 }
 
 function answer(i){
-  if(locked) return; locked=true; clearInterval(timer);
+  if(locked||!started) return; locked=true; clearInterval(timer);
   const c=CARDS[idx], sec=(performance.now()-t0)/1000;
   const right=c.opts[i]===c.ans;
   times.push(sec); done++;
@@ -167,11 +234,13 @@ function answer(i){
   });
   const chosen=c.opts[i];
   const why=(!right && c.why[chosen]) ? '<div class="line"><span class="lb">为什么不是它</span><span class="vv warn"><b>'+chosen+'</b>：'+c.why[chosen]+'</span></div>' : '';
+  const noise=c.noise ? '<div class="line"><span class="lb">材料里的干扰</span><span class="vv">'+c.noise+'</span></div>' : '';
   $("rev").className="rev on";
   $("rev").innerHTML='<div class="line"><span class="lb">正确考点</span><span class="vv"><b>'+c.ans+'</b></span></div>'
+    +'<div class="line"><span class="lb">材料里找</span><span class="vv quote">'+c.loc+'</span></div>'
     +'<div class="line"><span class="lb">要取哪些量</span><span class="vv">'+c.take+'</span></div>'
     +'<div class="line"><span class="lb">列式</span><span class="vv">'+c.f+'</span></div>'
-    + why
+    + why + noise
     +'<div class="line"><span class="lb">防错信号</span><span class="vv">'+c.tip+'</span></div>';
   $("hint").textContent=(right?'✔ 对':'✘ 错')+' · 用时 '+fmt(sec)+(sec>5?' · 超过 5 秒':'');
   $("next").disabled=false; $("next").focus();
@@ -197,6 +266,12 @@ function showEnd(){
   }).join('') : '<div class="li" style="border-left-color:var(--ok)"><div class="t">5 题全对，识别已经成了</div><div class="g">下一轮可以加时长压力，或换更难的混合增长率、两期比重组合题。</div></div>';
 }
 
+$("toggle").addEventListener("click",function(){
+  const b=$("matbody");
+  if(b.className.indexOf("off")>=0){ b.className="mat-body"; this.textContent="收起"; }
+  else { b.className="mat-body off"; this.textContent="再看材料"; }
+});
+$("go").addEventListener("click",start);
 $("opts").addEventListener("click",function(e){
   const b=e.target.closest(".opt"); if(!b) return; answer(Number(b.dataset.i));
 });
@@ -208,8 +283,9 @@ $("again").addEventListener("click",function(){
   render();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key>="1"&&e.key<="4"){ const i=Number(e.key)-1; if(!locked&&i<CARDS[idx].opts.length){ answer(i); } }
+  if(e.key>="1"&&e.key<="4"){ const i=Number(e.key)-1; if(!locked&&started&&i<CARDS[idx].opts.length){ answer(i); } }
   else if(e.key==="Enter"&&!$("next").disabled){ next(); }
+  else if(e.key==="Enter"&&!started){ start(); }
 });
 render();
 </script>
