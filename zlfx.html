@@ -15,46 +15,45 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .top .back{font-size:calc(12px * var(--fsz,1));color:var(--sub)}
 .sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin:12px 0 14px;font-size:calc(12.5px * var(--fsz,1));color:var(--sub)}
 .sum b{color:var(--fg);font-weight:600}
-.layout{display:grid;grid-template-columns:minmax(330px,42%) 1fr;gap:16px;align-items:start}
+.layout{display:grid;grid-template-columns:minmax(340px,44%) 1fr;gap:16px;align-items:start}
 .side{position:sticky;top:12px;align-self:start}
 .matw{border:1px solid #2b3442;background:#111620;border-radius:11px;overflow:hidden;max-height:calc(100vh - 40px);display:flex;flex-direction:column}
 .mat-hd{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #222a35;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);flex:0 0 auto}
 .mat-hd .tg{color:var(--warn);border:1px solid #4a3a17;border-radius:9px;padding:0 6px;font-size:calc(10.5px * var(--fsz,1));white-space:nowrap;flex:0 0 auto}
 .mat-hd .nm{color:#cfd6df;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.mat-body{padding:12px 14px;overflow:auto;flex:1 1 auto}
-.mat-txt p{margin:0 0 9px;font-size:calc(12.6px * var(--fsz,1));line-height:1.95;color:#d7dde5;text-indent:2em}
-.mat-img{display:block;max-width:100%;margin:2px auto;border-radius:6px;cursor:zoom-in}
-.mat-cap{font-size:calc(11px * var(--fsz,1));color:var(--sub);text-align:center;margin:6px 0 2px}
-.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px 16px;margin:0 0 14px}
-.qh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);margin-bottom:10px}
+.mat-body{padding:13px 15px;overflow:auto;flex:1 1 auto}
+.mat-txt p{margin:0 0 10px;font-size:calc(13.2px * var(--fsz,1));line-height:1.95;color:#d7dde5;text-indent:2em}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 17px 17px;margin:0 0 14px}
+.qh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:calc(11.5px * var(--fsz,1));color:var(--sub);margin-bottom:12px}
 .tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:calc(11px * var(--fsz,1))}
 .tag.n{color:#c9d1db;font-weight:600}
 .tag.m{color:var(--warn);border-color:#4a3a17}
-.stem{font-size:calc(16px * var(--fsz,1));line-height:1.9;color:#e9edf3;margin:0 0 14px;letter-spacing:.2px}
-.opts{display:grid;gap:8px}
-.opt{display:flex;gap:10px;align-items:flex-start;background:#111620;border:1px solid var(--line);border-radius:9px;padding:10px 13px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:calc(13.5px * var(--fsz,1));transition:.12s}
+.stem{font-size:calc(19px * var(--fsz,1));line-height:1.95;color:#eff3f8;margin:0 0 16px;letter-spacing:.3px;font-weight:500}
+.opts{display:grid;gap:9px}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#111620;border:1px solid var(--line);border-radius:9px;padding:11px 14px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;font-size:calc(14.5px * var(--fsz,1));transition:.12s}
 .opt:hover{border-color:var(--acc)}
 .opt .k{color:var(--sub);font-weight:600;min-width:1.1em}
 .opt.ok{border-color:var(--ok);background:#12200f}
 .opt.bad{border-color:var(--bad);background:#200f10}
 .opt.dim{opacity:.55}
 .opt.dim:hover{border-color:var(--line)}
-.rev{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;display:none}
+.rev{margin-top:15px;border-top:1px dashed var(--line);padding-top:13px;display:none}
 .rev.on{display:block}
-.line{display:flex;gap:10px;margin:8px 0;font-size:calc(12.8px * var(--fsz,1));line-height:1.85}
-.line .lb{flex:0 0 auto;color:var(--sub);min-width:4.6em}
+.line{display:flex;gap:10px;margin:8px 0;font-size:calc(13.2px * var(--fsz,1));line-height:1.9}
+.line .lb{flex:0 0 auto;color:var(--sub);min-width:4.8em}
 .line .vv{color:#dde3ea}
 .line .vv b{color:var(--ok)}
 .line .vv.warn b{color:var(--bad)}
-.line .vv.quote{color:#f0d9a8;background:#1b1a12;border-left:2px solid var(--warn);padding:2px 9px;border-radius:0 6px 6px 0;font-size:calc(12.2px * var(--fsz,1))}
-.li{background:#111620;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px;padding:11px 13px;font-size:calc(12.5px * var(--fsz,1));line-height:1.9;margin-top:10px}
+.line .vv.quote{color:#f0d9a8;background:#1b1a12;border-left:2px solid var(--warn);padding:3px 9px;border-radius:0 6px 6px 0;font-size:calc(12.6px * var(--fsz,1))}
+.li{background:#111620;border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:9px;padding:11px 13px;font-size:calc(13px * var(--fsz,1));line-height:1.9;margin-top:10px}
 .li .t{color:#dde3ea}
 .li .g{color:var(--sub)}
 .big{font-size:calc(24px * var(--fsz,1));font-weight:700;margin:4px 0 2px}
 @media (max-width:860px){
   .layout{grid-template-columns:1fr}
   .side{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px}
-  .matw{max-height:38vh}
+  .matw{max-height:40vh}
+  .stem{font-size:calc(17.5px * var(--fsz,1))}
 }
 </style></head><body><div class="wrap">
 <div class="top"><h1>资料分析 · 题型识别</h1><a class="back" href="index.html">← 主页</a></div>
@@ -63,8 +62,17 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <div class="layout">
   <div class="side">
     <div class="matw">
-      <div class="mat-hd"><span class="tg" id="mk">材料 1 / 3</span><span class="nm" id="mt"></span></div>
-      <div class="mat-body" id="mb"></div>
+      <div class="mat-hd"><span class="tg">材料</span><span class="nm">2023年H市主要经济数据（文字资料）</span></div>
+      <div class="mat-body">
+        <div class="mat-txt">
+          <p>2023年，H市实现地区生产总值5015.06亿元，同比增长7.8%。其中第一产业增加值462.95亿元，增长3.3%；第二产业增加值2023.21亿元，增长5.8%；第三产业增加值2528.90亿元，增长10.3%。</p>
+          <p>2023年，H市规模以上工业增加值增长6.2%。1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。</p>
+          <p>2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。</p>
+          <p>2023年，全市规模以上固定资产投资同比增长10.4%。其中，项目投资中，房地产开发投资下降21.7%。</p>
+          <p>2023年，H市实现进出口总额76.72亿美元，同比增长19.7%，其中出口56.14亿美元，增长16.7%。注册外资实际到账额5.49亿美元，同比下降46.1%。</p>
+          <p>12月末，H市金融机构本外币存款余额6715.73亿元，同比增长15.1%，其中人民币存款余额6683.14亿元，增长15.2%；金融机构本外币贷款余额7637.46亿元，增长18.2%，其中人民币贷款余额7634.42亿元，增长18.4%。</p>
+        </div>
+      </div>
     </div>
   </div>
   <div id="qs"></div>
@@ -73,38 +81,13 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <div id="end" style="display:none" class="q">
   <div class="tag n">本轮结束</div>
   <div class="big" id="e-rate">—</div>
-  <div style="color:var(--sub);font-size:calc(12.5px * var(--fsz,1))" id="e-sub"></div>
+  <div style="color:var(--sub);font-size:calc(13px * var(--fsz,1))" id="e-sub"></div>
   <div id="e-list"></div>
 </div>
 </div>
 
 <script src="ui-zoom.js?v=202612142530"></script>
 <script>
-const H_TEXT='<div class="mat-txt">'
- +'<p>2023年，H市实现地区生产总值5015.06亿元，同比增长7.8%。其中第一产业增加值462.95亿元，增长3.3%；第二产业增加值2023.21亿元，增长5.8%；第三产业增加值2528.90亿元，增长10.3%。</p>'
- +'<p>2023年，H市规模以上工业增加值增长6.2%。1~11月，全市规模以上工业实现营业收入3228.74亿元，同比增长4.4%；实现利润190.31亿元，增长8.3%。</p>'
- +'<p>2023年，H市实现全社会用电量276.26亿千瓦时，同比增长11.1%。其中工业用电量174.51亿千瓦时，增长17.9%。</p>'
- +'<p>2023年，全市规模以上固定资产投资同比增长10.4%。其中，项目投资中，房地产开发投资下降21.7%。</p>'
- +'<p>2023年，H市实现进出口总额76.72亿美元，同比增长19.7%，其中出口56.14亿美元，增长16.7%。注册外资实际到账额5.49亿美元，同比下降46.1%。</p>'
- +'<p>12月末，H市金融机构本外币存款余额6715.73亿元，同比增长15.1%，其中人民币存款余额6683.14亿元，增长15.2%；金融机构本外币贷款余额7637.46亿元，增长18.2%，其中人民币贷款余额7634.42亿元，增长18.4%。</p>'
- +'</div>';
-
-const CHART='<a href="data/zlfx/mat-0730-chart.png" target="_blank"><img class="mat-img" src="data/zlfx/mat-0730-chart.png" alt="2012—2023年全球医疗健康产业融资事件数及融资总额"></a>'
- +'<div class="mat-cap">柱＝融资总额（亿美元，左轴）｜折线＝融资事件数（起，右轴）　（点击放大）</div>';
-
-const S_MAT='<div class="mat-txt">'
- +'<p>2024年，S市全年货物进出口总额45048.24亿元，比上年增长16.4%。其中，出口总额28122.16亿元，增长14.6%；进口总额16926.08亿元，增长19.6%。出口总额持续三十二年居内地大中城市首位。</p>'
- +'<p>全市高新技术产品出口11604.67亿元，增长10.5%，占全市出口总额的比重为41.3%。全年S市新签外商直接投资合同项目9738个，比上年增长21.7%；实际使用外商直接投资金额441.42亿元。其中，东盟国家实际投资金额为29.65亿元，比上年增长361.8%。</p>'
- +'</div>'
- +'<a href="data/zlfx/mat-0730-trade.jpg" target="_blank"><img class="mat-img" src="data/zlfx/mat-0730-trade.jpg" alt="2024年对主要国家和地区货物进出口总额及增长速度"></a>'
- +'<div class="mat-cap">2024年对主要国家和地区货物进出口总额及增长速度　（点击放大）</div>';
-
-const MATS=[
- {t:"2023年H市主要经济数据（文字资料）",h:H_TEXT},
- {t:"2012—2023年全球医疗健康产业融资事件数及融资总额（统计图）",h:CHART},
- {t:"2024年S市进出口（文字段）＋对主要国家和地区进出口（表）",h:S_MAT}
-];
-
 const CARDS=[
  {src:"0802 · 第6题",mat:"文字资料",m:0,
   stem:"已知，2023年1~11月H市规模以上工业利润率比上年同期（　　）。",ans:"两期比重",
@@ -116,15 +99,27 @@ const CARDS=[
        "基期比重":"基期比重问的是“上年那个比重是多少”，不是变化了多少",
        "一般增长率计算":"问“利润率增长百分之几”才是增长率；这里是几个百分点，是比重的差"},
   tip:"题干出现“比重／占比／比率 + 比上年同期”＝两期比重，只用两个增速：先比大小定升降，再乘差算幅度（百分点）。"},
+ {src:"0802 · 第7题",mat:"文字资料",m:0,
+  stem:"2022～2023年，H市注册外资实际到账额约为多少亿美元？",ans:"基期计算",
+  opts:["基期计算","现期计算","基期比较","一般增长率计算"],
+  loc:"注册外资实际到账额5.49亿美元，同比下降46.1%。",
+  take:"2023 年的 5.49 亿美元 + 增速 −46.1%（负号要当成 ÷(1−0.461)，不是乘）",
+  f:"2022 年 = 5.49 ÷ (1−0.461) = 5.49 ÷ 0.539 ≈ 10.18；2022～2023 合计 ≈ 10.18 + 5.49 ≈ 15.7 亿美元",
+  why:{"现期计算":"现期计算只取 2023 年一年的 5.49，题干要的是“2022～2023 年”两年合计",
+       "基期比较":"基期比较是把两年（或两地）的基期值排序看谁大，这里问的是具体金额",
+       "一般增长率计算":"问“下降百分之几”才是增长率，这里问的是亿美元"},
+  noise:"材料里还有“进出口总额76.72亿美元 +19.7%”“出口56.14亿美元 +16.7%”，都是干扰；本题只认“注册外资实际到账额”这一句。",
+  tip:"题干给年份区间＝要把区间内各年加起来；增速为负时基期 = 现期 ÷ (1 − |r|)，写成乘法就把值算小了。"},
  {src:"0802 · 第8题",mat:"文字资料",m:0,
   stem:"2023年12月末，H市金融机构本外币存款余额同比增量较本外币贷款余额同比增量（　　）。",ans:"增长量计算",
   opts:["增长量计算","增长量比较","基期和差","一般增长率计算"],
   loc:"金融机构本外币存款余额6715.73亿元，同比增长15.1%……金融机构本外币贷款余额7637.46亿元，增长18.2%。",
   take:"存款 6715.73 亿元 + 15.1%；贷款 7637.46 亿元 + 18.2%（各取一对“现期值＋增速”）",
-  f:"增量 = 现期 ÷ (1+增速) × 增速：存款 ≈ 6715.73÷1.151×0.151 ≈ 881 亿元；贷款 ≈ 7637.46÷1.182×0.182 ≈ 1176 亿元；作差 ≈ −295 亿元（存款增量少约 295 亿）",
+  f:"增量 = 现期 ÷ (1+增速) × 增速：存款 ≈ 6715.73÷1.151×0.151 ≈ 881 亿元；贷款 ≈ 7637.46÷1.182×0.182 ≈ 1176 亿元；作差 ≈ −295 亿元，即存款增量少不到 400 亿元",
   why:{"增长量比较":"增长量比较是“谁的增量最多／最少”的排序题，这里是把两个增量相减比大小",
        "基期和差":"基期和差是“上年两个量的和或差”，这里比的是增量（增长值）",
        "一般增长率计算":"题干问的是量（亿元），不是增速（%）"},
+  noise:"同段还有“人民币存款余额6683.14亿元 +15.2%”“人民币贷款余额7634.42亿元 +18.4%”两组数；题干问“本外币”，别拿人民币的数去算。",
   tip:"“增量较…多／少”＝两个增长量做差；“增量最多／最少”才是增长量比较。看到“同比增量”先写 现期÷(1+r)×r 再动手。"},
  {src:"0802 · 第9题",mat:"文字资料",m:0,
   stem:"2023年，H市除工业之外的用电量约比上年增长了（　　）。",ans:"混合增长率",
@@ -136,43 +131,24 @@ const CARDS=[
        "增长量计算":"问的是增长率（%），不是增量（亿千瓦时）",
        "现期比重":"比重是占比多少，这里是增速"},
   tip:"凡是“总量 − 某一部分”问增速，一律混合增长率：先划区间（其余部分必然比 11.1% 低，因为工业 17.9% 把它拉高了），再十字交叉定位。"},
- {src:"0730 · 第2题",mat:"统计图",m:1,
-  stem:"2021—2023年间，月均全球医疗健康产业融资事件数在以下哪个范围内？",ans:"现期平均数",
-  opts:["现期平均数","基期平均数","平均数增长率","现期比重"],
-  loc:"图右侧纵轴（起）：2021年 3591、2022年 3057、2023年 3076 —— 折线才是“事件数”，柱子是融资总额。",
-  take:"2021、2022、2023 三年的折线值；月数 = 3年 × 12 = 36",
-  f:"(3591 + 3057 + 3076) ÷ 36 = 9724 ÷ 36 ≈ 270 起／月",
-  why:{"基期平均数":"基期平均数是“上一段时间的月均”（如 2018—2020 的月均），这里问的就是这三年本身的月均",
-       "平均数增长率":"问“月均增长百分之几”才是平均数增长率，单位是 %",
-       "现期比重":"比重是占比问题，和“月均”无关"},
-  noise:"材料还给了融资总额（亿美元）和 2012—2020 各年数值，全是干扰；只取 2021、2022、2023 三年的折线值。",
-  tip:"双轴图先认轴：柱＝金额、折线＝件数，看清题干问的是哪一个。“月均”跨 n 年就除 12n，别按单年月份数去除。"},
- {src:"0730 · 第9题",mat:"综合资料",m:2,
-  stem:"2023年，S市货物出口总额约是进口总额的多少倍？",ans:"基期倍数",
-  opts:["基期倍数","现期倍数","基期比重","一般增长率计算"],
-  loc:"2024年……出口总额28122.16亿元，增长14.6%；进口总额16926.08亿元，增长19.6%。",
-  take:"文字段的 2024 年出口、进口额，以及各自增速；表格是干扰",
-  f:"基期出口 = 28122.16 ÷ 1.146 ≈ 24539；基期进口 = 16926.08 ÷ 1.196 ≈ 14152；倍数 ≈ 24539 ÷ 14152 ≈ 1.7 倍",
-  why:{"现期倍数":"直接拿 2024 年数据相除就把时间搞错了，题干问的是 2023 年",
-       "基期比重":"比重是部分÷整体（出口÷进出口总额），这里问的是出口对进口的倍数",
-       "一般增长率计算":"问的是倍数关系，不是增长率"},
-  noise:"下面那张“对主要国家和地区”表（香港、美国、台湾…）跟本题无关，题干问的是全市总额，别掉进表格里。",
-  tip:"题干年份比材料早一年＝基期题，两边都先各自回推基期再比。综合资料先认主体：题干说“全市”，就走文字段，表格先放着。"}
+ {src:"0802 · 第10题",mat:"文字资料",m:0,
+  stem:"以下饼图中，最能准确反映2023年H市地区生产总值同比增量中，第一产业、第二产业和第三产业增加值同比增量占比关系的是（　　）。",ans:"现期比重（增量的占比）",
+  opts:["现期比重（增量的占比）","两期比重","增长量比较","基期比重"],
+  loc:"地区生产总值5015.06亿元，同比增长7.8%。其中第一产业462.95亿元，增长3.3%；第二产业2023.21亿元，增长5.8%；第三产业2528.90亿元，增长10.3%。",
+  take:"三次产业各自的现期值 + 各自增速（GDP 总量只用来自检，不用来分摊）",
+  f:"各产业增量 = 现期 ÷ (1+r) × r：一产 ≈ 14.8、二产 ≈ 110.9、三产 ≈ 236.2（合 361.9，与总量增量 362.8 吻合）；占比 ≈ 4% / 31% / 65% → 三产独大、明显超过半个饼",
+  why:{"两期比重":"两期比重问的是某个“占…比重”上升或下降几个百分点，这里问的是饼图怎么画",
+       "增长量比较":"增长量比较只回答“谁的增量最多”，画饼得把三个占比都算出来",
+       "基期比重":"基期比重是上一年的占比（一产 9%／二产 40%／三产 50%），和“增量的占比”完全不是一回事"},
+  noise:"固定资产投资、进出口、用电量、存贷款那几段与饼图无关；饼图只看地区生产总值这一段。",
+  tip:"看到“饼图 + 同比增量的占比”＝先算三个增量、再算占比；把现值占比直接画成饼（9%/40%/50%）是这类题的第一大坑。"}
 ];
 
 const $=id=>document.getElementById(id);
 const CIRCLED="①②③④";
-let done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], lastT=0, curMat=-1, answered=[];
+let done=0, okcnt=0, streak=0, best=0, times=[], wrong=[], lastT=0, answered=[];
 
 function fmt(n){return n.toFixed(1)+"s"}
-
-function setMat(i){
-  if(i===curMat) return; curMat=i;
-  $("mk").textContent="材料 "+(i+1)+" / "+MATS.length;
-  $("mt").textContent=MATS[i].t;
-  $("mb").innerHTML=MATS[i].h;
-  $("mb").scrollTop=0;
-}
 
 function build(){
   $("qs").innerHTML=CARDS.map(function(c,i){
@@ -185,17 +161,6 @@ function build(){
       +'<div class="rev" id="rv'+i+'"></div></div>';
   }).join('');
   lastT=performance.now();
-}
-
-function pickMat(){
-  const qs=document.querySelectorAll(".q[data-m]");
-  let best=-1, d=1e9;
-  for(let k=0;k<qs.length;k++){
-    const r=qs[k].getBoundingClientRect();
-    const c=Math.abs(r.top+r.height/2-window.innerHeight/2);
-    if(c<d){ d=c; best=k; }
-  }
-  if(best>=0) setMat(Number(qs[best].dataset.m));
 }
 
 function answer(i,j){
@@ -243,17 +208,9 @@ function finish(){
 }
 
 build();
-setMat(0);
 $("qs").addEventListener("click",function(e){
   const b=e.target.closest(".opt"); if(!b) return;
-  const i=Number(b.dataset.i), j=Number(b.dataset.j);
-  setMat(CARDS[i].m);
-  answer(i,j);
+  answer(Number(b.dataset.i), Number(b.dataset.j));
 });
-window.addEventListener("scroll",pickMat,{passive:true});
-window.addEventListener("resize",pickMat);
-document.addEventListener("scroll",pickMat,{passive:true});
-setInterval(pickMat,400);
-pickMat();
 </script>
 </body></html>
