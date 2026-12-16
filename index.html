@@ -54,11 +54,18 @@ form.qs button{background:var(--acc);border:1px solid var(--acc);color:#fff;font
     <span class="go">进入训练</span>
   </a>
 
-  <a class="mod" href="zlfx.html">
+  <a class="mod" href="quiz.html">
     <span class="idx">模块 ④</span>
-    <div class="mt">精练单篇</div>
-    <div class="ms"><span>资料分析</span><span>·</span><span>先点取数句 · 5 题共用材料</span></div>
-    <span class="go">进入精练</span>
+    <div class="mt">随机抽题</div>
+    <div class="ms" id="qz"><span>题库加载中…</span></div>
+    <span class="go">开始组卷</span>
+  </a>
+
+  <a class="mod" href="stats.html">
+    <span class="idx">模块 ⑤</span>
+    <div class="mt">学习统计</div>
+    <div class="ms" id="sh"><span>打卡与正确率</span><span>·</span><span>近 7 天题量</span><span>·</span><span>按考点短板</span></div>
+    <span class="go">看统计</span>
   </a>
 </div>
 
@@ -89,6 +96,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
       +'<span>·</span><span>最近 <b>'+esc(last.d)+'</b> '+esc(last.weekday)+'</span>'
       +(today?'<span>·</span><span>今天 '+today.pairs+' 组</span>':'');
   }).catch(function(){ wk.innerHTML='<span>数据读取失败</span>'; });
+
+  const qz=document.getElementById('qz');
+  Promise.all([
+    fetch('data/zlfx/daily/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+  ]).then(function([d,w]){
+    const days=(d&&d.files||[]).length, mats=days*10;
+    let h='<span>资料分析 <b>'+mats+'</b> 篇</span>';
+    if(w&&w.totalPairs) h+='<span>·</span><span>错题 <b>'+w.totalPairs+'</b> 组可重练</span>';
+    h+='<span>·</span><span>模考 / 练习 · 交卷成绩单</span>';
+    qz.innerHTML=h;
+  }).catch(function(){ qz.innerHTML='<span>题库读取失败</span>'; });
+
+  const sh=document.getElementById('sh');
+  try{
+    const d=JSON.parse(localStorage.getItem('zlfx.drill.rec.v1')||'[]');
+    const q=JSON.parse(localStorage.getItem('zlfx.quiz.rec.v1')||'[]');
+    if(d.length||q.length) sh.innerHTML='<span>已答 <b>'+(d.length+q.length)+'</b> 题</span><span>·</span><span>打卡与正确率</span><span>·</span><span>按考点短板</span>';
+  }catch(e){}
 })();
 </script>
 <script src="sync.js?v=202612142530"></script>

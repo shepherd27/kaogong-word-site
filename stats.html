@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">
+<link rel="icon" href="favicon.ico">
+<meta name="theme-color" content="#0e1116">
+<title>学习统计 · 打卡</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#1c2430;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px 14px 70px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+h1{font-size:20px;margin:6px 0 10px}
+a{color:#2f6df6;text-decoration:none}
+.card{background:#fff;border:1px solid #e3e8ef;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.mini{font-size:13px;color:#7a8698}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{padding:7px 13px;border-radius:9px;border:1px solid #d7dee7;background:#fff;cursor:pointer;font-size:14px}
+.btn.pri{background:#2f6df6;border-color:#2f6df6;color:#fff}
+.btn.sm{padding:5px 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.st{background:#fff;border:1px solid #e3e8ef;border-radius:12px;padding:12px 14px}
+.st .v{font-size:26px;font-weight:700;line-height:1.2}
+.st .k{font-size:12.5px;color:#7a8698;margin-top:2px}
+.hm{display:grid;grid-template-rows:repeat(7,22px);grid-auto-flow:column;grid-auto-columns:22px;gap:4px;justify-content:start;margin-top:10px}
+.hm .c{border-radius:5px;background:#eef1f6}
+.hm .c.l1{background:#dbe9ff}.hm .c.l2{background:#a9c8ff}.hm .c.l3{background:#5f93ef}.hm .c.l4{background:#2f6df6}
+.hmleg{display:flex;gap:6px;align-items:center;font-size:12px;color:#7a8698;margin-top:8px}
+.hmleg i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.bars{display:flex;align-items:flex-end;gap:8px;height:128px;margin-top:10px}
+.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.bars .b i{display:block;width:100%;background:#2f6df6;border-radius:6px 6px 0 0;min-height:3px}
+.bars .b span{font-size:11.5px;color:#7a8698}
+.bl{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.bl span.n{width:112px;color:#33415c}
+.bar{height:9px;background:#eef1f6;border-radius:9px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:#2f6df6}
+.bl span.v{width:92px;text-align:right;color:#5a6779;font-variant-numeric:tabular-nums}
+.rt{width:100%;border-collapse:collapse;font-size:13px}
+.rt th,.rt td{padding:7px 8px;border-bottom:1px solid #eef1f6;text-align:left;white-space:nowrap}
+.rt thead th{background:#f7f9fc;color:#5a6779;font-weight:600;position:sticky;top:0}
+.scroll{max-height:52vh;overflow:auto;border:1px solid #e3e8ef;border-radius:12px}
+.modal{position:fixed;inset:0;background:rgba(16,24,40,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:16px;max-width:520px;width:100%}
+.mbox h4{margin:0 0 8px;font-size:16px}
+.inp{width:100%;padding:9px 11px;border:1px solid #dde3ea;border-radius:9px;font-size:14px;outline:none}
+@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hm{grid-template-rows:repeat(7,16px);grid-auto-columns:16px}.bl span.n{width:96px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><h1>学习统计</h1><a href="index.html">← 主页</a></div>
+<p class="mini">把「每日 10 篇」和「随机抽题」的作答合并统计：打卡热力图、近 7 天题量、按考点正确率；记录可上传云端，手机打开本页拉取即见。</p>
+
+<div class="stats" id="stats"></div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between"><b>打卡热力图</b><span class="mini" id="hmtip">近 12 周</span></div>
+  <div class="hm" id="hm"></div>
+  <div class="hmleg"><span>少</span><i class="c" style="background:#eef1f6"></i><i class="c" style="background:#dbe9ff"></i><i class="c" style="background:#a9c8ff"></i><i class="c" style="background:#5f93ef"></i><i class="c" style="background:#2f6df6"></i><span>多</span><span style="margin-left:auto">列＝周，行＝周一→周日</span></div>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between"><b>近 7 天题量</b><span class="mini" id="wk7"></span></div>
+  <div class="bars" id="b7"></div>
+</div>
+
+<div class="card"><b>按考点大类</b><div id="bycat" style="margin-top:8px"></div></div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between">
+    <b>作答记录</b>
+    <div class="row"><button class="btn sm" id="tokbtn">云同步</button><button class="btn sm" id="pullbtn">拉取云端</button></div>
+  </div>
+  <div class="mini" id="cstate" style="margin:6px 0 8px"></div>
+  <div class="scroll"><table class="rt" id="rt"></table></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <h4>云同步授权码</h4>
+    <p class="mini">只存在本机浏览器，不上传第三方；用于把记录写进站点仓库 data/zlfx/all.json。授权码需勾 Contents: Read and write。</p>
+    <input class="inp" id="tokinp" type="password" placeholder="粘贴 GitHub 授权码">
+    <div class="row" style="margin-top:10px">
+      <button class="btn pri" id="toksave">保存</button>
+      <button class="btn" id="tokimp">从文件导入</button>
+      <button class="btn" id="tokdel">清除</button>
+      <button class="btn" id="cpbtn">关闭</button>
+    </div>
+    <input type="file" id="tokfile" style="display:none">
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="upbtn">上传并合并到云端</button></div>
+  </div>
+</div>
+</div>
+<script>
+var DKEY='zlfx.drill.rec.v1', QKEY='zlfx.quiz.rec.v1', TOKKEY='zlfx.gh.token';
+var REPO='shepherd27/kaogong-word-site', CPATH='data/zlfx/all.json';
+var APIURL='https://api.github.com/repos/'+REPO+'/contents/'+CPATH;
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function fmt(s){if(s==null)return '-';if(s<60)return s+'s';return Math.floor(s/60)+'分'+(s%60)+'秒';}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function mapType(t){
+  t=String(t||'').split('·')[0].trim();
+  if(/综合/.test(t))return '综合分析';
+  if(/比重/.test(t))return '比重';
+  if(/平均/.test(t))return '平均数';
+  if(/倍数|比值/.test(t))return '倍数比值';
+  if(/增长量/.test(t))return '增长量';
+  if(/增长率|增幅/.test(t))return '增长率';
+  if(/简单|直接|读数|排序/.test(t))return '简单计算';
+  return '综合分析';
+}
+function dstr(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function allRecs(){
+  var a=[];
+  load(DKEY,[]).forEach(function(r){
+    if(!r.date)return;
+    a.push({date:r.date,type:r.actual||'',cat:mapType(r.actual),okA:!!r.okA,okG:!!r.okG,sec:r.sec||0,src:'每日10篇',tag:(r.pid||'')+'#'+(r.no||'')});
+  });
+  load(QKEY,[]).forEach(function(r){
+    if(!r.date)return;
+    a.push({date:r.date,type:r.type||'',cat:r.cat||mapType(r.type),okA:!!r.okA,okG:!!r.okG,sec:r.sec||0,src:'随机抽题',tag:(r.subj==='logic'?'逻辑填空':'资料分析')});
+  });
+  return a;
+}
+function render(){
+  var all=allRecs();
+  var n=all.length, ok=all.filter(function(r){return r.okA;}).length;
+  var tm=all.reduce(function(s,r){return s+(r.sec||0);},0);
+  var dayMap={};
+  all.forEach(function(r){dayMap[r.date]=(dayMap[r.date]||0)+1;});
+  var st=0,d=new Date();
+  if(!dayMap[dstr(d)])d.setDate(d.getDate()-1);
+  while(dayMap[dstr(d)]){st++;d.setDate(d.getDate()-1);}
+  var days=Object.keys(dayMap).length;
+  document.getElementById('stats').innerHTML=
+    '<div class="st"><div class="v">'+n+'</div><div class="k">累计作答（题）</div></div>'
+   +'<div class="st"><div class="v">'+(n?Math.round(ok/n*100):0)+'%</div><div class="k">答案正确率</div></div>'
+   +'<div class="st"><div class="v">'+fmt(n?Math.round(tm/n):0)+'</div><div class="k">平均用时 / 题</div></div>'
+   +'<div class="st"><div class="v">'+st+'</div><div class="k">连续打卡 · 累计 '+days+' 天</div></div>';
+
+  var end=new Date();end.setHours(0,0,0,0);
+  var start=new Date(end);var dow=(start.getDay()+6)%7;start.setDate(start.getDate()-dow-11*7);
+  var h='';
+  for(var i=0;i<84;i++){
+    var dd=new Date(start);dd.setDate(start.getDate()+i);
+    var c=dayMap[dstr(dd)]||0;
+    var lv=c===0?'':(c<10?'l1':(c<25?'l2':(c<50?'l3':'l4')));
+    h+='<div class="c '+lv+'" title="'+dstr(dd)+'：'+c+' 题"></div>';
+  }
+  document.getElementById('hm').innerHTML=h;
+  document.getElementById('hmtip').textContent=dstr(start)+' 起 · 共 '+days+' 天有记录';
+
+  var b='',mx=1,vals=[];
+  for(var k=6;k>=0;k--){
+    var d2=new Date(end);d2.setDate(end.getDate()-k);
+    var cnt=dayMap[dstr(d2)]||0;vals.push({d:dstr(d2),c:cnt});
+    if(cnt>mx)mx=cnt;
+  }
+  vals.forEach(function(v){
+    var hh=Math.max(3,Math.round(v.c/mx*112));
+    b+='<div class="b"><i style="height:'+hh+'px;opacity:'+(v.c?1:.35)+'"></i><span>'+v.d.slice(5)+'</span><span>'+v.c+'</span></div>';
+  });
+  document.getElementById('b7').innerHTML=b;
+  document.getElementById('wk7').textContent='7 天合计 '+vals.reduce(function(s,v){return s+v.c;},0)+' 题';
+
+  var m={};
+  all.forEach(function(r){var c=r.cat||'未标注';m[c]=m[c]||{n:0,ok:0,sec:0};m[c].n++;m[c].ok+=r.okA?1:0;m[c].sec+=r.sec||0;});
+  var bc=Object.keys(m).sort(function(a,b2){return m[b2].n-m[a].n;}).map(function(c){
+    var o=m[c],rate=Math.round(o.ok/o.n*100);
+    return '<div class="bl"><span class="n">'+c+'（'+o.n+'）</span>'
+      +'<div class="bar"><i style="width:'+rate+'%;background:'+(rate<60?'#e0575b':(rate<75?'#e8a33d':'#37a06a'))+'"></i></div>'
+      +'<span class="v">'+rate+'%</span><span class="v">'+fmt(o.n?Math.round(o.sec/o.n):0)+'</span></div>';
+  }).join('');
+  document.getElementById('bycat').innerHTML=bc||'<div class="mini">还没有作答记录，先去「每日 10 篇」或「随机抽题」做几道。</div>';
+
+  var row=all.slice().reverse().slice(0,150);
+  document.getElementById('rt').innerHTML='<thead><tr><th>日期</th><th>来源</th><th>考点</th><th>大类</th><th>用时</th><th>结果</th></tr></thead><tbody>'
+    +(row.map(function(r){
+      return '<tr><td>'+r.date.slice(5)+'</td><td>'+r.src+'</td><td>'+esc(r.type||'-')+'</td><td>'+r.cat
+        +'</td><td>'+fmt(r.sec)+'</td><td>'+(r.okA?'<span style="color:#1f7a45">对</span>':'<span style="color:#b4272c">错</span>')+'</td></tr>';
+    }).join('')||'<tr><td colspan="6" class="mini">还没有记录</td></tr>')+'</tbody>';
+}
+function tok(){return (localStorage.getItem(TOKKEY)||'').trim();}
+function b64u(s){return btoa(unescape(encodeURIComponent(s)));}
+function unb64(s){return decodeURIComponent(escape(atob(String(s).replace(/\n/g,''))));}
+function cstat(t){document.getElementById('cstate').textContent=t;}
+function mergeCloud(cloud){
+  var m={},out=[];
+  cloud.concat(allRecs()).forEach(function(r){
+    var k=[r.date,r.src,r.type,r.tag,r.okA?1:0,r.sec].join('|');
+    if(!m[k]){m[k]=1;out.push(r);}
+  });
+  return out;
+}
+function upload(){
+  var t=tok();
+  if(!t){cstat('没有授权码：点「云同步」先存一枚 Contents: Read and write 的令牌。');return;}
+  cstat('上传中…');
+  fetch(APIURL,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(remote){
+      var cloud=[],sha=remote&&remote.sha;
+      if(remote&&remote.content){try{cloud=(JSON.parse(unb64(remote.content)).records)||[];}catch(e){}}
+      var merged=mergeCloud(cloud);
+      var body={message:'zlfx all records '+new Date().toISOString(),content:b64u(JSON.stringify({records:merged}))};
+      if(sha)body.sha=sha;
+      return fetch(APIURL,{method:'PUT',headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json();});
+    })
+    .then(function(res){
+      if(res&&res.content&&res.commit)cstat('已上传：合并后 '+(mergeCloud([]).length)+' 条 · '+new Date().toLocaleTimeString());
+      else cstat('上传失败：'+(res&&res.message?res.message:'未知错误'));
+    }).catch(function(e){cstat('上传异常：'+e.message);});
+}
+function pull(){
+  cstat('读取云端…');
+  fetch(CPATH+'?t='+Date.now()).then(function(r){return r.json();})
+    .then(function(j){
+      var cloud=(j&&j.records)||[];
+      cstat('云端 '+cloud.length+' 条；本机只读展示，不覆盖本地记录');
+      if(!cloud.length)return;
+      var t=cloud.slice(-150).reverse();
+      document.getElementById('rt').innerHTML='<thead><tr><th>日期</th><th>来源</th><th>考点</th><th>大类</th><th>用时</th><th>结果</th></tr></thead><tbody>'
+        +t.map(function(r){return '<tr><td>'+String(r.date||'').slice(5)+'</td><td>'+esc(r.src||'-')+'</td><td>'+esc(r.type||'-')+'</td><td>'+esc(r.cat||'-')+'</td><td>'+fmt(r.sec)+'</td><td>'+(r.okA?'<span style="color:#1f7a45">对</span>':'<span style="color:#b4272c">错</span>')+'</td></tr>';}).join('')+'</tbody>';
+    }).catch(function(e){cstat('读取失败：'+e.message);});
+}
+document.getElementById('tokbtn').onclick=function(){document.getElementById('modal').classList.add('on');document.getElementById('tokinp').value=tok();};
+document.getElementById('cpbtn').onclick=function(){document.getElementById('modal').classList.remove('on');};
+document.getElementById('toksave').onclick=function(){var v=document.getElementById('tokinp').value.trim();save(TOKKEY,v);cstat(v?'授权码已保存（只在本机）':'已清除授权码');};
+document.getElementById('tokdel').onclick=function(){localStorage.removeItem(TOKKEY);document.getElementById('tokinp').value='';cstat('已清除授权码');};
+document.getElementById('tokimp').onclick=function(){document.getElementById('tokfile').click();};
+document.getElementById('tokfile').onchange=function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();rd.onload=function(){var v=String(rd.result).trim();localStorage.setItem(TOKKEY,v);document.getElementById('tokinp').value=v;cstat('已从文件导入授权码');};
+  rd.readAsText(f);
+};
+document.getElementById('upbtn').onclick=upload;
+document.getElementById('pullbtn').onclick=pull;
+render();
+</script>
+</body>
+</html>
