@@ -103,8 +103,8 @@ with open('people/docs_all.jsonl', encoding='utf-8') as fh:
                     pos = s.find(w)
                     st = max(0, min(pos - 60, ln - MATCH_MAX))
                     text = s[st:st + MATCH_MAX]
-                entries[w].append({'t': title, 'u': u, 'd': dt, 'f': f,
-                                   's': [text], 'p': pv, 'n': nx})
+                # 与线上既有格式保持一致：只保留 t/u/d/f/s，不写前后语境
+                entries[w].append({'t': title, 'u': u, 'd': dt, 'f': f, 's': [text]})
         if docs % 2000 == 0:
             log('docs', docs, 'words', len(entries))
 
