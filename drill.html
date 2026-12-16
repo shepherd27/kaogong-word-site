@@ -238,7 +238,7 @@ function renderPicks(){
     var pb=document.getElementById('pb'+q.no);if(!pb)return;
     var st=CUR.ans[q.no],n=picksOf(q.no).length,col=Qcolor(q.no);
     var head='<span class="qc" style="background:'+col+'"></span><b style="color:'+col+'">第 '+q.no+' 题</b>';
-    if(st&&st.chosen){pb.className='pickbar on';pb.innerHTML=head+'<span>你标了 '+n+' 句'+(n?'（材料里'+col+'色下划线）':'')+'</span>';return;}
+    if(st&&st.chosen){pb.className='pickbar on';pb.innerHTML=head+'<span>你标了 '+n+' 句'+(n?'（材料里同色下划线）':'')+'</span>';return;}
     if(!PAPER.text){pb.className='pickbar';pb.innerHTML=head+'<span class="mini">本题材料是图片，不用点句，直接判考点选答案</span>';return;}
     if(activeNo()===q.no){
       pb.className='pickbar on';
