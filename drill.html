@@ -66,6 +66,9 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 .sen{cursor:pointer;border-bottom:2px solid transparent;border-radius:4px;padding:0 1px;transition:.12s}
 .sen:hover{background:#f1f5fb}
 .sen.on{border-bottom-style:solid}
+.sen.goal{border-style:solid;border-width:1px;border-radius:6px}
+.sen.noise{border-style:dashed;border-width:1px;border-radius:6px}
+.cat:disabled{opacity:.5;cursor:not-allowed}
 .qb{font-style:normal;font-size:10.5px;vertical-align:super;margin-left:1px;opacity:.95}
 .pickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#5a6779;background:#f7f9fc;border:1px solid #e8edf4;border-radius:9px;padding:7px 10px;margin:0 0 10px}
 .pickbar.on{background:#fff}
@@ -103,6 +106,7 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
   <div class="tab on" data-v="list">今日 10 篇</div>
   <div class="tab" data-v="rec">训练记录</div>
   <div class="tab" data-v="ana">短板分析</div>
+  <div class="tab" data-v="tp">题型识别</div>
 </div>
 
 <div id="v-list"></div>
@@ -133,7 +137,8 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 
 <script>
 var CATS=['简单计算','增长量','增长率','比重','平均数','倍数比值','综合分析'];
-var REC_KEY='zlfx.drill.rec.v1', CUR_KEY='zlfx.drill.cur.v1', TOK_KEY='zlfx.gh.token';
+var REC_KEY='zlfx.drill.rec.v1', TOK_KEY='zlfx.gh.token';
+function curKey(){return (PAPER&&PAPER.mode==='type')?'zlfx.type.cur.v1':'zlfx.drill.cur.v1';}
 var REPO='shepherd27/kaogong-word-site', CPATH='data/zlfx/drill.json';
 var APIURL='https://api.github.com/repos/'+REPO+'/contents/'+CPATH;
 
@@ -233,6 +238,7 @@ function nowTs(){return Date.now();}
 /* ---------------- data ---------------- */
 var DB=null, PAPER=null, CUR=null, qStart={}, qDone={};
 
+var DAILY=null, TMODE=false;
 function fetchDaily(){
   return fetch('data/zlfx/daily/index.json?t='+nowTs()).then(function(r){return r.json();})
     .then(function(idx){
@@ -240,6 +246,19 @@ function fetchDaily(){
       return fetch('data/zlfx/daily/'+f+'?t='+nowTs()).then(function(r){return r.json();});
     });
 }
+function openType(){
+  var t=document.getElementById('v-train');
+  var v=document.getElementById('v-list');
+  v.style.display='none';t.style.display='block';
+  if(!TYPE_DB){
+    t.innerHTML='<div class="card mini">正在加载题型识别材料…</div>';
+    return fetch('data/zlfx/typeid.json?t='+nowTs()).then(function(r){return r.json();}).then(function(j){
+      TYPE_DB=j;DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;openPaper(TYPE_DB.papers[0].id);
+    }).catch(function(e){t.innerHTML='<div class="card">题型识别材料加载失败：'+e.message+'</div>';});
+  }
+  DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;openPaper(TYPE_DB.papers[0].id);
+}
+var TYPE_DB=null;
 
 /* ---------------- list view ---------------- */
 function statOf(pid,no){
@@ -305,15 +324,27 @@ function renderMat(){
   var marks={};
   PAPER.qs.forEach(function(q){picksOf(q.no).forEach(function(i){(marks[i]=marks[i]||[]).push(q.no);});});
   body.innerHTML=SENTS.map(function(s,i){
-    var ms=marks[i]||[],col=ms.length?Qcolor(ms[0]):'';
+    var ms=marks[i]||[],col=ms.length?Qcolor(ms[0]):'',st='',cls='sen';
     var badge=ms.map(function(no){return '<i class="qb" style="color:'+Qcolor(no)+'">'+CIRCLED[no-1]+'</i>';}).join('');
-    return '<span class="sen'+(ms.length?' on':'')+'" data-s="'+i+'"'+(ms.length?' style="border-color:'+col+';background:'+col+'14"':'')+'>'+escx(s)+badge+'</span>';
+    if(ms.length){cls+=' on';st=' style="border-color:'+col+';background:'+col+'14"';}
+    if(PAPER.mode==='type'&&ms.length){
+      var no=ms[0],a=CUR.ans[no]||{};
+      if(a.chosen){
+        var q=PAPER.qs[no-1];
+        if((q.s||[]).indexOf(i)>=0){cls+=' goal';st=' style="border-color:#1f7a45;background:#eefaf2"';}
+        else if((q.ds||[]).indexOf(i)>=0){cls+=' noise';st=' style="border-color:#b4272c;background:#fdeeee"';}
+      }
+    }
+    return '<span class="'+cls+'" data-s="'+i+'"'+st+'>'+escx(s)+badge+'</span>';
   }).join('');
 }
 function gate(no){
   var el=document.getElementById('q'+no);if(!el)return;
   var st=CUR.ans[no]||{},need=PAPER.text?1:0,n=picksOf(no).length;
   el.querySelectorAll('.opt').forEach(function(b){b.disabled=!!st.chosen||!st.guess||n<need;});
+  if(PAPER.mode==='type'){
+    el.querySelectorAll('.cat').forEach(function(b){b.disabled=!!st.chosen||n<1;});
+  }
 }
 function renderPicks(){
   PAPER.qs.forEach(function(q){
@@ -342,18 +373,18 @@ function onMatClick(e){
   if(k>=0)arr.splice(k,1);else arr.push(i);
   CUR.picks[no]=arr.sort(function(a,b){return a-b;});
   if(!qStart[no])qStart[no]=nowTs();
-  save(CUR_KEY,CUR);renderMat();renderPicks();gate(no);
+  save(curKey(),CUR);renderMat();renderPicks();gate(no);
 }
 function openPaper(pid){
   PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
   CUR={pid:pid,ans:{},picks:{}};
-  var saved=load(CUR_KEY,{});
+  var saved=load(curKey(),{});
   if(saved.pid===pid){CUR.ans=saved.ans||{};CUR.picks=saved.picks||{};}
   SENTS=splitSents(PAPER.text);
   qStart={};
   document.getElementById('v-list').style.display='none';
   var t=document.getElementById('v-train');t.style.display='block';
-  var idx=DB.papers.indexOf(PAPER)+1;
+  var idx=(PAPER.mode==='type')?1:DB.papers.indexOf(PAPER)+1;
   var mh='<div class="matxt" id="matbody"></div>';
   if(PAPER.img){mh+='<div style="margin-top:'+(PAPER.text?'12px':'0')+'"><img src="'+PAPER.img+'" alt="材料图"></div>';}
   if(PAPER.text){mh+='<div class="legend" id="legend">'
@@ -361,20 +392,28 @@ function openPaper(pid){
     +'<span>点材料里的句子标记「这道题要用哪句」，右上圈号＝哪题点的</span></div>';}
   var qh=PAPER.qs.map(function(q){
     return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
-      +'<h4>第 '+(idx)+' 篇 · 第 '+q.no+' 题　<span class="mini">点句 → 判题型 → 选答案</span></h4>'
+      +'<h4>'+(PAPER.mode==='type'?'':'第 '+(idx)+' 篇 · ')+'第 '+q.no+' 题　<span class="mini">'+(PAPER.mode==='type'?'点句 → 判题型（材料里点出该用的句子，再选题型）':'点句 → 判题型 → 选答案')+'</span></h4>'
       +'<div class="pickbar" id="pb'+q.no+'"></div>'
       +'<div class="stem">'+q.stem+'</div>'
-      +'<div class="cats">'+candsOf(q.type,q.no).map(function(c){return '<button class="cat" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>'
-      +'<div class="opts">'+q.opts.map(function(o){
+      +(PAPER.mode==='type'
+        ?'<div class="cats">'+q.opts.map(function(o){return '<button class="cat" data-c="'+escx(o.t)+'">'+o.l+'. '+escx(o.t)+'</button>';}).join('')+'</div>'
+        :'<div class="cats">'+candsOf(q.type,q.no).map(function(c){return '<button class="cat" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>')
+      +(PAPER.mode==='type'?'':'')
+      +(PAPER.mode==='type'?'':'<div class="opts">'+q.opts.map(function(o){
           return '<button class="opt" data-l="'+o.l+'" disabled><b>'+o.l+'</b>　'+o.t+'</button>';
-        }).join('')+'</div>'
+        }).join('')+'</div>')
       +'<div class="fb" style="display:none"></div></div>';
   }).join('');
   t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
     +'<button class="btn sm" id="backbtn">← 返回列表</button>'
-    +'<div class="mini">第 '+idx+'/10 篇　'+PAPER.kind+'　5 题</div>'
+    +'<div class="mini">'+(PAPER.mode==='type'?('题型识别 · '+(PAPER.src||'')+'　'+PAPER.qs.length+' 题'):('第 '+idx+'/10 篇　'+PAPER.kind+'　5 题'))+'</div>'
     +'</div><div class="train"><div class="mat"><div class="mh">材料（'+PAPER.kind+'）</div>'+mh+'</div><div class="qs">'+qh+'</div></div>';
-  document.getElementById('backbtn').onclick=function(){t.style.display='none';document.getElementById('v-list').style.display='block';renderList();};
+  document.getElementById('backbtn').onclick=function(){
+    t.style.display='none';
+    if(TMODE&&DAILY){DB=DAILY;TMODE=false;}
+    document.getElementById('v-list').style.display='block';
+    renderList();
+  };
   var mb=document.getElementById('matbody');
   if(mb)mb.onclick=onMatClick;
   renderMat();
@@ -393,7 +432,7 @@ function openPaper(pid){
     b.onclick=function(){
       var no=Number(b.getAttribute('data-clr'));
       if(CUR.picks)CUR.picks[no]=[];
-      save(CUR_KEY,CUR);renderMat();renderPicks();gate(no);
+      save(curKey(),CUR);renderMat();renderPicks();gate(no);
     };
   });
   renderPicks();
@@ -404,10 +443,32 @@ function openPaper(pid){
 function pickCat(q,el,c){
   var st=CUR.ans[q.no]||{};
   if(st.chosen)return;
-  st.guess=c; CUR.ans[q.no]=st; save(CUR_KEY,CUR);
+  if(PAPER.mode==='type'){
+    if(picksOf(q.no).length<1){renderPicks();return;}
+    var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
+    st.guess=c;st.chosen=c;st.sec=sec<2?2:sec;st.pn=picksOf(q.no).length;
+    st.right=(c===q.type);
+    st.hit=pickHit(q,CUR.picks[q.no]||[]);
+    CUR.ans[q.no]=st;save(curKey(),CUR);
+    var tr=load(TREC_KEY,[]);tr.push({ts:nowTs(),no:q.no,chosen:c,right:st.right,hit:st.hit,sec:st.sec});save(TREC_KEY,tr.slice(-600));
+    el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
+    showFB(q,el,st);renderMat();renderPicks();
+    var act=activeNo();if(act&&!qStart[act])qStart[act]=nowTs();
+    return;
+  }
+  st.guess=c; CUR.ans[q.no]=st; save(curKey(),CUR);
   el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
   gate(q.no);renderPicks();
 }
+function pickHit(q,pk){
+  if(!pk.length)return 'none';
+  var wrong=pk.some(function(i){return (q.ds||[]).indexOf(i)>=0});
+  var got=pk.filter(function(i){return (q.s||[]).indexOf(i)>=0}).length;
+  if(wrong)return 'bad';
+  if(got>=(q.s||[]).length)return 'full';
+  return got?'part':'miss';
+}
+var TREC_KEY='zlfx.type.rec.v1';
 function pickAns(q,el,l){
   var st=CUR.ans[q.no]||{};
   if(st.chosen)return;
@@ -417,7 +478,7 @@ function pickAns(q,el,l){
   st.chosen=l;
   st.sec=sec<2?2:sec;
   st.pn=picksOf(q.no).length;
-  CUR.ans[q.no]=st; save(CUR_KEY,CUR);
+  CUR.ans[q.no]=st; save(curKey(),CUR);
   var okA=(l===q.ans), okG=(st.guess===primaryType(q.type));
   addRec({ts:nowTs(),date:DB.date,pid:PAPER.id,kind:PAPER.kind,no:q.no,
           actual:q.type,guess:st.guess||'',ans:q.ans,chosen:l,okA:okA,okG:okG,sec:st.sec,pickN:st.pn});
@@ -427,6 +488,27 @@ function pickAns(q,el,l){
   renderPicks();
 }
 function showFB(q,el,st){
+  if(PAPER.mode==='type'){
+    var okT=(st.chosen===q.type), fb0=el.querySelector('.fb');
+    el.querySelectorAll('.cat').forEach(function(b){
+      var c=b.getAttribute('data-c');b.classList.remove('on');
+      if(c===q.type)b.classList.add('right');
+      if(c===st.chosen&&!okT)b.classList.add('wrong');
+      b.disabled=true;
+    });
+    var hitTxt={full:'取数句全中',part:'漏了一句该用的',bad:'点到了干扰句',miss:'没点中该用的句子',none:'没点句就作答'}[st.hit]||'-';
+    var mine=(CUR.picks&&CUR.picks[q.no]||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
+    var goal=(q.s||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
+    fb0.style.display='block';
+    fb0.innerHTML='<div><b>取数句</b> '+hitTxt+'　你点：'+(mine||'（没点）')+'<br>该点：<b>'+goal+'</b></div>'
+      +'<div><b>正确题型</b> '+q.type+(okT?'　✔ 你选对了':'　✘ 你选了 '+st.chosen)+'　用时 '+fmt(st.sec)+'</div>'
+      +'<div><b>要取哪些量</b> '+q.take+'</div>'
+      +'<div><b>列式</b> '+q.f+'</div>'
+      +(!okT&&q.why&&q.why[st.chosen]?('<div><b>为什么不是它</b> '+st.chosen+'：'+q.why[st.chosen]+'</div>'):'')
+      +(q.noise?('<div><b>材料里的干扰</b> '+q.noise+'</div>'):'')
+      +'<div><b>防错信号</b> '+q.tip+'</div>';
+    return;
+  }
   var okA=(st.chosen===q.ans), okG=(st.guess===primaryType(q.type)), prim=primaryType(q.type);
   el.querySelectorAll('.cat').forEach(function(b){
     var c=b.getAttribute('data-c');
@@ -591,8 +673,9 @@ document.querySelectorAll('.tab').forEach(function(t){
     document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on');});
     t.classList.add('on');
     var v=t.getAttribute('data-v');
-    ['list','train','rec','ana'].forEach(function(k){document.getElementById('v-'+k).style.display='none';});
-    if(v==='list'){document.getElementById('v-list').style.display='block';renderList();}
+    ['list','train','rec','ana'].forEach(function(k){var e=document.getElementById('v-'+k);if(e)e.style.display='none';});
+    if(v==='list'){TMODE=false;if(DAILY)DB=DAILY;document.getElementById('v-train').style.display='none';document.getElementById('v-list').style.display='block';renderList();}
+    if(v==='tp'){document.getElementById('v-train').style.display='block';openType();}
     if(v==='rec'){document.getElementById('v-rec').style.display='block';renderRec();}
     if(v==='ana'){document.getElementById('v-ana').style.display='block';renderAna();}
   };
@@ -603,7 +686,7 @@ document.querySelectorAll('[data-f]').forEach(function(b){
 document.getElementById('upbtn').onclick=upload;
 document.getElementById('pullbtn').onclick=pull;
 
-fetchDaily().then(function(j){DB=j;renderList();})
+fetchDaily().then(function(j){DB=j;DAILY=j;renderList();})
   .catch(function(e){document.getElementById('v-list').innerHTML='<div class="card">题库加载失败：'+e.message+'</div>';});
 </script>
 </body>
