@@ -28,9 +28,11 @@ a{color:#2f6df6;text-decoration:none}
 .hm .c.l1{background:#dbe9ff}.hm .c.l2{background:#a9c8ff}.hm .c.l3{background:#5f93ef}.hm .c.l4{background:#2f6df6}
 .hmleg{display:flex;gap:6px;align-items:center;font-size:12px;color:#7a8698;margin-top:8px}
 .hmleg i{display:inline-block;width:11px;height:11px;border-radius:3px}
-.bars{display:flex;align-items:flex-end;gap:8px;height:128px;margin-top:10px}
+.fbk{background:#f7f9fc;border:1px solid #eef1f6;border-radius:9px;padding:5px 11px;font-size:12.5px;color:#5a6779}
+.fbk b{font-size:17px;color:#1c2430;margin-right:4px;font-weight:700}
+.bars{display:flex;align-items:flex-end;gap:8px;margin-top:10px}
 .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
-.bars .b i{display:block;width:100%;background:#2f6df6;border-radius:6px 6px 0 0;min-height:3px}
+.bars .b i{display:block;width:100%;max-width:78px;margin:0 auto;background:#2f6df6;border-radius:6px 6px 0 0;min-height:3px}
 .bars .b span{font-size:11.5px;color:#7a8698}
 .bl{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
 .bl span.n{width:112px;color:#33415c}
@@ -70,6 +72,14 @@ a{color:#2f6df6;text-decoration:none}
 <div class="card"><b>按考点大类</b><div id="bycat" style="margin-top:8px"></div></div>
 
 <div class="card">
+  <div class="row" style="justify-content:space-between"><b>粉笔练习（12 月起）</b><span class="mini" id="fbup">读取中…</span></div>
+  <div class="row" id="fbstats" style="margin:10px 0 8px;gap:8px"></div>
+  <div class="bars" id="fbday"></div>
+  <div class="mini" id="fbtip" style="margin-top:8px"></div>
+  <div class="scroll" style="margin-top:10px;max-height:40vh"><table class="rt" id="fbrt"></table></div>
+</div>
+
+<div class="card">
   <div class="row" style="justify-content:space-between">
     <b>作答记录</b>
     <div class="row"><button class="btn sm" id="tokbtn">云同步</button><button class="btn sm" id="pullbtn">拉取云端</button></div>
@@ -96,6 +106,7 @@ a{color:#2f6df6;text-decoration:none}
 </div>
 <script>
 var DKEY='zlfx.drill.rec.v1', QKEY='zlfx.quiz.rec.v1', TOKKEY='zlfx.gh.token';
+var FB={totals:null,sets:[],days:{},updated:'',since:'2026-12-01'};
 var REPO='shepherd27/kaogong-word-site', CPATH='data/zlfx/all.json';
 var APIURL='https://api.github.com/repos/'+REPO+'/contents/'+CPATH;
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
@@ -126,20 +137,55 @@ function allRecs(){
   });
   return a;
 }
+function renderFB(){
+  var up=document.getElementById('fbup');
+  if(!FB.totals){up.textContent='暂无数据';document.getElementById('fbstats').innerHTML='';return;}
+  var t=FB.totals;
+  up.textContent='同步于 '+(FB.updated||'-')+' · 自 '+FB.since;
+  document.getElementById('fbstats').innerHTML=
+    '<div class="fbk"><b>'+t.sets+'</b>套</div>'
+   +'<div class="fbk"><b>'+t.qs+'</b>题</div>'
+   +'<div class="fbk"><b>'+t.rate+'%</b>答对率（'+t.ok+'/'+t.qs+'）</div>'
+   +'<div class="fbk"><b>'+Object.keys(FB.days||{}).length+'</b>天有练习</div>';
+  var ds=Object.keys(FB.days||{}).sort(), mx=1;
+  ds.forEach(function(d){if(FB.days[d].qs>mx)mx=FB.days[d].qs;});
+  document.getElementById('fbday').innerHTML=ds.map(function(d){
+    var o=FB.days[d], hh=Math.max(3,Math.round(o.qs/mx*74));
+    return '<div class="b"><i style="height:'+hh+'px"></i><span>'+d.slice(5)+'</span><span>'+o.qs+'题/'+o.sets+'套</span></div>';
+  }).join('')||'<div class="mini">12 月起还没有粉笔练习记录</div>';
+  document.getElementById('fbtip').textContent='按天汇总：柱高＝当天题量，数字＝题量/套数。粉笔接口不返回用时，用时只统计本站作答。';
+  var rows=FB.sets.slice().reverse();
+  document.getElementById('fbrt').innerHTML='<thead><tr><th>日期</th><th>练习</th><th>题量</th><th>答对</th><th>正确率</th></tr></thead><tbody>'
+    +rows.map(function(x){
+      return '<tr><td>'+String(x.d).slice(5)+'</td><td>'+esc(x.s||'-')+'</td><td>'+x.n+'</td><td>'+x.c+'</td><td>'+x.rate+'%</td></tr>';
+    }).join('')+'</tbody>';
+}
+function loadFB(){
+  fetch('data/fenbi/history.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;})
+    .then(function(j){
+      if(j&&j.sets){FB=j;}
+      renderFB();render();
+    }).catch(function(){document.getElementById('fbup').textContent='粉笔数据读取失败';renderFB();});
+}
 function render(){
   var all=allRecs();
   var n=all.length, ok=all.filter(function(r){return r.okA;}).length;
   var tm=all.reduce(function(s,r){return s+(r.sec||0);},0);
   var dayMap={};
   all.forEach(function(r){dayMap[r.date]=(dayMap[r.date]||0)+1;});
+  // 合并粉笔（12 月起）的题量
+  var fq=0,fok=0;
+  if(FB.totals){fq=FB.totals.qs;fok=FB.totals.ok;}
+  Object.keys(FB.days||{}).forEach(function(d){dayMap[d]=(dayMap[d]||0)+FB.days[d].qs;});
+  var nAll=n+fq, okAll=ok+fok;
   var st=0,d=new Date();
   if(!dayMap[dstr(d)])d.setDate(d.getDate()-1);
   while(dayMap[dstr(d)]){st++;d.setDate(d.getDate()-1);}
   var days=Object.keys(dayMap).length;
   document.getElementById('stats').innerHTML=
-    '<div class="st"><div class="v">'+n+'</div><div class="k">累计作答（题）</div></div>'
-   +'<div class="st"><div class="v">'+(n?Math.round(ok/n*100):0)+'%</div><div class="k">答案正确率</div></div>'
-   +'<div class="st"><div class="v">'+fmt(n?Math.round(tm/n):0)+'</div><div class="k">平均用时 / 题</div></div>'
+    '<div class="st"><div class="v">'+nAll+'</div><div class="k">累计作答（题）'+(fq?'含粉笔 '+fq:'')+'</div></div>'
+   +'<div class="st"><div class="v">'+(nAll?Math.round(okAll/nAll*100):0)+'%</div><div class="k">答案正确率</div></div>'
+   +'<div class="st"><div class="v">'+fmt(n?Math.round(tm/n):0)+'</div><div class="k">平均用时 / 题（本站）</div></div>'
    +'<div class="st"><div class="v">'+st+'</div><div class="k">连续打卡 · 累计 '+days+' 天</div></div>';
 
   var end=new Date();end.setHours(0,0,0,0);
@@ -240,6 +286,7 @@ document.getElementById('tokfile').onchange=function(e){
 document.getElementById('upbtn').onclick=upload;
 document.getElementById('pullbtn').onclick=pull;
 render();
+loadFB();
 </script>
 </body>
 </html>
