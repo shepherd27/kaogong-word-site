@@ -55,6 +55,16 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 .fb b{color:#2f6df6}
 .fb .ana{white-space:pre-wrap;margin-top:8px;color:#33415c}
 .fb .src{color:#8b96a8;font-size:12.5px;margin-top:8px}
+/* 点句标记 */
+.sen{cursor:pointer;border-bottom:2px solid transparent;border-radius:4px;padding:0 1px;transition:.12s}
+.sen:hover{background:#f1f5fb}
+.sen.on{border-bottom-style:solid}
+.qb{font-style:normal;font-size:10.5px;vertical-align:super;margin-left:1px;opacity:.95}
+.pickbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#5a6779;background:#f7f9fc;border:1px solid #e8edf4;border-radius:9px;padding:7px 10px;margin:0 0 10px}
+.pickbar.on{background:#fff}
+.pickbar .qc{display:inline-block;width:9px;height:9px;border-radius:50%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#7a8698;margin-top:12px;border-top:1px dashed #e6ebf3;padding-top:9px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
 /* records */
 .rt{width:100%;border-collapse:collapse;background:#fff;font-size:13.5px;border-radius:12px;overflow:hidden}
 .rt th,.rt td{padding:8px 8px;border-bottom:1px solid #eef1f6;text-align:left;white-space:nowrap}
@@ -190,21 +200,87 @@ function renderList(){
 }
 
 /* ---------------- train view ---------------- */
+var CIRCLED='①②③④⑤', QCOL=['#2f6df6','#7c4dff','#059669','#d97706','#d63384'];
+var SENTS=[];
+function Qcolor(no){return QCOL[(no-1)%QCOL.length];}
+function escx(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function splitSents(t){
+  var out=[];
+  String(t||'').replace(/\r/g,'').split(/\n/).forEach(function(par){
+    par.split(/(?<=[。！？])/).forEach(function(s){s=s.trim();if(s)out.push(s);});
+  });
+  return out;
+}
+function picksOf(no){return (CUR&&CUR.picks&&CUR.picks[no])||[];}
+function activeNo(){
+  if(!PAPER)return 0;
+  for(var i=1;i<=PAPER.qs.length;i++){var st=CUR.ans[i];if(!st||!st.chosen)return i;}
+  return 0;
+}
+function renderMat(){
+  var body=document.getElementById('matbody');if(!body)return;
+  if(!PAPER.text){body.innerHTML='';return;}
+  var marks={};
+  PAPER.qs.forEach(function(q){picksOf(q.no).forEach(function(i){(marks[i]=marks[i]||[]).push(q.no);});});
+  body.innerHTML=SENTS.map(function(s,i){
+    var ms=marks[i]||[],col=ms.length?Qcolor(ms[0]):'';
+    var badge=ms.map(function(no){return '<i class="qb" style="color:'+Qcolor(no)+'">'+CIRCLED[no-1]+'</i>';}).join('');
+    return '<span class="sen'+(ms.length?' on':'')+'" data-s="'+i+'"'+(ms.length?' style="border-color:'+col+';background:'+col+'14"':'')+'>'+escx(s)+badge+'</span>';
+  }).join('');
+}
+function gate(no){
+  var el=document.getElementById('q'+no);if(!el)return;
+  var st=CUR.ans[no]||{},need=PAPER.text?1:0,n=picksOf(no).length;
+  el.querySelectorAll('.opt').forEach(function(b){b.disabled=!!st.chosen||!st.guess||n<need;});
+}
+function renderPicks(){
+  PAPER.qs.forEach(function(q){
+    var pb=document.getElementById('pb'+q.no);if(!pb)return;
+    var st=CUR.ans[q.no],n=picksOf(q.no).length,col=Qcolor(q.no);
+    var head='<span class="qc" style="background:'+col+'"></span><b style="color:'+col+'">第 '+q.no+' 题</b>';
+    if(st&&st.chosen){pb.className='pickbar on';pb.innerHTML=head+'<span>你标了 '+n+' 句'+(n?'（材料里'+col+'色下划线）':'')+'</span>';return;}
+    if(!PAPER.text){pb.className='pickbar';pb.innerHTML=head+'<span class="mini">本题材料是图片，不用点句，直接判考点选答案</span>';return;}
+    if(activeNo()===q.no){
+      pb.className='pickbar on';
+      pb.innerHTML=head+'<span>'+(n?'已锁定 '+n+' 句 · 再点一次可取消':'未锁定 · 先在左侧材料里点出要用的句子')+'</span>'
+        +(n?'<button class="btn sm" data-clr="'+q.no+'">清空</button>':'');
+      return;
+    }
+    pb.className='pickbar';pb.innerHTML=head+'<span class="mini">先做完第 '+(activeNo()||'—')+' 题</span>';
+  });
+}
+function onMatClick(e){
+  var sp=e.target.closest('.sen');if(!sp)return;
+  var no=activeNo();if(!no)return;
+  var st=CUR.ans[no];if(st&&st.chosen)return;
+  var i=Number(sp.getAttribute('data-s'));
+  CUR.picks=CUR.picks||{};
+  var arr=(CUR.picks[no]||[]).slice();
+  var k=arr.indexOf(i);
+  if(k>=0)arr.splice(k,1);else arr.push(i);
+  CUR.picks[no]=arr.sort(function(a,b){return a-b;});
+  if(!qStart[no])qStart[no]=nowTs();
+  save(CUR_KEY,CUR);renderMat();renderPicks();gate(no);
+}
 function openPaper(pid){
   PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
-  CUR={pid:pid,ans:{}};
+  CUR={pid:pid,ans:{},picks:{}};
   var saved=load(CUR_KEY,{});
-  if(saved.pid===pid&&saved.ans)CUR.ans=saved.ans;
+  if(saved.pid===pid){CUR.ans=saved.ans||{};CUR.picks=saved.picks||{};}
+  SENTS=splitSents(PAPER.text);
+  qStart={};
   document.getElementById('v-list').style.display='none';
   var t=document.getElementById('v-train');t.style.display='block';
   var idx=DB.papers.indexOf(PAPER)+1;
-  var mh='';
-  if(PAPER.text){mh+='<div class="matxt">'+PAPER.text.split(/(?<=。)/).reduce(function(acc,s){
-      return acc+'<p>'+s+'</p>';},'')+'</div>';}
+  var mh='<div class="matxt" id="matbody"></div>';
   if(PAPER.img){mh+='<div style="margin-top:'+(PAPER.text?'12px':'0')+'"><img src="'+PAPER.img+'" alt="材料图"></div>';}
+  if(PAPER.text){mh+='<div class="legend" id="legend">'
+    +PAPER.qs.map(function(q){return '<span><i style="background:'+Qcolor(q.no)+'"></i>第 '+q.no+' 题</span>';}).join('')
+    +'<span>点材料里的句子标记「这道题要用哪句」，右上圈号＝哪题点的</span></div>';}
   var qh=PAPER.qs.map(function(q){
     return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
-      +'<h4>第 '+(idx)+' 篇 · 第 '+q.no+' 题　<span class="mini">先判考点，再选答案</span></h4>'
+      +'<h4>第 '+(idx)+' 篇 · 第 '+q.no+' 题　<span class="mini">点句 → 判考点 → 选答案</span></h4>'
+      +'<div class="pickbar" id="pb'+q.no+'"></div>'
       +'<div class="stem">'+q.stem+'</div>'
       +'<div class="cats">'+CATS.map(function(c){return '<button class="cat" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>'
       +'<div class="opts">'+q.opts.map(function(o){
@@ -217,6 +293,9 @@ function openPaper(pid){
     +'<div class="mini">第 '+idx+'/10 篇　'+PAPER.kind+'　5 题</div>'
     +'</div><div class="train"><div class="mat"><div class="mh">材料（'+PAPER.kind+'）</div>'+mh+'</div><div class="qs">'+qh+'</div></div>';
   document.getElementById('backbtn').onclick=function(){t.style.display='none';document.getElementById('v-list').style.display='block';renderList();};
+  var mb=document.getElementById('matbody');
+  if(mb)mb.onclick=onMatClick;
+  renderMat();
   PAPER.qs.forEach(function(q){
     var el=document.getElementById('q'+q.no);
     el.querySelectorAll('.cat').forEach(function(b){
@@ -225,29 +304,45 @@ function openPaper(pid){
     el.querySelectorAll('.opt').forEach(function(b){
       b.onclick=function(){pickAns(q,el,b.getAttribute('data-l'));};
     });
-    if(!qStart[q.no])qStart[q.no]=nowTs();
     var s=CUR.ans[q.no];
-    if(s){restoreQ(q,el,s);}
+    if(s){restoreQ(q,el,s);}else{gate(q.no);}
   });
+  t.querySelectorAll('[data-clr]').forEach(function(b){
+    b.onclick=function(){
+      var no=Number(b.getAttribute('data-clr'));
+      if(CUR.picks)CUR.picks[no]=[];
+      save(CUR_KEY,CUR);renderMat();renderPicks();gate(no);
+    };
+  });
+  renderPicks();
+  var act=activeNo();
+  if(act&&!qStart[act])qStart[act]=nowTs();
   window.scrollTo(0,0);
 }
 function pickCat(q,el,c){
   var st=CUR.ans[q.no]||{};
+  if(st.chosen)return;
   st.guess=c; CUR.ans[q.no]=st; save(CUR_KEY,CUR);
   el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
-  el.querySelectorAll('.opt').forEach(function(b){b.disabled=false;});
+  gate(q.no);renderPicks();
 }
 function pickAns(q,el,l){
   var st=CUR.ans[q.no]||{};
   if(st.chosen)return;
+  if(!st.guess){el.querySelector('.pickbar').scrollIntoView({block:'center'});return;}
+  if(PAPER.text&&picksOf(q.no).length<1){renderPicks();return;}
+  var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
   st.chosen=l;
-  sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
   st.sec=sec<2?2:sec;
+  st.pn=picksOf(q.no).length;
   CUR.ans[q.no]=st; save(CUR_KEY,CUR);
   var okA=(l===q.ans), okG=(mapType(st.guess||'')===mapType(q.type));
   addRec({ts:nowTs(),date:DB.date,pid:PAPER.id,kind:PAPER.kind,no:q.no,
-          actual:q.type,guess:st.guess||'',ans:q.ans,chosen:l,okA:okA,okG:okG,sec:st.sec});
+          actual:q.type,guess:st.guess||'',ans:q.ans,chosen:l,okA:okA,okG:okG,sec:st.sec,pickN:st.pn});
   showFB(q,el,st);
+  var act=activeNo();
+  if(act&&!qStart[act])qStart[act]=nowTs();
+  renderPicks();
 }
 function showFB(q,el,st){
   var okA=(st.chosen===q.ans), okG=(mapType(st.guess||'')===mapType(q.type));
@@ -265,17 +360,18 @@ function showFB(q,el,st){
   });
   var fb=el.querySelector('.fb');
   fb.style.display='block';
-  fb.innerHTML='<div><b>考点</b> '+(okG?'判对了':'判错了')+'：官方考点「'+q.type+'」→ 大类「'+mapType(q.type)+'」'
+  fb.innerHTML='<div><b>取数标注</b> 你标了 '+picksOf(q.no).length+' 句'+(picksOf(q.no).length?'（材料里已保留标记）':'')+'</div>'
+    +'<div><b>考点</b> '+(okG?'判对了':'判错了')+'：官方考点「'+q.type+'」→ 大类「'+mapType(q.type)+'」'
     +(okG?'':('；你判的是「'+(st.guess||'未选')+'」'))+'</div>'
     +'<div><b>答案</b> '+(okA?'正确':'错误')+'：应选 '+q.ans+'，你选 '+st.chosen+'　用时 '+fmt(st.sec)+'</div>'
-    +'<div class="mini">全站正确率 '+(q.rate==null?'-':q.rate+'%')+'　易错项 '+(q.miss||'-')+'</div>'
+    +'<div class="mini">全站正确率 '+(q.rate==null?'-':String(q.rate).replace('%','')+'%')+'　易错项 '+(q.miss||'-')+'</div>'
     +'<div class="ana">'+q.ana+'</div>'
     +'<div class="src">来源：'+(q.src||'-')+'</div>';
 }
 function restoreQ(q,el,st){
-  if(st.guess){el.querySelectorAll('.cat').forEach(function(b){if(b.getAttribute('data-c')===st.guess)b.classList.add('on');});
-    el.querySelectorAll('.opt').forEach(function(b){b.disabled=false;});}
+  if(st.guess){el.querySelectorAll('.cat').forEach(function(b){if(b.getAttribute('data-c')===st.guess)b.classList.add('on');});}
   if(st.chosen){showFB(q,el,st);}
+  gate(q.no);
 }
 
 /* ---------------- records ---------------- */
@@ -286,13 +382,13 @@ function renderRec(){
   if(FILTER==='gwrong')row=row.filter(function(r){return !r.okG;});
   if(FILTER==='slow')row=row.filter(function(r){return r.sec>=90;});
   var t=document.getElementById('rtable');
-  var h='<thead><tr><th>时间</th><th>篇</th><th>题</th><th>官方考点</th><th>我判</th><th>答案</th><th>用时</th><th>结果</th></tr></thead><tbody>';
+  var h='<thead><tr><th>时间</th><th>篇</th><th>题</th><th>官方考点</th><th>我判</th><th>答案</th><th>标注</th><th>用时</th><th>结果</th></tr></thead><tbody>';
   row.slice(0,300).forEach(function(r){
     var d=new Date(r.ts);
     var hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
     h+='<tr><td>'+r.date.slice(5)+' '+hh+'</td><td>'+r.pid+'</td><td>'+r.no+'</td>'
       +'<td>'+r.actual+'</td><td>'+(r.guess||'-')+(r.okG?'':' ⚠')+'</td>'
-      +'<td>'+(r.chosen||'-')+'/'+r.ans+'</td><td>'+fmt(r.sec)+'</td>'
+      +'<td>'+(r.chosen||'-')+'/'+r.ans+'</td><td>'+(r.pickN==null?'-':r.pickN+'句')+'</td><td>'+fmt(r.sec)+'</td>'
       +'<td>'+(r.okA?'对':'<span style="color:#b4272c">错</span>')+'</td></tr>';
   });
   h+='</tbody>';
@@ -340,6 +436,7 @@ function renderAna(){
   var misuse=byCat.filter(function(o){return o.n>=3&&o.grate<80;}).sort(function(a,b){return a.grate-b.grate;});
 
   var tips='';
+  tips+='<li><b>标注习惯</b>：平均每题在材料里标 '+Math.round(all.reduce(function(s,r){return s+(r.pickN||0);},0)/all.length)+' 句；标注句数长期为 0 或超过 3 句，说明取数位置没定准。</li>';
   tips+='<li><b>总览</b>：'+all.length+' 题，答案正确率 '
     +Math.round(all.filter(function(r){return r.okA;}).length/all.length*100)+'%，考点判定准确率 '
     +Math.round(all.filter(function(r){return r.okG;}).length/all.length*100)+'%，平均 '
