@@ -91,13 +91,24 @@ function stemHTML(s, activeNo){
     return '<u class="blk'+(on?' on':'')+'"></u><sup class="bn'+(on?' on':'')+'">'+ch+'</sup>';
   });
 }
-function cardHTML(p){
-  var opts = (p.opts||[]).map(function(w,i){
+function optHTML(p){
+  return '<div class="opts">'+(p.opts||[]).map(function(w,i){
     if(!w) return '';
     var letter = 'ABCD'[i];
     var cls = (letter===p.correctIdx) ? 'c' : (letter===p.mineIdx ? 'm' : '');
     return '<span class="opt '+cls+'"><span class="lb">'+letter+'</span>'+esc(w)+'</span>';
-  }).join('');
+  }).join('')+'</div>';
+}
+function anaHTML(p){
+  var d = p.defs || {};
+  var h = '<div class="note"><span class="lb">意思</span>'+esc(p.w)+'：'+esc(d[p.w]||'—')
+    + (p.alt?'　'+esc(p.alt)+'：'+esc(d[p.alt]||'—'):'')+'</div>';
+  if(p.why&&p.why.ok) h += '<div class="note"><span class="lb">为什么用 '+esc(p.w)+'</span>'+esc(p.why.ok)+'</div>';
+  if(p.why&&p.why.no) h += '<div class="note"><span class="lb">为什么不用 '+esc(p.alt)+'</span>'+esc(p.why.no)+'</div>';
+  if(p.note) h += '<div class="note"><span class="lb">侧重点</span>'+esc(p.note)+'</div>';
+  return h;
+}
+function cardHTML(p){
   return '<div class="pcard">'
     + '<div class="pmeta"><span class="tag k">第'+esc(p.no)+'题</span>'
     + '<span class="tag">'+esc(p.kind||'')+'</span>'
@@ -112,12 +123,8 @@ function cardHTML(p){
     + '<span class="arrow">vs</span>'
     + '<span class="p"><span class="k">你选的</span>'+wlink(p.alt,'bad')+'</span>'
     + '</div>'
-    + '<div class="opts">'+opts+'</div>'
-    + '<div class="note"><span class="lb">意思</span>'+esc(p.w)+'：'+esc(((p.defs||{})[p.w])||'—')
-      + (p.alt?'　'+esc(p.alt)+'：'+esc(((p.defs||{})[p.alt])||'—'):'')+'</div>'
-    + (p.why&&p.why.ok?'<div class="note"><span class="lb">为什么用 '+esc(p.w)+'</span>'+esc(p.why.ok)+'</div>':'')
-    + (p.why&&p.why.no?'<div class="note"><span class="lb">为什么不用 '+esc(p.alt)+'</span>'+esc(p.why.no)+'</div>':'')
-    + (p.note?'<div class="note"><span class="lb">侧重点</span>'+esc(p.note)+'</div>':'')
+    + optHTML(p)
+    + anaHTML(p)
     + (p.source?'<div class="src">'+esc(p.source)+'</div>':'')
     + '</div>';
 }
@@ -134,9 +141,15 @@ function groupCard(rows){
   var body = rows.map(function(p){
     return '<div class="mline"><div class="mhd">'
       + '<span class="mno">'+CIRCLED.charAt(Math.min(p.blank-1,8))+'</span>'
+      + '<span class="mlb">第'+p.blank+'空</span>'
       + '<span class="mlb">正确</span>' + wlink(p.w,'ok')
       + '<span class="arrow">你选</span>' + wlink(p.alt,'bad')
       + '</div>'
+      + optHTML(p)
+      + '<div class="mwhy"><span class="lb">意思</span>'+esc(p.w)+'：'+esc(((p.defs||{})[p.w])||'—')
+        + (p.alt?'　'+esc(p.alt)+'：'+esc(((p.defs||{})[p.alt])||'—'):'')+'</div>'
+      + (p.why&&p.why.ok?'<div class="mwhy"><span class="lb">为什么用 '+esc(p.w)+'</span>'+esc(p.why.ok)+'</div>':'')
+      + (p.why&&p.why.no?'<div class="mwhy"><span class="lb">为什么不用 '+esc(p.alt)+'</span>'+esc(p.why.no)+'</div>':'')
       + (p.note?'<div class="mwhy"><span class="lb">侧重点</span>'+esc(p.note)+'</div>':'')
       + '</div>';
   }).join('');
@@ -166,7 +179,9 @@ function dayText(d){
       lines.push('## 第'+p0.no+' 题 · '+p0.kind+'（一题'+x.g.length+'空）');
       lines.push('题干：'+p0.stem.replace(/___/g,'____'));
       x.g.forEach(function(p){
-        lines.push(CIRCLED.charAt(Math.min(p.blank-1,8))+' 正确 '+p.correctIdx+' '+p.w+'　你选 '+p.mineIdx+' '+p.alt+(p.note?'　｜ '+p.note:''));
+        lines.push(CIRCLED.charAt(Math.min(p.blank-1,8))+' 第'+p.blank+'空 选项：A '+p.opts[0]+' ｜ B '+p.opts[1]+' ｜ C '+p.opts[2]+' ｜ D '+p.opts[3]);
+        lines.push('　正确 '+p.correctIdx+' '+p.w+'　你选 '+p.mineIdx+' '+p.alt);
+        if(p.note) lines.push('　解析：'+p.note);
       });
       lines.push(''); return;
     }
