@@ -74,7 +74,7 @@ a{color:#2f6df6;text-decoration:none}
 <div class="card">
   <div class="row" style="justify-content:space-between"><b>粉笔练习（12 月起）</b><span class="mini" id="fbup">读取中…</span></div>
   <div class="row" id="fbstats" style="margin:10px 0 8px;gap:8px"></div>
-  <div class="bars" id="fbday"></div>
+  <div id="fbday" style="margin:10px 0"></div>
   <div class="mini" id="fbtip" style="margin-top:8px"></div>
   <div class="scroll" style="margin-top:10px;max-height:40vh"><table class="rt" id="fbrt"></table></div>
 </div>
@@ -137,6 +137,10 @@ function allRecs(){
   });
   return a;
 }
+function fbDayMap(fb){
+  if(fb.days&&Object.keys(fb.days).length)return fb.days;
+  var m={};(fb.sets||[]).forEach(function(x){m[x.d]=(m[x.d]||0)+x.n;});return m;
+}
 function renderFB(){
   var up=document.getElementById('fbup');
   if(!FB.totals){up.textContent='暂无数据';document.getElementById('fbstats').innerHTML='';return;}
@@ -146,18 +150,23 @@ function renderFB(){
     '<div class="fbk"><b>'+t.sets+'</b>套</div>'
    +'<div class="fbk"><b>'+t.qs+'</b>题</div>'
    +'<div class="fbk"><b>'+t.rate+'%</b>答对率（'+t.ok+'/'+t.qs+'）</div>'
-   +'<div class="fbk"><b>'+Object.keys(FB.days||{}).length+'</b>天有练习</div>';
-  var ds=Object.keys(FB.days||{}).sort(), mx=1;
-  ds.forEach(function(d){if(FB.days[d].qs>mx)mx=FB.days[d].qs;});
-  document.getElementById('fbday').innerHTML=ds.map(function(d){
-    var o=FB.days[d], hh=Math.max(3,Math.round(o.qs/mx*74));
-    return '<div class="b"><i style="height:'+hh+'px"></i><span>'+d.slice(5)+'</span><span>'+o.qs+'题/'+o.sets+'套</span></div>';
-  }).join('')||'<div class="mini">12 月起还没有粉笔练习记录</div>';
-  document.getElementById('fbtip').textContent='按天汇总：柱高＝当天题量，数字＝题量/套数。粉笔接口不返回用时，用时只统计本站作答。';
+   +'<div class="fbk"><b>'+Object.keys(fbDayMap(FB)).length+'</b>天有练习</div>';
+  var MODS=['言语理解与表达','判断推理','资料分析','数量关系','常识判断'];
+  var mods=FB.modules||{};
+  document.getElementById('fbday').innerHTML=MODS.map(function(m){
+    var o=mods[m]||{sets:0,qs:0,ok:0,rate:0};
+    var col=o.qs?(o.rate<60?'#e0575b':(o.rate<75?'#e8a33d':'#37a06a')):'#dfe4ec';
+    return '<div class="bl"><span class="n">'+m+'</span>'
+      +'<span class="v" style="width:64px;text-align:left;color:#5a6779">'+(o.qs?o.sets+' 套':'—')+'</span>'
+      +'<div class="bar"><i style="width:'+(o.rate||0)+'%;background:'+col+'"></i></div>'
+      +'<span class="v">'+(o.qs?(o.ok+'/'+o.qs):'0 题')+'</span>'
+      +'<span class="v">'+(o.qs?o.rate+'%':'—')+'</span></div>';
+  }).join('');
+  document.getElementById('fbtip').textContent='模块按练习名称归类（言语/判断/资料/数量/常识）；粉笔接口不返回用时，用时只统计本站作答。';
   var rows=FB.sets.slice().reverse();
-  document.getElementById('fbrt').innerHTML='<thead><tr><th>日期</th><th>练习</th><th>题量</th><th>答对</th><th>正确率</th></tr></thead><tbody>'
+  document.getElementById('fbrt').innerHTML='<thead><tr><th>日期</th><th>模块</th><th>练习</th><th>题量</th><th>答对</th><th>正确率</th></tr></thead><tbody>'
     +rows.map(function(x){
-      return '<tr><td>'+String(x.d).slice(5)+'</td><td>'+esc(x.s||'-')+'</td><td>'+x.n+'</td><td>'+x.c+'</td><td>'+x.rate+'%</td></tr>';
+      return '<tr><td>'+String(x.d).slice(5)+'</td><td>'+esc(x.mod||'-')+'</td><td>'+esc(x.s||'-')+'</td><td>'+x.n+'</td><td>'+x.c+'</td><td>'+x.rate+'%</td></tr>';
     }).join('')+'</tbody>';
 }
 function loadFB(){
@@ -176,7 +185,8 @@ function render(){
   // 合并粉笔（12 月起）的题量
   var fq=0,fok=0;
   if(FB.totals){fq=FB.totals.qs;fok=FB.totals.ok;}
-  Object.keys(FB.days||{}).forEach(function(d){dayMap[d]=(dayMap[d]||0)+FB.days[d].qs;});
+  var fdm=fbDayMap(FB);
+  Object.keys(fdm).forEach(function(d){dayMap[d]=(dayMap[d]||0)+(typeof fdm[d]==='number'?fdm[d]:fdm[d].qs);});
   var nAll=n+fq, okAll=ok+fok;
   var st=0,d=new Date();
   if(!dayMap[dstr(d)])d.setDate(d.getDate()-1);
@@ -185,7 +195,7 @@ function render(){
   document.getElementById('stats').innerHTML=
     '<div class="st"><div class="v">'+nAll+'</div><div class="k">累计作答（题）'+(fq?'含粉笔 '+fq:'')+'</div></div>'
    +'<div class="st"><div class="v">'+(nAll?Math.round(okAll/nAll*100):0)+'%</div><div class="k">答案正确率</div></div>'
-   +'<div class="st"><div class="v">'+fmt(n?Math.round(tm/n):0)+'</div><div class="k">平均用时 / 题（本站）</div></div>'
+   +'<div class="st"><div class="v">'+(n?fmt(Math.round(tm/n)):'—')+'</div><div class="k">平均用时 / 题（本站）</div></div>'
    +'<div class="st"><div class="v">'+st+'</div><div class="k">连续打卡 · 累计 '+days+' 天</div></div>';
 
   var end=new Date();end.setHours(0,0,0,0);

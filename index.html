@@ -139,7 +139,9 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
     all.forEach(r=>dayMap[r.date]=(dayMap[r.date]||0)+1);
     let fq=0,fok=0;
     if(fb&&fb.totals){fq=fb.totals.qs;fok=fb.totals.ok;
-      Object.keys(fb.days||{}).forEach(d=>dayMap[d]=(dayMap[d]||0)+fb.days[d].qs);}
+      let fdm=fb.days;
+      if(!fdm||!Object.keys(fdm).length){fdm={};(fb.sets||[]).forEach(x=>fdm[x.d]=(fdm[x.d]||0)+x.n);}
+      Object.keys(fdm).forEach(d=>dayMap[d]=(dayMap[d]||0)+(typeof fdm[d]==='number'?fdm[d]:fdm[d].qs));}
     const nAll=n+fq, okAll=okLocal+fok;
 
     let st=0,d=new Date();
@@ -175,7 +177,12 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
 
     const fl=document.getElementById('fbline');
     if(fb&&fb.totals){
-      fl.innerHTML='<span>粉笔（12 月起）</span><b>'+fb.totals.sets+'</b><span>套</span><b>'+fb.totals.qs+'</b><span>题 · 答对率</span><b>'+fb.totals.rate+'%</b><span>· 同步 '+String(fb.updated||'').slice(5,16).replace('T',' ')+'</span>';
+      const mods=fb.modules||{};
+      const MODS=[['言语理解与表达','言语'],['判断推理','判断'],['资料分析','资料'],['数量关系','数量'],['常识判断','常识']];
+      let h='<span>粉笔 12 月起</span><b>'+fb.totals.sets+'</b><span>套</span><b>'+fb.totals.qs+'</b><span>题</span><span>·</span>';
+      h+=MODS.map(([m,short])=>{const o=mods[m]||{qs:0,rate:0};
+        return '<span>'+short+' <b>'+(o.qs||0)+'</b>题'+(o.qs?(' <b>'+o.rate+'%</b>'):'')+'</span>';}).join('<span>·</span>');
+      fl.innerHTML=h;
     }else{ fl.innerHTML='<span>粉笔数据未同步</span>'; }
   }
   paint(null);
