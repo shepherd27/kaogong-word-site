@@ -117,8 +117,8 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
     <div class="row" style="justify-content:space-between">
       <div class="chips">
         <button class="btn sm" data-f="all">全部</button>
-        <button class="btn sm" data-f="wrong">答案错</button>
-        <button class="btn sm" data-f="gwrong">考点判错</button>
+        <button class="btn sm" data-f="wrong">题型判错</button>
+        <button class="btn sm" data-f="gwrong">取数句没中</button>
         <button class="btn sm" data-f="slow">慢题 ≥90s</button>
       </div>
       <div class="row">
@@ -342,9 +342,7 @@ function gate(no){
   var el=document.getElementById('q'+no);if(!el)return;
   var st=CUR.ans[no]||{},need=PAPER.text?1:0,n=picksOf(no).length;
   el.querySelectorAll('.opt').forEach(function(b){b.disabled=!!st.chosen||!st.guess||n<need;});
-  if(PAPER.mode==='type'){
-    el.querySelectorAll('.cat').forEach(function(b){b.disabled=!!st.chosen||n<1;});
-  }
+  el.querySelectorAll('.cat').forEach(function(b){b.disabled=!!st.chosen||n<1;});
 }
 function renderPicks(){
   PAPER.qs.forEach(function(q){
@@ -392,16 +390,13 @@ function openPaper(pid){
     +'<span>点材料里的句子标记「这道题要用哪句」，右上圈号＝哪题点的</span></div>';}
   var qh=PAPER.qs.map(function(q){
     return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
-      +'<h4>'+(PAPER.mode==='type'?'':'第 '+(idx)+' 篇 · ')+'第 '+q.no+' 题　<span class="mini">'+(PAPER.mode==='type'?'点句 → 判题型（材料里点出该用的句子，再选题型）':'点句 → 判题型 → 选答案')+'</span></h4>'
+      +'<h4>'+(PAPER.mode==='type'?'':'第 '+(idx)+' 篇 · ')+'第 '+q.no+' 题　<span class="mini">点句 → 判题型（不算结果）</span></h4>'
       +'<div class="pickbar" id="pb'+q.no+'"></div>'
       +'<div class="stem">'+q.stem+'</div>'
       +(PAPER.mode==='type'
         ?'<div class="cats">'+q.opts.map(function(o){return '<button class="cat" data-c="'+escx(o.t)+'">'+o.l+'. '+escx(o.t)+'</button>';}).join('')+'</div>'
         :'<div class="cats">'+candsOf(q.type,q.no).map(function(c){return '<button class="cat" data-c="'+c+'">'+c+'</button>';}).join('')+'</div>')
-      +(PAPER.mode==='type'?'':'')
-      +(PAPER.mode==='type'?'':'<div class="opts">'+q.opts.map(function(o){
-          return '<button class="opt" data-l="'+o.l+'" disabled><b>'+o.l+'</b>　'+o.t+'</button>';
-        }).join('')+'</div>')
+
       +'<div class="fb" style="display:none"></div></div>';
   }).join('');
   t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
@@ -422,9 +417,6 @@ function openPaper(pid){
     el.querySelectorAll('.cat').forEach(function(b){
       b.onclick=function(){pickCat(q,el,b.getAttribute('data-c'));};
     });
-    el.querySelectorAll('.opt').forEach(function(b){
-      b.onclick=function(){pickAns(q,el,b.getAttribute('data-l'));};
-    });
     var s=CUR.ans[q.no];
     if(s){restoreQ(q,el,s);}else{gate(q.no);}
   });
@@ -443,22 +435,21 @@ function openPaper(pid){
 function pickCat(q,el,c){
   var st=CUR.ans[q.no]||{};
   if(st.chosen)return;
+  if(PAPER.text&&picksOf(q.no).length<1){renderPicks();return;}
+  var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
+  st.guess=c;st.chosen=c;st.sec=sec<2?2:sec;st.pn=picksOf(q.no).length;
+  st.right=(c===(PAPER.mode==='type'?q.type:(q.typeFine||primaryType(q.type))));
+  st.hit=pickHit({s:q.s||[],ds:PAPER.mode==='type'?(q.ds||[]):[]},CUR.picks[q.no]||[]);
+  CUR.ans[q.no]=st;save(curKey(),CUR);
   if(PAPER.mode==='type'){
-    if(picksOf(q.no).length<1){renderPicks();return;}
-    var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
-    st.guess=c;st.chosen=c;st.sec=sec<2?2:sec;st.pn=picksOf(q.no).length;
-    st.right=(c===q.type);
-    st.hit=pickHit(q,CUR.picks[q.no]||[]);
-    CUR.ans[q.no]=st;save(curKey(),CUR);
     var tr=load(TREC_KEY,[]);tr.push({ts:nowTs(),no:q.no,chosen:c,right:st.right,hit:st.hit,sec:st.sec});save(TREC_KEY,tr.slice(-600));
-    el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
-    showFB(q,el,st);renderMat();renderPicks();
-    var act=activeNo();if(act&&!qStart[act])qStart[act]=nowTs();
-    return;
+  }else{
+    addRec({ts:nowTs(),date:DB.date,pid:PAPER.id,kind:PAPER.kind,no:q.no,actual:q.type,
+            guess:c,right:st.right,okA:st.right,okG:st.right,hit:st.hit,sec:st.sec,pickN:st.pn});
   }
-  st.guess=c; CUR.ans[q.no]=st; save(curKey(),CUR);
   el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
-  gate(q.no);renderPicks();
+  showFB(q,el,st);renderMat();renderPicks();
+  var act=activeNo();if(act&&!qStart[act])qStart[act]=nowTs();
 }
 function pickHit(q,pk){
   if(!pk.length)return 'none';
@@ -469,76 +460,32 @@ function pickHit(q,pk){
   return got?'part':'miss';
 }
 var TREC_KEY='zlfx.type.rec.v1';
-function pickAns(q,el,l){
-  var st=CUR.ans[q.no]||{};
-  if(st.chosen)return;
-  if(!st.guess){el.querySelector('.pickbar').scrollIntoView({block:'center'});return;}
-  if(PAPER.text&&picksOf(q.no).length<1){renderPicks();return;}
-  var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
-  st.chosen=l;
-  st.sec=sec<2?2:sec;
-  st.pn=picksOf(q.no).length;
-  CUR.ans[q.no]=st; save(curKey(),CUR);
-  var okA=(l===q.ans), okG=(st.guess===primaryType(q.type));
-  addRec({ts:nowTs(),date:DB.date,pid:PAPER.id,kind:PAPER.kind,no:q.no,
-          actual:q.type,guess:st.guess||'',ans:q.ans,chosen:l,okA:okA,okG:okG,sec:st.sec,pickN:st.pn});
-  showFB(q,el,st);
-  var act=activeNo();
-  if(act&&!qStart[act])qStart[act]=nowTs();
-  renderPicks();
-}
 function showFB(q,el,st){
-  if(PAPER.mode==='type'){
-    var okT=(st.chosen===q.type), fb0=el.querySelector('.fb');
-    el.querySelectorAll('.cat').forEach(function(b){
-      var c=b.getAttribute('data-c');b.classList.remove('on');
-      if(c===q.type)b.classList.add('right');
-      if(c===st.chosen&&!okT)b.classList.add('wrong');
-      b.disabled=true;
-    });
-    var hitTxt={full:'取数句全中',part:'漏了一句该用的',bad:'点到了干扰句',miss:'没点中该用的句子',none:'没点句就作答'}[st.hit]||'-';
-    var mine=(CUR.picks&&CUR.picks[q.no]||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
-    var goal=(q.s||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
-    fb0.style.display='block';
-    fb0.innerHTML='<div><b>取数句</b> '+hitTxt+'　你点：'+(mine||'（没点）')+'<br>该点：<b>'+goal+'</b></div>'
-      +'<div><b>正确题型</b> '+q.type+(okT?'　✔ 你选对了':'　✘ 你选了 '+st.chosen)+'　用时 '+fmt(st.sec)+'</div>'
-      +'<div><b>要取哪些量</b> '+q.take+'</div>'
-      +'<div><b>列式</b> '+q.f+'</div>'
-      +(!okT&&q.why&&q.why[st.chosen]?('<div><b>为什么不是它</b> '+st.chosen+'：'+q.why[st.chosen]+'</div>'):'')
-      +(q.noise?('<div><b>材料里的干扰</b> '+q.noise+'</div>'):'')
-      +'<div><b>防错信号</b> '+q.tip+'</div>';
-    return;
-  }
-  var okA=(st.chosen===q.ans), okG=(st.guess===primaryType(q.type)), prim=primaryType(q.type);
+  var tgt=(PAPER.mode==='type')?q.type:(q.typeFine||primaryType(q.type));
+  var ok=(st.right!==undefined)?st.right:(PAPER.mode==='type'?(st.chosen===q.type):(st.guess===tgt));
   el.querySelectorAll('.cat').forEach(function(b){
-    var c=b.getAttribute('data-c');
-    if(c===prim)b.classList.add('right');
-    if(c===st.guess&&!okG)b.classList.add('wrong');
-    b.classList.remove('on');
+    var c=b.getAttribute('data-c');b.classList.remove('on');b.disabled=true;
+    if(c===tgt)b.classList.add('right');
+    if(c===st.chosen&&!ok)b.classList.add('wrong');
   });
-  el.querySelectorAll('.opt').forEach(function(b){
-    b.disabled=true;
-    var l=b.getAttribute('data-l');
-    if(l===st.chosen)b.classList.add(okA?'right':'wrong');
-    if(!okA&&l===q.ans)b.classList.add('right');
-  });
-  var fb=el.querySelector('.fb');
-  fb.style.display='block';
   var mine=(CUR.picks&&CUR.picks[q.no]||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
   var goal=(q.s||[]).map(function(i){return '「'+SENTS[i].replace(/。/g,'')+'」'}).join('');
-  var hit=pickHit({s:q.s||[],ds:[]},CUR.picks&&CUR.picks[q.no]||[]);
-  var hitTxt={full:'该点句全中',part:'漏了该点的句子',bad:'点到了干扰句',miss:'没点中该用的句子',none:'没点句就作答'}[hit];
-  var tpLine=q.typeFine||prim;
+  var hitTxt={full:'该点句全中',part:'漏了该点的句子',bad:'点到了干扰句',miss:'没点中该用的句子',none:'没点句就作答'}[(st.hit||'none')];
+  var why='';
+  if(!ok){
+    if(PAPER.mode==='type'&&q.why&&q.why[st.chosen])why=q.why[st.chosen];
+    else if(TX[st.chosen])why=TX[st.chosen].why;
+  }
+  var fb=el.querySelector('.fb');fb.style.display='block';
   fb.innerHTML='<div><b>取数句</b> '+hitTxt+'　你点：'+(mine||'（没点）')+(goal?('<br>该点：<b>'+goal+'</b>'):'')+'</div>'
-    +'<div><b>正确题型</b> '+tpLine+(okG?'　✔ 你判对了':'　✘ 你判了「'+(st.guess||'未选')+'」')
-      +(q.type!==tpLine?('　<span class="mini">官方考点「'+q.type+'」</span>'):'')+'</div>'
+    +'<div><b>正确题型</b> '+tgt+(ok?'　✔ 判对了':'　✘ 你判了「'+(st.chosen||'未选')+'」')
+      +(q.type&&q.type!==tgt?('　<span class="mini">官方考点「'+q.type+'」</span>'):'')+'</div>'
     +(q.take?('<div><b>要取哪些量</b> '+q.take+'</div>'):'')
     +(q.f?('<div><b>列式</b> '+q.f+'</div>'):'')
-    +(!okG&&TX[st.guess]?('<div><b>为什么不是它</b> '+st.guess+'：'+TX[st.guess].why+'</div>'):'')
+    +(why?('<div><b>为什么不是它</b> '+st.chosen+'：'+why+'</div>'):'')
     +(q.tip?('<div><b>识别关键词</b> '+q.tip+'</div>'):'')
-    +'<div><b>答案</b> '+(okA?'正确':'错误')+'：应选 '+q.ans+'，你选 '+st.chosen+'　用时 '+fmt(st.sec)+'　<span class="mini">全站 '+(q.rate==null?'-':String(q.rate).replace('%','')+'%')+'　易错项 '+(q.miss||'-')+'</span></div>'
-    +'<div class="ana">'+q.ana+'</div>'
-    +'<div class="src">来源：'+(q.src||'-')+'</div>';
+    +'<div><b>用时</b> '+fmt(st.sec)+'</div>'
+    +(q.src?('<div class="src">来源：'+q.src+'</div>'):'');
 }
 function restoreQ(q,el,st){
   if(st.guess){el.querySelectorAll('.cat').forEach(function(b){if(b.getAttribute('data-c')===st.guess)b.classList.add('on');});}
@@ -551,24 +498,25 @@ var FILTER='all';
 function renderRec(){
   var row=recs().slice().reverse();
   if(FILTER==='wrong')row=row.filter(function(r){return !r.okA;});
-  if(FILTER==='gwrong')row=row.filter(function(r){return !r.okG;});
+  if(FILTER==='gwrong')row=row.filter(function(r){return !(r.hit==='full'||r.hit==='part');});
   if(FILTER==='slow')row=row.filter(function(r){return r.sec>=90;});
   var t=document.getElementById('rtable');
-  var h='<thead><tr><th>时间</th><th>篇</th><th>题</th><th>官方考点</th><th>我判</th><th>答案</th><th>标注</th><th>用时</th><th>结果</th></tr></thead><tbody>';
+  var h='<thead><tr><th>时间</th><th>篇</th><th>题</th><th>官方考点</th><th>我判</th><th>取数句</th><th>用时</th><th>结果</th></tr></thead><tbody>';
   row.slice(0,300).forEach(function(r){
     var d=new Date(r.ts);
     var hh=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    var ht={full:'全中',part:'漏句',bad:'点到干扰',miss:'没点中',none:'没点'}[r.hit]||'-';
     h+='<tr><td>'+r.date.slice(5)+' '+hh+'</td><td>'+r.pid+'</td><td>'+r.no+'</td>'
-      +'<td>'+r.actual+'</td><td>'+(r.guess||'-')+(r.okG?'':' ⚠')+'</td>'
-      +'<td>'+(r.chosen||'-')+'/'+r.ans+'</td><td>'+(r.pickN==null?'-':r.pickN+'句')+'</td><td>'+fmt(r.sec)+'</td>'
+      +'<td>'+r.actual+'</td><td>'+(r.guess||'-')+'</td>'
+      +'<td>'+ht+(r.pickN==null?'':' · '+r.pickN+'句')+'</td><td>'+fmt(r.sec)+'</td>'
       +'<td>'+(r.okA?'对':'<span style="color:#b4272c">错</span>')+'</td></tr>';
   });
   h+='</tbody>';
   t.innerHTML=h;
   var all=recs();
-  document.getElementById('rsum').innerHTML='共 '+all.length+' 条　答案正确率 '
-    +(all.length?Math.round(all.filter(function(r){return r.okA;}).length/all.length*100):0)+'%　考点判定准确率 '
-    +(all.length?Math.round(all.filter(function(r){return r.okG;}).length/all.length*100):0)+'%　平均用时 '
+  document.getElementById('rsum').innerHTML='共 '+all.length+' 条　题型判对率 '
+    +(all.length?Math.round(all.filter(function(r){return r.okA;}).length/all.length*100):0)+'%　取数句命中 '
+    +(all.length?Math.round(all.filter(function(r){return r.hit==='full'||r.hit==='part';}).length/all.length*100):0)+'%　平均判题用时 '
     +(all.length?Math.round(all.reduce(function(s,r){return s+(r.sec||0);},0)/all.length)+'s':'-');
 }
 
@@ -581,7 +529,7 @@ function renderAna(){
     var m={};
     all.forEach(function(r){
       var k=keyfn(r); m[k]=m[k]||{n:0,ok:0,g:0,sec:0,slow:0};
-      m[k].n++; m[k].ok+=(r.okA?1:0); m[k].g+=(r.okG?1:0);
+      m[k].n++; m[k].ok+=(r.okA?1:0); m[k].g+=((r.hit==='full'||r.hit==='part')?1:0);
       m[k].sec+=(r.sec||0); m[k].slow+=(r.sec>=90?1:0);
     });
     return Object.keys(m).map(function(k){
@@ -609,18 +557,18 @@ function renderAna(){
 
   var tips='';
   tips+='<li><b>标注习惯</b>：平均每题在材料里标 '+Math.round(all.reduce(function(s,r){return s+(r.pickN||0);},0)/all.length)+' 句；标注句数长期为 0 或超过 3 句，说明取数位置没定准。</li>';
-  tips+='<li><b>总览</b>：'+all.length+' 题，答案正确率 '
-    +Math.round(all.filter(function(r){return r.okA;}).length/all.length*100)+'%，考点判定准确率 '
+  tips+='<li><b>总览</b>：'+all.length+' 题，题型判对率 '
+    +Math.round(all.filter(function(r){return r.okA;}).length/all.length*100)+'%，取数句命中率 '
     +Math.round(all.filter(function(r){return r.okG;}).length/all.length*100)+'%，平均 '
     +Math.round(all.reduce(function(s,r){return s+(r.sec||0);},0)/all.length)+' 秒/题。</li>';
-  weak.forEach(function(o){tips+='<li><b>正确率短板</b>「'+o.k+'」：'+o.n+' 题对 '+o.rate+'%，建议回到材料口径重练（先判题型再列式，别直接算）。</li>';});
+  weak.forEach(function(o){tips+='<li><b>题型判错多</b>「'+o.k+'」：'+o.n+' 题对 '+o.rate+'%，建议先背这一族的关键词再回材料。</li>';});
   slow.forEach(function(o){tips+='<li><b>速度短板</b>「'+o.k+'」：平均 '+fmt(o.avg)+'/题，慢题 '+o.slow+' 道。先把「找数→列式」压到 40 秒内，计算交给约分估算。</li>';});
-  misuse.forEach(function(o){tips+='<li><b>题型误判</b>「'+o.k+'」：考点判对率仅 '+o.grate+'%，说明题眼没抓住，建议专门练该类的问法关键词。</li>';});
+  misuse.forEach(function(o){tips+='<li><b>取数句没中</b>「'+o.k+'」：命中率仅 '+o.grate+'%，材料句子没点到该用的那两句，建议先定位数值再选句。</li>';});
   if(!weak.length&&!slow.length&&!misuse.length)tips+='<li>当前没有明显短板（各项 ≥70% 且平均用时 <85 秒），继续加量到每天 10 篇保持。</li>';
 
-  v.innerHTML='<div class="acard"><div class="row" style="justify-content:space-between"><b>大类维度</b><span class="mini">正确率 / 平均用时</span></div>'
+  v.innerHTML='<div class="acard"><div class="row" style="justify-content:space-between"><b>大类维度</b><span class="mini">判对率 / 平均用时</span></div>'
     +barsCat+'</div>'
-    +'<div class="acard"><div class="row" style="justify-content:space-between"><b>细考点维度</b><span class="mini">前 12 个高频</span></div>'
+    +'<div class="acard"><div class="row" style="justify-content:space-between"><b>细题型维度</b><span class="mini">前 12 个高频</span></div>'
     +barsType+'</div>'
     +'<div class="acard"><b>诊断</b><ul class="tips">'+tips+'</ul></div>';
 }
