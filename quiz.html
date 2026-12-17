@@ -124,6 +124,7 @@ h3{font-size:15.5px;margin:0 0 10px}
 <div id="result" style="display:none"></div>
 </div>
 
+<script src="srs.js?v=202612171900"></script>
 <script>
 var CATS=['简单计算','增长量','增长率','比重','平均数','倍数比值','综合分析'];
 var QKEY='zlfx.quiz.rec.v1', DKEY='zlfx.drill.rec.v1', TOK='zlfx.gh.token';
@@ -258,7 +259,7 @@ function buildPool(){
           if(p.why&&p.why.ok)why+='为什么用「'+p.w+'」：'+p.why.ok+'\n';
           if(p.why&&p.why.no)why+='为什么不用「'+p.alt+'」：'+p.why.no+'\n';
           if(p.note)why+='侧重点：'+p.note;
-          POOL.push({qid:d.date+'-'+p.q+'-'+p.no+'-'+p.blank,key:'logic|'+d.date+'-'+p.q+'-'+p.no+'-'+p.blank,subj:'logic',date:d.date,no:p.no,
+          POOL.push({qid:d.date+'-'+p.q+'-'+p.no+'-'+p.blank,pid:p.id,key:'logic|'+d.date+'-'+p.q+'-'+p.no+'-'+p.blank,subj:'logic',date:d.date,no:p.no,
             stem:p.stem.replace(/___([①②③④⑤⑥⑦⑧⑨])___/g,function(m,c){return '（'+c+'）____';}),
             opts:(p.opts||[]).map(function(w,i){return {l:'ABCD'[i],t:w};}),
             ans:p.correctIdx,type:(p.kp||p.kind||'逻辑填空'),ana:(why||'—'),
@@ -424,6 +425,7 @@ function submit(){
     push(QKEY,{ts:now(),date:today(),subj:q.subj,qid:q.qid,type:q.type,cat:catOf(q),
       guess:st.guess||'',ans:q.ans,chosen:st.chosen||'',okA:okA,okG:okG,
       sec:st.ts?Math.round((st.ts-RUN.t0)/1000):0});
+    if(q.subj==='logic'&&q.pid&&st.chosen&&window.SRS){try{SRS.mark(q.pid,!!okA);}catch(e){}}
     if(st.chosen&&!st.rev){reveal(i);st.rev=1;RUN.ans[i]=st;}
   });
   showResult(total);

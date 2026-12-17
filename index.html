@@ -120,6 +120,7 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
 <div class="foot">错题数据每晚 19:00 后更新，按日期分组累积。收藏与词库支持云同步：在完整统计页点「云同步」，粘一枚只勾 gist 权限的 GitHub 令牌，换电脑自动合并。</div>
 </div>
 
+<script src="srs.js?v=202612171900"></script>
 <script>
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
@@ -235,7 +236,8 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
 
     function paintRv(){
       if(!rows.length){wrap.innerHTML='<span class="mini">今天没有待复盘内容</span>';return;}
-      wrap.innerHTML=rows.slice().sort((a,b)=>(a.id.slice(0,3)==='wk-'?0:1)-(b.id.slice(0,3)==='wk-'?0:1)).map(r=>{
+      const RK=id=>id.slice(0,3)==='wk-'?0:(id.slice(0,4)==='srs-'?1:2);
+      wrap.innerHTML=rows.slice().sort((a,b)=>RK(a.id)-RK(b.id)).map(r=>{
         const on=done.indexOf(r.id)>=0;
         return '<div class="rvrow'+(on?' rvdone':'')+'">'
           +'<span class="rck'+(on?' on':'')+'" data-ck="'+esc(r.id)+'" title="'+(on?'已复盘，点一下取消':'点一下标记已复盘')+'">'+(on?'✓':'')+'</span>'
@@ -269,6 +271,37 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
         });
         paintRv();
       });
+    }).catch(()=>{});
+
+    // 错题排期：到期 + 新卡 + 最高频错因
+    Promise.all([
+      fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
+      fetch('data/weeku/err.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]).then(([w,e])=>{
+      if(!w||!w.days||!w.days.length) return;
+      return Promise.all(w.days.map(d=>fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))
+        .then(days=>{
+          const tagN={}, ermap=(e&&e.map)||{}, groups=[];
+          const gmap={};
+          days.filter(Boolean).forEach(d=>(d.pairs||[]).forEach(p=>{
+            const k=d.date+'|'+p.q+'|'+p.no;
+            if(!gmap[k]){gmap[k]=[];groups.push(gmap[k]);}
+            gmap[k].push(p.id);
+            ((ermap[p.id])||[]).forEach(t=>{tagN[t]=(tagN[t]||0)+1;});
+            if((p.tsec||0)>=60) tagN['时间压力']=(tagN['时间压力']||0)+1;
+          }));
+          if(!groups.length) return;
+          const sm={'new':0,due:0,learn:0,ok:0};
+          groups.forEach(ids=>{sm[SRS.worst(ids)]++;});
+          const pend=sm.due+sm.new, total=groups.length;
+          const top=Object.keys(tagN).sort((a,b)=>tagN[b]-tagN[a]).slice(0,2)
+            .map(t=>t+' '+tagN[t]).join(' · ');
+          rows.push({id:'srs-'+today, href:'weeku.html#due=1',
+            title:'错题排期 · '+(pend?('待复习 '+pend+' 道错题'):'今天没有到期卡'),
+            meta:(pend?('到期 '+sm.due+' · 新卡 '+sm.new+' · '):('已掌握 '+sm.ok+' / '+total+' · 明天再来 · '))
+              +(top?('最高频错因 '+top):'')});
+          paintRv();
+        });
     }).catch(()=>{});
 
     // 资料分析：今日 10 篇 + 本地判定进度

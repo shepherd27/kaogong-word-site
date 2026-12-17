@@ -72,6 +72,16 @@ a{color:#2f6df6;text-decoration:none}
 <div class="card"><b>按考点大类</b><div id="bycat" style="margin-top:8px"></div></div>
 
 <div class="card">
+  <div class="row" style="justify-content:space-between"><b>错题复习进度</b><span class="mini" id="srssum">读取中…</span></div>
+  <div id="srsbox" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <div class="row" style="justify-content:space-between"><b>错因分布（全部错题对）</b><span class="mini">日报里判出的错因</span></div>
+  <div id="errbox" style="margin-top:8px"></div>
+</div>
+
+<div class="card">
   <div class="row" style="justify-content:space-between"><b>粉笔练习（12 月起）</b><span class="mini" id="fbup">读取中…</span></div>
   <div class="row" id="fbstats" style="margin:10px 0 8px;gap:8px"></div>
   <div id="fbday" style="margin:10px 0"></div>
@@ -104,6 +114,7 @@ a{color:#2f6df6;text-decoration:none}
   </div>
 </div>
 </div>
+<script src="srs.js?v=202612171900"></script>
 <script>
 var DKEY='zlfx.drill.rec.v1', QKEY='zlfx.quiz.rec.v1', TOKKEY='zlfx.gh.token';
 var FB={totals:null,sets:[],days:{},updated:'',since:'2026-12-01'};
@@ -174,6 +185,58 @@ function loadFB(){
     .then(function(j){
       if(j&&j.sets){FB=j;}
       renderFB();render();
+renderSRS();
+
+function renderSRS(){
+  var sbox=document.getElementById('srsbox'), ebox=document.getElementById('errbox');
+  Promise.all([
+    fetch('data/weeku/index.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+    fetch('data/weeku/err.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+  ]).then(function(res){
+    var w=res[0], e=res[1];
+    if(!w||!w.days||!w.days.length){ sbox.innerHTML='<div class="mini">还没有错题数据</div>'; ebox.innerHTML='<div class="mini">—</div>'; return; }
+    return Promise.all(w.days.map(function(d){
+      return fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+    })).then(function(days){
+      var tagN={}, ermap=(e&&e.map)||{}, groups=[], gmap={};
+      days.filter(Boolean).forEach(function(d){
+        (d.pairs||[]).forEach(function(p){
+          var k=d.date+'|'+p.q+'|'+p.no;
+          if(!gmap[k]){gmap[k]=[];groups.push(gmap[k]);}
+          gmap[k].push(p.id);
+          (ermap[p.id]||[]).forEach(function(t){tagN[t]=(tagN[t]||0)+1;});
+          if((p.tsec||0)>=60) tagN['时间压力']=(tagN['时间压力']||0)+1;
+        });
+      });
+      var sm={'new':0,due:0,learn:0,ok:0,total:0};
+      groups.forEach(function(ids){sm[SRS.worst(ids)]++;sm.total++;});
+      var nPair=0; days.filter(Boolean).forEach(function(d){nPair+=(d.pairs||[]).length;});
+      var rate=sm.total?Math.round(sm.ok/sm.total*100):0;
+      document.getElementById('srssum').textContent='已掌握 '+sm.ok+' / '+sm.total+' 道（'+nPair+' 组词对）· '+rate+'%';
+      var order=[['ok','已掌握','#37a06a'],['learn','学习中','#2f6df6'],['due','今日到期','#e0575b'],['new','新卡','#e8a33d']];
+      sbox.innerHTML=order.filter(function(x){return sm[x[0]];}).map(function(x){
+        var n=sm[x[0]], pct=Math.round(n/sm.total*100);
+        return '<div class="bl"><span class="n">'+x[1]+'（'+n+'）</span>'
+          +'<div class="bar"><i style="width:'+pct+'%;background:'+x[2]+'"></i></div>'
+          +'<span class="v">'+pct+'%</span></div>';
+      }).join('')||'<div class="mini">还没有复习记录，去错题页点「记得 / 没记住」</div>';
+
+      var tags=(e&&e.tags)||[];
+      var mx=1; Object.keys(tagN).forEach(function(t){if(tagN[t]>mx)mx=tagN[t];});
+      var rows=tags.map(function(t){return {t:t,n:tagN[t]||0};});
+      if(tagN['时间压力']) rows.push({t:'时间压力',n:tagN['时间压力']});
+      rows.sort(function(a,b){return b.n-a.n;});
+      ebox.innerHTML=rows.map(function(r){
+        var pct=Math.round(r.n/mx*100);
+        return '<div class="bl"><span class="n">'+esc(r.t)+'（'+r.n+'）</span>'
+          +'<div class="bar"><i style="width:'+pct+'%;background:'+(r.n>=8?'#e0575b':(r.n>=4?'#e8a33d':'#2f6df6'))+'"></i></div>'
+          +'<span class="v">'+Math.round(r.n/(nPair||1)*100)+'%</span></div>';
+      }).join('')||'<div class="mini">—</div>';
+    });
+  }).catch(function(){
+    sbox.innerHTML='<div class="mini">读取失败</div>';
+  });
+}
     }).catch(function(){document.getElementById('fbup').textContent='粉笔数据读取失败';renderFB();});
 }
 function render(){

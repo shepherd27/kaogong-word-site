@@ -39,6 +39,19 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:calc(11px * var(--fsz,1))}
 .tag.k{color:#c9d1db}
 .tag.r{color:var(--warn);border-color:#4a3a17}
+.tag.e{color:#d2b3ff;border-color:#40325a;background:rgba(163,113,247,.09)}
+.sfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:9px;padding-top:8px;border-top:1px dashed #232b36;font-size:calc(11.5px * var(--fsz,1))}
+.sfoot .sst{border-radius:11px;padding:0 9px;line-height:1.85;border:1px solid var(--line);color:var(--sub)}
+.sfoot .sst.new{color:#ffd479;border-color:#4d3f16;background:rgba(210,153,34,.1)}
+.sfoot .sst.due{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.12)}
+.sfoot .sst.learn{color:#8fb7ff;border-color:#2c3f63;background:rgba(76,141,255,.1)}
+.sfoot .sst.ok{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.sfoot button{background:#141a22;border:1px solid var(--line);color:var(--sub);border-radius:6px;padding:2px 10px;font-size:calc(11.5px * var(--fsz,1));cursor:pointer;font-family:inherit}
+.sfoot button:hover{color:var(--fg);border-color:var(--acc)}
+.sfoot button[data-srs="ok"]:hover{border-color:#2b6b3c;color:#8ee6a4}
+.sfoot button[data-srs="no"]:hover{border-color:#7a3230;color:#ffb0aa}
+.sfoot .sb{margin-left:auto;color:#6d7683}
+.pcard.isok{opacity:.62}
 .stem{font-size:calc(13.5px * var(--fsz,1));line-height:2;color:#dde3ea;margin:0 0 10px}
 .blk{display:inline-block;min-width:2.6em;height:1em;border-bottom:1.5px solid #8b949e;vertical-align:-2px;margin:0 3px}
 .blk.on{border-bottom-color:var(--acc);border-bottom-width:2px}
@@ -83,8 +96,29 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <script src="ui-zoom.js?v=202612142530"></script>
 <script src="anno-zoom.js?v=202612153000"></script>
 <script src="weeku-import.js?v=202612142345"></script>
+<script src="srs.js?v=202612171900"></script>
 <script>
 var CIRCLED = '①②③④⑤⑥⑦⑧⑨';
+var ERR = {};
+function errChips(p){
+  var ts = (ERR && ERR[p.id]) || [];
+  return ts.map(function(t){return '<span class="tag e">'+esc(t)+'</span>';}).join('');
+}
+function errChipsMulti(rows){
+  var seen={}, out=[];
+  (rows||[]).forEach(function(r){
+    ((ERR&&ERR[r.id])||[]).forEach(function(t){ if(!seen[t]){seen[t]=1;out.push(t);} });
+  });
+  return out.map(function(t){return '<span class="tag e">'+esc(t)+'</span>';}).join('');
+}
+function srsFoot(ids){
+  var st = SRS.worst(ids);
+  return '<div class="sfoot" data-ids="'+ids.join(',')+'">'
+    + '<span class="sst '+st+'">'+esc(SRS.labelIds(ids))+'</span>'
+    + '<button data-srs="ok" title="今天这一步记住了，按间隔往后排">记得 ✓</button>'
+    + '<button data-srs="no" title="还没记住，明天再来">没记住 ✗</button>'
+    + '<span class="sb">1/3/7/15/30 天</span></div>';
+}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function wlink(w,cls){
   return '<a class="wl" href="search.html#w='+encodeURIComponent(w)+'" title="查词条「'+esc(w)+'」"><b class="v '+cls+'">'+esc(w)+'</b></a>';
@@ -115,10 +149,12 @@ function anaHTML(p){
   return h;
 }
 function cardHTML(p){
-  return '<div class="pcard">'
+  var ids=[p.id], st=SRS.state(p.id);
+  return '<div class="pcard'+(st==='ok'?' isok':'')+'" data-card="'+ids.join(',')+'">'
     + '<div class="pmeta"><span class="tag k">第'+esc(p.no)+'题</span>'
     + '<span class="tag">'+esc(p.kind||'')+'</span>'
     + (p.kp?'<span class="tag">'+esc(p.kp)+'</span>':'')
+    + errChips(p)
     + (p.blanks>1?'<span class="tag">第'+p.blank+'空 / 共'+p.blanks+'空</span>':'')
     + (p.rate?'<span class="tag r">正确率 '+esc(p.rate)+'</span>':'')
     + (p.tsec?'<span>用时 '+p.tsec+' 秒</span>':'')
@@ -132,15 +168,19 @@ function cardHTML(p){
     + optHTML(p)
     + anaHTML(p)
     + (p.source?'<div class="src">'+esc(p.source)+'</div>':'')
+    + srsFoot(ids)
     + '</div>';
 }
 function groupCard(rows){
   var p0 = rows[0];
   var kpAll = rows.every(function(r){return r.kp === p0.kp;}) ? p0.kp : '';
   var img = p0.annoAll || p0.anno || '';
+  var ids = rows.map(function(r){return r.id;});
+  var st = SRS.worst(ids);
   var head = '<div class="pmeta"><span class="tag k">第'+esc(p0.no)+'题</span>'
     + '<span class="tag">'+esc(p0.kind||'')+'</span>'
     + (kpAll?'<span class="tag">'+esc(kpAll)+'</span>':'')
+    + errChipsMulti(rows)
     + '<span class="tag">一题 '+rows.length+' 空 · 合一</span>'
     + (p0.rate?'<span class="tag r">正确率 '+esc(p0.rate)+'</span>':'')
     + (p0.tsec?'<span>用时 '+p0.tsec+' 秒</span>':'') + '</div>';
@@ -159,10 +199,11 @@ function groupCard(rows){
       + (p.note?'<div class="mwhy"><span class="lb">侧重点</span>'+esc(p.note)+'</div>':'')
       + '</div>';
   }).join('');
-  return '<div class="pcard">' + head
+  return '<div class="pcard'+(st==='ok'?' isok':'')+'" data-card="'+ids.join(',')+'">' + head
     + (img ? '<div class="stem"><img class="annimg" loading="lazy" src="'+esc(img)+'" alt="题干标注（'+rows.length+'空）"></div>' : '<div class="stem">'+stemHTML(p0.stem||'', 0)+'</div>')
     + body
     + (p0.source?'<div class="src">'+esc(p0.source)+'</div>':'')
+    + srsFoot(ids)
     + '</div>';
 }
 function groupPairs(pairs){
@@ -219,11 +260,16 @@ function dayText(d){
       + '<span>·</span><span>今日新增 <b>'+todayC+'</b> 组</span>'
       + '<span class="sw '+(auto?'on':'')+'" id="sw"><i></i><span>错题词自动归入我的收藏</span></span>';
 
-    Promise.all(idx.days.map(function(d){
+    var errP = fetch('data/weeku/err.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
+      .then(function(j){ if(j&&j.map){ ERR=j.map; } return j; }).catch(function(){return null;});
+    Promise.all([errP, Promise.all(idx.days.map(function(d){
       return fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
-    })).then(function(days){
+    }))]).then(function(res){
+      var days=res[1];
       days = days.filter(function(d){return d && d.pairs && d.pairs.length;});
-      var FIL = {kind:'', date:''};
+      var ALLIDS = [];
+      days.forEach(function(d){ d.pairs.forEach(function(p){ ALLIDS.push(p.id); }); });
+      var FIL = {kind:'', date:'', due:false};
       var fbar = document.getElementById('fbar');
       var KIND_ORDER = ['实词填空','成语填空','混搭填空'];
 
@@ -240,12 +286,33 @@ function dayText(d){
         return KIND_ORDER.concat(extra).map(function(k){return {k:k,n:out[k]||0};});
       }
 
+      function scopeGroups(){
+        var groups = [], map = {};
+        days.forEach(function(d){
+          if(FIL.date && d.date !== FIL.date) return;
+          d.pairs.forEach(function(p){
+            if(FIL.kind && (p.kind||'其他')!==FIL.kind) return;
+            var k = d.date+'|'+p.q+'|'+p.no;
+            if(!map[k]){ map[k]=[]; groups.push(map[k]); }
+            map[k].push(p.id);
+          });
+        });
+        return groups;
+      }
+      function scopeStats(){
+        var o = {'new':0,due:0,learn:0,ok:0,total:0};
+        scopeGroups().forEach(function(ids){ var st=SRS.worst(ids); o[st]++; o.total++; });
+        return o;
+      }
       function renderBar(){
         var ks = kindsOf(), all = ks.reduce(function(s,x){return s+x.n;},0);
         var h = '<span class="fl">按题型</span><span class="chip'+(FIL.kind?'':' on')+'" data-k="">全部<span class="n">'+all+'</span></span>';
         h += ks.map(function(x){
           return '<span class="chip'+(FIL.kind===x.k?' on':'')+'" data-k="'+esc(x.k)+'">'+esc(x.k)+'<span class="n">'+x.n+'</span></span>';
         }).join('');
+        var sm = scopeStats();
+        h += '<span class="chip'+(FIL.due?' on':'')+'" data-srschip="1" title="到期 + 新卡">待复习<span class="n">'+(sm.due+sm['new'])+'</span></span>';
+        h += '<span class="chip'+(FIL.due?'':'')+'" data-srschip2="1" style="cursor:default;color:#6d7683">已掌握 <span class="n">'+sm.ok+' / '+sm.total+'</span></span>';
         if(FIL.date) h += '<span class="chip on" data-date="">只 '+esc(FIL.date.slice(5))+' <span class="n">× 看全部日期</span></span>';
         fbar.innerHTML = h;
       }
@@ -255,6 +322,7 @@ function dayText(d){
         days.forEach(function(d){
           if(FIL.date && d.date !== FIL.date) return;
           var pairs = FIL.kind ? d.pairs.filter(function(p){return (p.kind||'其他')===FIL.kind;}) : d.pairs;
+          if(FIL.due) pairs = pairs.filter(function(p){var st=SRS.state(p.id);return st==='due'||st==='new';});
           if(!pairs.length) return;
           shown += pairs.length;
           h += '<div class="day"><div class="dhead">'
@@ -265,7 +333,7 @@ function dayText(d){
           groupPairs(pairs).forEach(function(x){ h += x.g ? groupCard(x.g) : cardHTML(x.p); });
           h += '</div>';
         });
-        list.innerHTML = shown ? h : '<div class="empty">这个题型在这一天没有错题，换个模块看看</div>';
+        list.innerHTML = shown ? h : '<div class="empty">'+(FIL.due?'今天没有到期或新卡，错题都排到后面去了':'这个题型在这一天没有错题，换个模块看看')+'</div>';
       }
 
       function readHash(){
@@ -273,16 +341,19 @@ function dayText(d){
         var sp = new URLSearchParams(raw);
         FIL.kind = sp.get('kind') || '';
         FIL.date = sp.get('d') || '';
+        FIL.due = sp.get('due') === '1';
         renderBar(); render();
       }
 
       fbar.addEventListener('click', function(e){
         var c = e.target.closest('.chip'); if(!c) return;
         if(c.hasAttribute('data-date')) FIL.date = '';
+        else if(c.hasAttribute('data-srschip')) FIL.due = !FIL.due;
         else { FIL.kind = c.getAttribute('data-k') || ''; }
         var qs = [];
         if(FIL.date) qs.push('d='+encodeURIComponent(FIL.date));
         if(FIL.kind) qs.push('kind='+encodeURIComponent(FIL.kind));
+        if(FIL.due) qs.push('due=1');
         var hash = qs.length ? '#'+qs.join('&') : '';
         if(hash) history.replaceState(null,'',location.pathname+location.search+hash);
         else history.replaceState(null,'',location.pathname+location.search);
@@ -292,6 +363,21 @@ function dayText(d){
       readHash();
 
       list.addEventListener('click', function(e){
+        var sb = e.target.closest('button[data-srs]');
+        if(sb){
+          var foot = sb.closest('.sfoot'), ids = (foot.getAttribute('data-ids')||'').split(',').filter(Boolean);
+          if(!ids.length) return;
+          var ok = sb.getAttribute('data-srs')==='ok';
+          var st = SRS.markMany(ids, ok);
+          var chip = foot.querySelector('.sst');
+          chip.className = 'sst '+st;
+          chip.textContent = SRS.labelIds(ids);
+          var card = foot.closest('.pcard');
+          if(card) card.classList.toggle('isok', st==='ok');
+          renderBar();
+          if(FIL.due) render();
+          return;
+        }
         var b = e.target.closest('button[data-md]');
         if(!b) return;
         var dt = b.getAttribute('data-md');
