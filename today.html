@@ -96,6 +96,10 @@ var REC_Q='zlfx.quiz.rec.v1', REC_D='zlfx.drill.rec.v1';
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fget(u,asText){
+  function once(){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?(asText?r.text():r.json()):null;});}
+  return once().catch(function(){return once();}).catch(function(){return null;});
+}
 function mmss(s){if(s==null)return '—';if(s<60)return s+'s';return Math.floor(s/60)+'分'+(s%60)+'秒';}
 
 var tasks=[], done=load(DONE_KEY,[]), manual=load(MAN_KEY,[]);
@@ -206,10 +210,10 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   })();
 
   // 错题排期（与首页同源：最新一天按题型拆 + 全部到期一张）
-  fetch('data/weeku/index.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(w){
+  fget('data/weeku/index.json').then(function(w){
     if(!w||!w.days||!w.days.length) return;
     return Promise.all(w.days.map(function(x){
-      return fetch('data/weeku/'+x.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+      return fget('data/weeku/'+x.d+'.json');
     })).then(function(days){
       days=days.filter(Boolean);
       var groups=[], map={};
@@ -249,7 +253,7 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   }).catch(function(){});
 
   // 资料分析今日 10 篇
-  fetch('data/zlfx/daily/index.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(dx){
+  fget('data/zlfx/daily/index.json').then(function(dx){
     var files=(dx&&dx.files)||[]; if(!files.length) return;
     var last=files[files.length-1].replace('.json','');
     var recs=load(REC_D,[]).filter(function(r){return r.date===last;});
@@ -262,7 +266,7 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   }).catch(function(){});
 
   // 人民网语料今天更新了没
-  fetch('shim.js?t='+Date.now()).then(function(r){return r.ok?r.text():'';}).then(function(txt){
+  fget('shim.js?t='+Date.now(),1).then(function(txt){
     var m=String(txt).match(/PEOPLE_VER\s*=\s*['"](\d{8,14})/);
     if(!m) return;
     var ver=m[1], vd=ver.slice(0,8), vdDash=vd.slice(0,4)+'-'+vd.slice(4,6)+'-'+vd.slice(6,8);
