@@ -30,6 +30,18 @@ a{color:var(--acc)}
 .bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
 .bars .b i{display:block;width:100%;max-width:34px;margin:0 auto;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
 .bars .b span{color:var(--sub);font-size:calc(10.5px * var(--fsz,1))}
+.rvrow{display:flex;align-items:center;gap:11px;padding:10px 2px;border-top:1px solid var(--line)}
+.rvrow:first-child{border-top:0;padding-top:2px}
+.rvdone{opacity:.45}
+.rvdone .t{text-decoration:line-through;text-decoration-color:rgba(154,164,178,.5)}
+.rck{width:20px;height:20px;border-radius:5px;border:1px solid var(--line);background:#1a2029;color:var(--sub);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;line-height:1}
+.rck.on{border-color:#2b6b3c;background:rgba(46,160,67,.15);color:#8ee6a4}
+.rvmain{flex:1;min-width:0}
+.rvmain .t{font-size:calc(13.5px * var(--fsz,1));font-weight:600}
+.rvmain .t a{color:inherit;text-decoration:none}
+.rvmain .t a:hover{color:var(--acc)}
+.rvmain .m{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-top:1px}
+.rvgo{color:var(--acc);font-size:calc(11.5px * var(--fsz,1));white-space:nowrap;flex:0 0 auto}
 .fbline{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
 .fbline b{color:var(--fg);font-weight:600}
 h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-spacing:.6px;margin:26px 0 12px}
@@ -54,6 +66,11 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
   <div class="st"><div class="v">—</div><div class="k">正确率</div></div>
   <div class="st"><div class="v">—</div><div class="k">平均用时/题</div></div>
   <div class="st"><div class="v">—</div><div class="k">连续打卡</div></div>
+</div>
+
+<div class="panel" id="rvpanel">
+  <div class="ph"><b>今日复盘</b><span id="rvdate"></span></div>
+  <div id="rvlist"><div class="mini">读取中…</div></div>
 </div>
 
 <div class="panel">
@@ -205,6 +222,69 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
     if(w&&w.totalPairs) s+='<span>·</span><span>错题 <b>'+w.totalPairs+'</b> 组可重练</span>';
     qz.innerHTML=s+'<span>·</span><span>模考 / 练习</span>';
   }).catch(()=>{ qz.innerHTML='<span>题库读取失败</span>'; });
+
+  /* ---------- 今日复盘 ---------- */
+  (function(){
+    const wrap=document.getElementById('rvlist'), dlab=document.getElementById('rvdate');
+    const now=new Date(), today=dstr(now), yes=new Date(now); yes.setDate(now.getDate()-1); const yest=dstr(yes);
+    dlab.textContent=today+' · 只列需要回看的内容';
+    const doneKey='review.done.'+today; let done=load(doneKey,[]);
+    const rows=[];
+    const TYPE_ORDER=['实词填空','成语填空','混搭填空'];
+    const wkUrl=(d,k)=>'weeku.html#d='+encodeURIComponent(d)+'&kind='+encodeURIComponent(k);
+
+    function paintRv(){
+      if(!rows.length){wrap.innerHTML='<span class="mini">今天没有待复盘内容</span>';return;}
+      wrap.innerHTML=rows.slice().sort((a,b)=>(a.id.slice(0,3)==='wk-'?0:1)-(b.id.slice(0,3)==='wk-'?0:1)).map(r=>{
+        const on=done.indexOf(r.id)>=0;
+        return '<div class="rvrow'+(on?' rvdone':'')+'">'
+          +'<span class="rck'+(on?' on':'')+'" data-ck="'+esc(r.id)+'" title="'+(on?'已复盘，点一下取消':'点一下标记已复盘')+'">'+(on?'✓':'')+'</span>'
+          +'<div class="rvmain"><div class="t"><a href="'+r.href+'">'+r.title+'</a></div><div class="m">'+r.meta+'</div></div>'
+          +'<a class="rvgo" href="'+r.href+'">去复盘 →</a></div>';
+      }).join('');
+    }
+    paintRv();
+    wrap.addEventListener('click',e=>{
+      const ck=e.target.closest('[data-ck]'); if(!ck)return;
+      const id=ck.getAttribute('data-ck'), i=done.indexOf(id);
+      if(i>=0)done.splice(i,1); else done.push(id);
+      localStorage.setItem(doneKey,JSON.stringify(done));
+      paintRv();
+    });
+
+    // 逻辑填空：最新一天的错题，按题型模块拆成独立待办
+    fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(w=>{
+      if(!w||!w.days||!w.days.length) return;
+      const d0=w.days[0].d;
+      return fetch('data/weeku/'+d0+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(day=>{
+        if(!day||!day.pairs) return;
+        const isToday=(d0===today);
+        const byKind={};
+        day.pairs.forEach(p=>{const k=p.kind||'其他'; byKind[k]=(byKind[k]||0)+1;});
+        TYPE_ORDER.concat(Object.keys(byKind).filter(k=>TYPE_ORDER.indexOf(k)<0)).forEach(k=>{
+          const n=byKind[k]; if(!n) return;
+          rows.push({id:'wk-'+d0+'-'+k, href:wkUrl(d0,k),
+            title:'逻辑填空 · '+k+'（'+d0.slice(5)+'）',
+            meta:(isToday?'今日':'昨日')+'错题 '+n+' 组辨析 · 点进去只看这一类'});
+        });
+        paintRv();
+      });
+    }).catch(()=>{});
+
+    // 资料分析：今日 10 篇 + 本地判定进度
+    Promise.all([
+      fetch('data/zlfx/daily/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
+    ]).then(([dx])=>{
+      const files=(dx&&dx.files)||[]; if(!files.length) return;
+      const last=files[files.length-1].replace('.json','');
+      const recs=load('zlfx.drill.rec.v1',[]).filter(r=>r.date===last);
+      const nq=recs.length, okn=recs.filter(r=>r.okA).length;
+      rows.push({id:'zl-'+last, href:'drill.html',
+        title:'资料分析 · '+(last===today?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
+        meta:'50 题 · '+(nq?('已判 '+nq+' 题，命中题型 '+okn+' 个'+((50-nq)>0?('，还剩 '+(50-nq)+' 题'):'，已做完')):'还没开始，先做 5 题也行')});
+      paintRv();
+    }).catch(()=>{});
+  })();
 })();
 </script>
 <script src="sync.js?v=202612142530"></script>

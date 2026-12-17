@@ -21,6 +21,11 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .sw i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#8b949e;transition:.15s}
 .sw.on i{background:#1d3a24}
 .sw.on i::after{left:17px;background:var(--ok)}
+.fbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 14px;font-size:calc(12px * var(--fsz,1))}
+.fbar .fl{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-right:2px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:1px 11px;color:var(--sub);cursor:pointer;background:#141a22;user-select:none;line-height:1.9}
+.chip.on{border-color:var(--acc);color:var(--fg);background:rgba(76,141,255,.14)}
+.chip .n{margin-left:4px;color:var(--sub);font-size:calc(10.5px * var(--fsz,1))}
 .day{margin:26px 0 6px}
 .dhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
 .dhead .dt{font-size:calc(15.5px * var(--fsz,1));font-weight:700}
@@ -70,6 +75,7 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 <p class="sub">每天把粉笔逻辑填空错题里「选错的实词 / 成语」和正确项配成一对，按日期归档；点词直接查词条。</p>
 
 <div class="sum" id="sum"><span>读取中…</span></div>
+<div class="fbar" id="fbar"></div>
 <div id="list"></div>
 </div>
 
@@ -216,18 +222,74 @@ function dayText(d){
     Promise.all(idx.days.map(function(d){
       return fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
     })).then(function(days){
-      var h = '';
-      days.forEach(function(d){
-        if(!d || !d.pairs) return;
-        h += '<div class="day"><div class="dhead">'
-          + '<span class="dt">'+d.date+'</span><span class="dw">'+(d.weekday||'')+'</span>'
-          + '<span class="dm">'+(d.label||'')+' · '+d.pairs.length+' 组辨析 · '+((d.words||[]).length)+' 个词</span>'
-          + '<button data-md="'+d.date+'">导出 Markdown</button>'
-          + '</div>';
-        groupPairs(d.pairs).forEach(function(x){ h += x.g ? groupCard(x.g) : cardHTML(x.p); });
-        h += '</div>';
+      days = days.filter(function(d){return d && d.pairs && d.pairs.length;});
+      var FIL = {kind:'', date:''};
+      var fbar = document.getElementById('fbar');
+      var KIND_ORDER = ['实词填空','成语填空','混搭填空'];
+
+      function kindsOf(){
+        var out = {}, extra = [];
+        days.forEach(function(d){
+          if(FIL.date && d.date !== FIL.date) return;
+          d.pairs.forEach(function(p){
+            var k = p.kind || '其他';
+            out[k] = (out[k]||0)+1;
+            if(KIND_ORDER.indexOf(k)<0 && extra.indexOf(k)<0) extra.push(k);
+          });
+        });
+        return KIND_ORDER.concat(extra).map(function(k){return {k:k,n:out[k]||0};});
+      }
+
+      function renderBar(){
+        var ks = kindsOf(), all = ks.reduce(function(s,x){return s+x.n;},0);
+        var h = '<span class="fl">按题型</span><span class="chip'+(FIL.kind?'':' on')+'" data-k="">全部<span class="n">'+all+'</span></span>';
+        h += ks.map(function(x){
+          return '<span class="chip'+(FIL.kind===x.k?' on':'')+'" data-k="'+esc(x.k)+'">'+esc(x.k)+'<span class="n">'+x.n+'</span></span>';
+        }).join('');
+        if(FIL.date) h += '<span class="chip on" data-date="">只 '+esc(FIL.date.slice(5))+' <span class="n">× 看全部日期</span></span>';
+        fbar.innerHTML = h;
+      }
+
+      function render(){
+        var h = '', shown = 0;
+        days.forEach(function(d){
+          if(FIL.date && d.date !== FIL.date) return;
+          var pairs = FIL.kind ? d.pairs.filter(function(p){return (p.kind||'其他')===FIL.kind;}) : d.pairs;
+          if(!pairs.length) return;
+          shown += pairs.length;
+          h += '<div class="day"><div class="dhead">'
+            + '<span class="dt">'+d.date+'</span><span class="dw">'+(d.weekday||'')+'</span>'
+            + '<span class="dm">'+(FIL.kind?('只看 '+esc(FIL.kind)+' · '):(d.label?esc(d.label)+' · ':''))+pairs.length+' 组辨析</span>'
+            + '<button data-md="'+d.date+'">导出 Markdown</button>'
+            + '</div>';
+          groupPairs(pairs).forEach(function(x){ h += x.g ? groupCard(x.g) : cardHTML(x.p); });
+          h += '</div>';
+        });
+        list.innerHTML = shown ? h : '<div class="empty">这个题型在这一天没有错题，换个模块看看</div>';
+      }
+
+      function readHash(){
+        var raw = location.hash.replace(/^#/,'');
+        var sp = new URLSearchParams(raw);
+        FIL.kind = sp.get('kind') || '';
+        FIL.date = sp.get('d') || '';
+        renderBar(); render();
+      }
+
+      fbar.addEventListener('click', function(e){
+        var c = e.target.closest('.chip'); if(!c) return;
+        if(c.hasAttribute('data-date')) FIL.date = '';
+        else { FIL.kind = c.getAttribute('data-k') || ''; }
+        var qs = [];
+        if(FIL.date) qs.push('d='+encodeURIComponent(FIL.date));
+        if(FIL.kind) qs.push('kind='+encodeURIComponent(FIL.kind));
+        var hash = qs.length ? '#'+qs.join('&') : '';
+        if(hash) history.replaceState(null,'',location.pathname+location.search+hash);
+        else history.replaceState(null,'',location.pathname+location.search);
+        renderBar(); render();
       });
-      list.innerHTML = h;
+      window.addEventListener('hashchange', readHash);
+      readHash();
 
       list.addEventListener('click', function(e){
         var b = e.target.closest('button[data-md]');
