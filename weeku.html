@@ -77,6 +77,12 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .empty{color:var(--sub);text-align:center;padding:40px 0}
 @media (max-width:560px){.stem{line-height:1.95}.opts{gap:6px}}
 .annimg{width:100%;height:auto;display:block;border-radius:10px;background:#1e222a}
+/* 标注图收小：卡片里只占一块，点开再放大看细节 */
+.pcard .annwrap .annimg{width:auto;max-width:min(100%,240px);max-height:180px;height:auto;object-fit:contain;
+  margin:4px 0 2px;border:1px solid #232b36;border-radius:7px;background:#151a21;cursor:zoom-in}
+.anncap{display:block;color:#6d7683;font-size:calc(10.5px * var(--fsz,1));line-height:1.6;margin:0 0 8px}
+.pcard .annwrap .annslide{display:none !important}
+.pcard .stem:has(.annimg){padding:2px 0 0}
 .mline{background:#12171e;border:1px solid #212833;border-radius:9px;padding:9px 11px;margin:7px 0}
 .mhd{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:calc(13px * var(--fsz,1));line-height:1.6}
 .mno{color:#f7aa30;font-weight:700;font-size:calc(14px * var(--fsz,1))}
@@ -159,7 +165,8 @@ function cardHTML(p){
     + (p.rate?'<span class="tag r">正确率 '+esc(p.rate)+'</span>':'')
     + (p.tsec?'<span>用时 '+p.tsec+' 秒</span>':'')
     + '</div>'
-    + (p.anno ? '<div class="stem"><img class="annimg" loading="lazy" src="'+esc(p.anno)+'" alt="题干标注"></div>' : '<div class="stem">'+stemHTML(p.stem||'', p.blank)+'</div>')
+    + '<div class="stem">'+stemHTML(p.stem||'', p.blank)+'</div>'
+    + (p.anno ? ('<img class="annimg" loading="lazy" src="'+esc(p.anno)+'" alt="题干标注"><span class="anncap">标注图 · 虚线框是定位词，点开放大</span>') : '')
     + '<div class="words">'
     + '<span class="p"><span class="k">正确项</span>'+wlink(p.w,'ok')+'</span>'
     + '<span class="arrow">vs</span>'
@@ -200,7 +207,8 @@ function groupCard(rows){
       + '</div>';
   }).join('');
   return '<div class="pcard'+(st==='ok'?' isok':'')+'" data-card="'+ids.join(',')+'">' + head
-    + (img ? '<div class="stem"><img class="annimg" loading="lazy" src="'+esc(img)+'" alt="题干标注（'+rows.length+'空）"></div>' : '<div class="stem">'+stemHTML(p0.stem||'', 0)+'</div>')
+    + '<div class="stem">'+stemHTML(p0.stem||'', 0)+'</div>'
+    + (img ? ('<img class="annimg" loading="lazy" src="'+esc(img)+'" alt="题干标注（'+rows.length+'空）"><span class="anncap">标注图（'+rows.length+' 空）· 点开放大</span>') : '')
     + body
     + (p0.source?'<div class="src">'+esc(p0.source)+'</div>':'')
     + srsFoot(ids)
