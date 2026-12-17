@@ -1,0 +1,325 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>闪卡 · 词义辨析</title>
+<style>
+:root{--fsz:1;--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+a{color:var(--acc);text-decoration:none}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+h1{font-size:calc(18px * var(--fsz,1));margin:0;letter-spacing:.4px}
+.hd .hdd{color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:flex;background:#151a21;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{appearance:none;border:0;background:transparent;color:var(--sub);font-size:calc(12px * var(--fsz,1));padding:5px 11px;cursor:pointer;font-family:inherit}
+.seg button.on{background:#1f2a3a;color:#cfe0ff}
+.clock{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--sub);font-size:calc(12.5px * var(--fsz,1))}
+.clock b{color:var(--fg);font-size:calc(16px * var(--fsz,1))}
+.clock b.warn{color:var(--bad)}
+.prog{height:4px;background:#1b2430;border-radius:3px;overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--acc);width:100%;transition:width .3s linear}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tg{font-size:calc(10.5px * var(--fsz,1));border:1px solid var(--line);border-radius:9px;padding:1px 8px;color:var(--sub);white-space:nowrap}
+.tg.k{color:#8fb7ff;border-color:#2c3f63;background:rgba(76,141,255,.08)}
+.tg.e{color:#d2b3ff;border-color:#4a3a6d;background:rgba(163,113,247,.09)}
+.tg.ok{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.ask{font-size:calc(13px * var(--fsz,1));color:#c9d1db;margin-bottom:10px}
+.ask b{color:#fff}
+.stem{font-size:calc(14.5px * var(--fsz,1));line-height:1.95;color:#eef1f5;background:#11161d;border:1px solid #202834;border-radius:10px;padding:12px 13px}
+.stem u{color:#ffd479;text-decoration:none;font-weight:600;border-bottom:1px dashed #7a5f1b;padding:0 2px}
+.stem .other{color:#5c6675}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:13px}
+.opt{appearance:none;font-family:inherit;cursor:pointer;text-align:left;background:#1a2029;border:1px solid #2a3444;border-radius:11px;color:var(--fg);font-size:calc(16px * var(--fsz,1));font-weight:600;padding:14px 12px;letter-spacing:.5px;transition:.12s}
+.opt:hover{border-color:var(--acc);background:#1c2632}
+.opt:disabled{cursor:default}
+.opt .ab{font-size:calc(10.5px * var(--fsz,1));color:var(--sub);font-weight:400;display:block;letter-spacing:0;margin-bottom:2px}
+.opt.right{border-color:#2b6b3c;background:rgba(46,160,67,.12);color:#9ff0b4}
+.opt.wrong{border-color:#7a3230;background:rgba(248,81,73,.1);color:#ffb0aa}
+.res{margin-top:14px;border-top:1px dashed #222a34;padding-top:12px}
+.verdict{font-size:calc(13.5px * var(--fsz,1));font-weight:600;margin-bottom:8px}
+.verdict .bad{color:#ff8b8b}.verdict .good{color:#8ee6a4}
+.ln{display:flex;gap:8px;font-size:calc(13px * var(--fsz,1));line-height:1.8;margin-bottom:7px;color:#cfd6df}
+.ln .k{flex:0 0 58px;color:var(--sub);font-size:calc(11.5px * var(--fsz,1));line-height:2}
+.ln .v b{color:#fff}
+.nextbtn{appearance:none;font-family:inherit;cursor:pointer;width:100%;margin-top:10px;background:var(--acc);border:0;border-radius:11px;color:#fff;font-size:calc(15px * var(--fsz,1));font-weight:600;padding:13px}
+.nextbtn:hover{background:#3d7df0}
+.mini{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));line-height:1.8;margin:10px 2px 0}
+.sum .big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:4px 0 14px}
+.sum .b{background:#11161d;border:1px solid #202834;border-radius:11px;padding:11px 12px}
+.sum .b .v{font-size:calc(22px * var(--fsz,1));font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.sum .b .k{color:var(--sub);font-size:calc(11px * var(--fsz,1))}
+.tt{font-size:calc(13px * var(--fsz,1));color:var(--sub);margin:14px 0 7px;letter-spacing:.5px}
+.wl{border:1px solid #202834;border-radius:10px;overflow:hidden}
+.wl .r{display:flex;gap:8px;align-items:baseline;padding:8px 11px;border-top:1px solid #202834;font-size:calc(12.5px * var(--fsz,1))}
+.wl .r:first-child{border-top:0}
+.wl .r .a{color:#ffb0aa}.wl .r .b{color:#8ee6a4}.wl .r .x{color:var(--sub);margin-left:auto;font-size:calc(11px * var(--fsz,1))}
+.take{background:linear-gradient(120deg,#1a2434,#151a21 70%);border:1px solid #2a3444;border-left:3px solid var(--warn);border-radius:11px;padding:11px 13px;font-size:calc(13px * var(--fsz,1));line-height:1.85}
+.take b{color:#ffd479}
+.row2{display:flex;gap:9px;margin-top:12px}
+.row2 button,.row2 a{flex:1;text-align:center;appearance:none;font-family:inherit;cursor:pointer;background:#1a2029;border:1px solid #2a3444;border-radius:11px;color:var(--fg);font-size:calc(13.5px * var(--fsz,1));padding:11px 10px;font-weight:600}
+.row2 button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.empty{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 18px;text-align:center;color:var(--sub);line-height:2}
+.empty b{color:var(--fg);display:block;font-size:calc(16px * var(--fsz,1));margin-bottom:6px}
+@media (max-width:520px){.opts{grid-template-columns:1fr}.sum .big{grid-template-columns:1fr 1fr}.wrap{padding:16px 13px 50px}}
+</style>
+<script src="srs.js?v=202612171900"></script>
+</head><body><div class="wrap">
+
+<div class="hd"><h1>闪卡 · 词义辨析</h1><span class="hdd"><a href="index.html">← 首页</a> · <a href="weeku.html">完整解析</a></span></div>
+
+<div class="bar">
+  <div class="seg" id="seg">
+    <button data-t="60" class="on">60 秒</button><button data-t="180">3 分钟</button><button data-t="0">不限</button>
+  </div>
+  <div class="clock" id="clockbox"><b id="clock">60</b>s 后结算</div>
+</div>
+<div class="prog" id="progwrap"><i id="prog"></i></div>
+
+<div id="stage"><div class="empty"><b>正在读取错题…</b>每次只判一个空：两个词里选一个，选完立刻告诉你差在哪。</div></div>
+
+</div>
+<script>
+const CIRC=['①','②','③','④','⑤','⑥','⑦','⑧','⑨'];
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+const pad=n=>('0'+n).slice(-2);
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+function fget(u,n){
+  n=n==null?3:n;
+  return fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok) throw new Error('HTTP '+r.status);return r.json();})
+    .catch(e=>{ if(n>0){ return new Promise(res=>setTimeout(res,1200)).then(()=>fget(u,n-1)); } throw e; });
+}
+function sents(t){
+  const out=[];let s='';
+  for(const ch of String(t||'')){
+    s+=ch;
+    if('。！？'.indexOf(ch)>=0){ out.push(s); s=''; }
+  }
+  if(s.trim())out.push(s);
+  return out;
+}
+/* 取包含目标空位的那一句；太短就补前一句，太长就围绕空位截窗 */
+function focusStem(stem,blank,blanks){
+  const mk='___'+(CIRC[blank-1]||'①')+'___';
+  const parts=sents(stem);
+  let i=parts.findIndex(p=>p.indexOf(mk)>=0);
+  if(i<0){ return esc(String(stem).slice(0,140))+'…'; }
+  let s=parts[i];
+  if(s.length<26&&i>0) s=parts[i-1]+s;
+  if(s.length>170){
+    const at=s.indexOf(mk);
+    s=(at>70?'…':'')+s.slice(Math.max(0,at-70),Math.min(s.length,at+70))+'…';
+  }
+  /* 别把其他空位也高亮 */
+  let out=esc(s);
+  out=out.replace(/___[①②③④⑤⑥⑦⑧⑨]___/g,m=>{
+    if(m===mk) return '<u>'+m+'</u>';
+    return '<span class="other">'+m+'</span>';
+  });
+  return out;
+}
+
+let PAIRS=[], ERRMAP={}, LOGS={bad:[]};
+let queue=[], cur=null, reveal=null, stat=null, dur=60, left=60, tick=null, locked=false;
+
+const stage=document.getElementById('stage');
+const clockEl=document.getElementById('clock');
+const prog=document.getElementById('prog');
+
+function stateOf(id){ return SRS?SRS.state(id):'new'; }
+function rankOf(st){ return {'due':3,'new':2,'learn':1,'ok':0}[st]||0; }
+
+function buildQueue(){
+  const pool=PAIRS.filter(p=>stateOf(p.id)!=='ok');
+  const okPool=PAIRS.filter(p=>stateOf(p.id)==='ok');
+  const keyed=pool.map(p=>({p:p,r:rankOf(stateOf(p.id))+Math.random()*0.9}));
+  keyed.sort((a,b)=>b.r-a.r);
+  let q=keyed.map(x=>x.p);
+  if(!q.length) q=okPool.slice();          /* 全掌握了 → 巩固模式 */
+  return q;
+}
+
+function start(){
+  stat={n:0,ok:0,logs:[],seen:{},first:{},attempts:0};
+  reveal=null;
+  queue=buildQueue();
+  left=dur||0;
+  const box=document.getElementById('clockbox');
+  box.innerHTML = dur?('<b id="clock">'+dur+'</b>s 后结算'):'<b id="clock">不限</b>时长，刷完为止';
+  prog.style.display=dur?'block':'none';
+  prog.style.width='100%';
+  clearInterval(tick); tick=null;
+  if(dur){
+    tick=setInterval(()=>{
+      left--;
+      const c=document.getElementById('clock');
+      if(c){ c.textContent=Math.max(0,left); if(left<=10)c.classList.add('warn'); }
+      prog.style.width=Math.max(0,left/dur*100)+'%';
+      if(left<=0){ clearInterval(tick); tick=null; summary(); }
+    },1000);
+  }
+  draw();
+}
+
+function draw(){
+  const rv=reveal;
+  if(!rv && !queue.length){ return summary(); }
+  const p = rv ? rv.p : queue[0];
+  cur=p;
+  const tagErr=(ERRMAP[p.id]||[])[0];
+  const st=stateOf(p.id);
+  const stTxt=st==='new'?'新卡':(st==='due'?'今日到期':(st==='learn'?(SRS?SRS.label(p.id):'待复习'):'巩固'));
+  const opts=[{t:p.w},{t:p.alt}];
+  if(Math.random()<0.5){ const t=opts[0]; opts[0]=opts[1]; opts[1]=t; }
+  cur.opts=opts;
+
+  const optHTML=opts.map((o,i)=>{
+    let cls='opt';
+    if(rv){
+      if(o.t===p.w) cls+=' right';
+      if(i===rv.picked_i && !rv.right) cls+=' wrong';
+    }
+    return '<button class="'+cls+'" data-i="'+i+'"'+(rv?' disabled':'')+'><span class="ab">'+(i?'B':'A')+'</span>'+esc(o.t)+'</button>';
+  }).join('');
+
+  let resHTML='';
+  if(rv){
+    const after=stateOf(p.id);
+    resHTML='<div class="res">'
+      + '<div class="verdict">'+(rv.right?'判对了 <span class="good">✓</span>':'判错了 <span class="bad">✗</span>')
+        + '<span style="font-size:calc(11.5px * var(--fsz,1));color:var(--sub);font-weight:400;margin-left:8px">'
+        + esc(after==='ok'?'这张已掌握':('排期：'+(SRS?SRS.label(p.id):'')))+'</span></div>'
+      + '<div class="ln"><span class="k">你选的</span><span class="v"><b>'+esc(rv.picked)+'</b>'+(rv.right?'　（就是正确项）':'　（正确项是 <b>'+esc(p.w)+'</b>）')+'</span></div>'
+      + (p.note?'<div class="ln"><span class="k">差在哪</span><span class="v">'+esc(p.note)+'</span></div>':'')
+      + (p.why&&p.why.ok?'<div class="ln"><span class="k">为什么用</span><span class="v">'+esc(p.why.ok)+'</span></div>':'')
+      + (p.why&&p.why.no&&!rv.right?'<div class="ln"><span class="k">为什么不用</span><span class="v">'+esc(p.why.no)+'</span></div>':'')
+      + '<button class="nextbtn" id="nx">'+(queue.length?'下一张 →':'看本轮结果 →')+'</button>'
+      + '</div>';
+  }
+
+  stage.innerHTML =
+    '<div class="card">'
+    + '<div class="tags">'
+      + '<span class="tg">'+esc(p.kind||'混搭填空')+'</span>'
+      + (p.kp?'<span class="tg">'+esc(p.kp)+'</span>':'')
+      + (tagErr?'<span class="tg e">'+esc(tagErr)+'</span>':'')
+      + '<span class="tg">'+esc(stTxt)+'</span>'
+      + '<span class="tg">'+esc((p.date||'').slice(5))+(p.blanks>1?(' · '+p.blanks+' 空'):'')+'</span>'
+      + (p.tsec>=60?'<span class="tg">用时 '+p.tsec+'s</span>':'')
+      + (p.rate?'<span class="tg">全站 '+esc(p.rate)+'</span>':'')
+    + '</div>'
+    + '<div class="ask">这个空该填哪个？<b>先看空前空后的呼应词，再判断两个词的落点差在哪</b></div>'
+    + '<div class="stem">'+focusStem(p.stem,p.blank,p.blanks)+'</div>'
+    + '<div class="opts">'+optHTML+'</div>'
+    + resHTML
+    + '<div class="mini">'+(rv?('已判 '+stat.n+' 张 · 还剩 '+queue.length+' 张 · 判错的本轮重排'):('第 '+(stat.n+1)+' 张 · 本轮剩 '+queue.length+' 张 · 键盘 1 / 2 也可选'))+'</div>'
+    + '</div>';
+
+  if(!rv){
+    stage.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>pick(+b.getAttribute('data-i'))));
+  }else{
+    const nx=document.getElementById('nx');
+    if(nx) nx.addEventListener('click',()=>{ reveal=null; if(!queue.length){ summary(); } else { draw(); } });
+  }
+}
+
+function pick(i){
+  if(reveal||!cur||!cur.opts||!cur.opts[i]) return;
+  const p=cur, picked=p.opts[i].t, right=(picked===p.w);
+  stat.attempts++;
+  if(!stat.first[p.id]){ stat.first[p.id]=1; stat.n++; if(right) stat.ok++; }
+  stat.logs.push({id:p.id,w:p.w,alt:picked,ok:right,kind:p.kind,note:p.note,err:(ERRMAP[p.id]||[])[0]||''});
+  if(SRS) SRS.mark(p.id, right);
+  /* 判错 → 本轮末尾再出现一次，保证当场纠回来 */
+  queue.shift();
+  if(!right && !(stat.seen[p.id]>=1)){ stat.seen[p.id]=1; queue.push(p); }
+  reveal={p:p,picked:picked,right:right,picked_i:i};
+  draw();
+}
+
+function summary(){
+  clearInterval(tick); tick=null;
+  const s=stat||{n:0,ok:0,logs:[],attempts:0};
+  const rate=s.n?Math.round(s.ok/s.n*100):0;
+  const byId={}; s.logs.forEach(l=>{ byId[l.id]=l; });
+  const ids=Object.keys(byId);
+  const still=ids.filter(id=>!byId[id].ok).map(id=>byId[id]);
+  const fixed=ids.filter(id=>byId[id].ok&&(s.logs.filter(l=>l.id===id&&!l.ok).length)).length;
+  const errN={};
+  still.forEach(l=>{ if(l.err) errN[l.err]=(errN[l.err]||0)+1; });
+  const errTop=Object.keys(errN).sort((a,b)=>errN[b]-errN[a])[0];
+  let dueLeft=0;
+  try{ dueLeft=PAIRS.filter(p=>stateOf(p.id)==='due').length; }catch(e){}
+
+  const takeFrom=(still.length?still[still.length-1]:byId[ids[ids.length-1]]);
+
+  stage.innerHTML=
+    '<div class="card sum">'
+    + '<div style="font-size:calc(13px*var(--fsz,1));color:var(--sub);margin-bottom:10px">本轮结算 · 判了 '+s.n+' 组（共 '+s.attempts+' 次判定）</div>'
+    + '<div class="big">'
+      + '<div class="b"><div class="v">'+s.n+'</div><div class="k">过的组数</div></div>'
+      + '<div class="b"><div class="v" style="color:'+(rate>=70?'#8ee6a4':(rate>=40?'#ffd479':'#ffb0aa'))+'">'+rate+'%</div><div class="k">首次判对 '+s.ok+' / '+s.n+'</div></div>'
+      + '<div class="b"><div class="v">'+dueLeft+'</div><div class="k">明日到期</div></div>'
+    + '</div>'
+    + '<div class="mini" style="margin:0 0 4px">'+(still.length?'还剩 <b style="color:#ffb0aa">'+still.length+'</b> 组没纠回来，已经按「没记住」排到明天。':'本轮全部纠回来了。')+(fixed?(' 其中 '+fixed+' 组是重判时纠回的。'):'')+'</div>'
+    + (still.length?'<div class="wl">'
+        + still.map(l=>'<div class="r"><span class="a">'+esc(l.alt)+'</span><span style="color:#5c6675">⇄</span><span class="b">'+esc(l.w)+'</span><span class="x">'+esc(l.kind||'')+'</span></div>').join('')
+        + '</div>':'')
+    + (errTop?'<div class="tt">本轮没纠回来最多的错因</div><div class="take">'+esc(errTop)+' × <b>'+errN[errTop]+'</b>　—　下一轮重点看这一类线索（空后解释、并列对举或搭配对象）。</div>':'')
+    + (takeFrom&&takeFrom.note?'<div class="tt">带走这一句</div><div class="take">'+esc(takeFrom.note)+'</div>':'')
+    + '<div class="row2"><button class="pri" id="again">再来一轮</button><a href="weeku.html#due=1" style="display:flex;align-items:center;justify-content:center">看完整解析</a></div>'
+    + '<div class="row2"><a href="index.html" style="display:flex;align-items:center;justify-content:center">回首页</a><a href="today.html" style="display:flex;align-items:center;justify-content:center">今日清单</a></div>'
+    + '</div>';
+
+  prog.style.display='none';
+  document.getElementById('clockbox').innerHTML='<b id="clock">完成</b>';
+  document.getElementById('again').addEventListener('click',()=>{ start(); });
+
+  try{
+    const k='flash.rec.'+todayStr();
+    const old=JSON.parse(localStorage.getItem(k)||'{"n":0,"ok":0}');
+    old.n+=s.n; old.ok+=s.ok;
+    localStorage.setItem(k,JSON.stringify(old));
+  }catch(e){}
+}
+
+/* 选项按钮上的字母在点击后仍要能识别，这里给 pick 用索引即可 */
+document.addEventListener('keydown',e=>{
+  if(/^(1|2)$/.test(e.key)&&!reveal&&cur){ pick(+e.key-1); }
+  else if((e.key==='Enter'||e.key===' ')&&locked){ const n=document.getElementById('nx'); if(n) n.click(); }
+});
+
+document.getElementById('seg').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));
+  dur=+b.getAttribute('data-t');
+  start();
+});
+
+(function boot(){
+  Promise.all([fget('data/weeku/index.json'), fget('data/weeku/err.json').catch(()=>null)])
+  .then(([idx,err])=>{
+    if(!idx||!idx.days||!idx.days.length){
+      stage.innerHTML='<div class="empty"><b>还没有错题</b>今晚 19:00 抓完粉笔错题后这里才有卡。</div>'; return;
+    }
+    ERRMAP=(err&&err.map)||{};
+    return Promise.all(idx.days.map(d=>fget('data/weeku/'+d.d+'.json',2).catch(()=>null)))
+      .then(days=>{
+        PAIRS=[];
+        days.filter(Boolean).forEach(d=>(d.pairs||[]).forEach(p=>{
+          const o=Object.assign({},p); o.date=d.date; o.label=d.label; o.blanks=p.blanks||1;
+          PAIRS.push(o);
+        }));
+        if(!PAIRS.length){ stage.innerHTML='<div class="empty"><b>还没有错题</b></div>'; return; }
+        start();
+      });
+  })
+  .catch(e=>{
+    stage.innerHTML='<div class="empty"><b>数据读不出来</b>'+esc(e&&e.message||'网络异常')+'　刷新一次试试。</div>';
+  });
+})();
+</script>
+</body></html>
