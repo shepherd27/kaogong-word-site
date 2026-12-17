@@ -4,86 +4,106 @@
 <meta name="theme-color" content="#0e1116">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>学习统计 · 备考工作台</title>
+<title>备考工作台</title>
 <style>
-:root{--fsz:1;--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043}
+:root{--fsz:1;--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:24px 18px 70px}
-h1{font-size:calc(19px * var(--fsz,1));margin:0 0 16px;letter-spacing:.4px}
-a{color:var(--acc)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.st .v{font-size:calc(24px * var(--fsz,1));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
-.st .k{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-top:2px}
+a{color:var(--acc);text-decoration:none}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h1{font-size:calc(19px * var(--fsz,1));margin:0;letter-spacing:.4px}
+.hd .hdd{color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 13px}
+.st .v{font-size:calc(22px * var(--fsz,1));font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.st .k{color:var(--sub);font-size:calc(11px * var(--fsz,1));margin-top:3px;line-height:1.5}
+.st .k b{color:#c9d1db;font-weight:600}
+.next{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(120deg,#17202c,#151a21 70%);border:1px solid #2a3444;border-left:3px solid var(--acc);border-radius:11px;padding:10px 14px;margin-bottom:12px;color:var(--fg)}
+.next .nl{font-size:calc(10.5px * var(--fsz,1));color:#8fb7ff;letter-spacing:1px}
+.next b{font-size:calc(14px * var(--fsz,1))}
+.next .nm{color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
+.next .ng{margin-left:auto;font-size:calc(12px * var(--fsz,1))}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:12px}
-.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}
 .ph b{font-size:calc(13.5px * var(--fsz,1))}
-.ph span{color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
-.ph a{font-size:calc(11.5px * var(--fsz,1));text-decoration:none;white-space:nowrap}
+.ph span,.ph a{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));text-decoration:none;white-space:nowrap}
 .phR{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.hm{display:grid;grid-template-rows:repeat(7,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:4px;justify-content:start}
-.hm .c{border-radius:4px;background:#1d242e}
+.hm{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:12px;gap:3px;justify-content:start}
+.hm .c{border-radius:3px;background:#1d242e}
 .hm .c.l1{background:#173a63}.hm .c.l2{background:#23568f}.hm .c.l3{background:#2f6df6}.hm .c.l4{background:#79a8ff}
-.hmleg{display:flex;gap:5px;align-items:center;color:var(--sub);font-size:calc(10.5px * var(--fsz,1));margin-top:9px}
+.hmleg{display:flex;gap:5px;align-items:center;color:var(--sub);font-size:calc(10.5px * var(--fsz,1));margin-top:8px}
 .hmleg i{width:9px;height:9px;border-radius:2px;display:inline-block}
-.bars{display:flex;align-items:flex-end;gap:8px}
-.bars .b{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
-.bars .b i{display:block;width:100%;max-width:34px;margin:0 auto;background:var(--acc);border-radius:4px 4px 0 0;min-height:2px}
-.bars .b span{color:var(--sub);font-size:calc(10.5px * var(--fsz,1))}
-.rvrow{display:flex;align-items:center;gap:11px;padding:10px 2px;border-top:1px solid var(--line)}
-.rvrow:first-child{border-top:0;padding-top:2px}
+.rvrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rvrow:first-child{border-top:0;padding-top:1px}
 .rvdone{opacity:.45}
 .rvdone .t{text-decoration:line-through;text-decoration-color:rgba(154,164,178,.5)}
-.rck{width:20px;height:20px;border-radius:5px;border:1px solid var(--line);background:#1a2029;color:var(--sub);font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;line-height:1}
+.rck{width:18px;height:18px;border-radius:5px;border:1px solid var(--line);background:#1a2029;color:var(--sub);font-size:11px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto;line-height:1}
 .rck.on{border-color:#2b6b3c;background:rgba(46,160,67,.15);color:#8ee6a4}
 .rvmain{flex:1;min-width:0}
-.rvmain .t{font-size:calc(13.5px * var(--fsz,1));font-weight:600}
-.rvmain .t a{color:inherit;text-decoration:none}
+.rvmain .t{font-size:calc(13px * var(--fsz,1));font-weight:600}
+.rvmain .t a{color:inherit}
 .rvmain .t a:hover{color:var(--acc)}
-.rvmain .m{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-top:1px}
+.rvmain .m{color:var(--sub);font-size:calc(11px * var(--fsz,1));margin-top:1px}
+.pill{font-size:calc(10.5px * var(--fsz,1));border-radius:10px;padding:1px 8px;white-space:nowrap;flex:0 0 auto;border:1px solid var(--line);color:var(--sub)}
+.pill.due{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.1)}
+.pill.new{color:#ffd479;border-color:#4d3f16;background:rgba(210,153,34,.1)}
+.pill.ok{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.pill.p{color:#8fb7ff;border-color:#2c3f63;background:rgba(76,141,255,.1)}
 .rvgo{color:var(--acc);font-size:calc(11.5px * var(--fsz,1));white-space:nowrap;flex:0 0 auto}
-.fbline{display:flex;gap:6px;flex-wrap:wrap;align-items:baseline;color:var(--sub);font-size:calc(11.5px * var(--fsz,1))}
+.errb{display:flex;align-items:center;gap:9px;margin-top:8px;font-size:calc(11.5px * var(--fsz,1))}
+.errb .n{width:78px;color:#c9d1db;flex:0 0 auto}
+.errb .bar{flex:1;height:7px;background:#1b2430;border-radius:4px;overflow:hidden}
+.errb .bar i{display:block;height:100%;border-radius:4px}
+.errb .p{width:42px;text-align:right;color:var(--sub);font-variant-numeric:tabular-nums}
+.fbline{display:flex;gap:7px;flex-wrap:wrap;align-items:baseline;color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-top:10px;padding-top:9px;border-top:1px dashed #222a34}
 .fbline b{color:var(--fg);font-weight:600}
-h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-spacing:.6px;margin:26px 0 12px}
-.mods{display:grid;gap:12px}
-.mod{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px 14px;text-decoration:none;color:var(--fg);transition:.15s}
+h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-spacing:.6px;margin:22px 0 10px}
+.mods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mod{display:block;position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 11px;text-decoration:none;color:var(--fg);transition:.15s}
 .mod:hover{border-color:var(--acc)}
-.mod .idx{position:absolute;top:15px;right:18px;font-size:calc(11px * var(--fsz,1));color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:1px 8px}
-.mod .mt{font-size:calc(16px * var(--fsz,1));font-weight:700;margin:0 0 6px}
-.mod .ms{display:flex;gap:8px;flex-wrap:wrap;font-size:calc(11.5px * var(--fsz,1));color:var(--sub)}
-.mod .ms b{color:var(--fg);font-weight:600}
-.mod .go{display:inline-block;margin-top:10px;color:var(--acc);font-size:calc(12px * var(--fsz,1))}
-.mod .go::after{content:" →"}
-.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
-.foot{margin-top:26px;color:var(--sub);font-size:calc(11.5px * var(--fsz,1));line-height:1.9;border-top:1px solid var(--line);padding-top:14px}
-@media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.mod .idx{position:absolute;top:11px;right:13px;font-size:calc(10.5px * var(--fsz,1));color:var(--sub);border:1px solid var(--line);border-radius:9px;padding:0 7px}
+.mod .mt{font-size:calc(14px * var(--fsz,1));font-weight:700;margin:0 6px 3px 0}
+.mod .mv{font-size:calc(19px * var(--fsz,1));font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.mod .mv small{font-size:calc(11.5px * var(--fsz,1));font-weight:400;color:var(--sub);margin-left:4px}
+.mod .ms{color:var(--sub);font-size:calc(11px * var(--fsz,1))}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
+.foot{margin-top:22px;color:var(--sub);font-size:calc(11px * var(--fsz,1));line-height:1.85;border-top:1px solid var(--line);padding-top:12px}
+@media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.mods{grid-template-columns:1fr}.next .ng{margin-left:0}}
 </style></head><body><div class="wrap">
 
-<h1>备考工作台</h1>
+<div class="hd"><h1>备考工作台</h1><span class="hdd" id="hdd">—</span></div>
 
 <div class="stats" id="stats">
-  <div class="st"><div class="v">—</div><div class="k">累计作答</div></div>
-  <div class="st"><div class="v">—</div><div class="k">正确率</div></div>
-  <div class="st"><div class="v">—</div><div class="k">平均用时/题</div></div>
-  <div class="st"><div class="v">—</div><div class="k">连续打卡</div></div>
+  <div class="st"><div class="v">—</div><div class="k">今日题量</div></div>
+  <div class="st"><div class="v">—</div><div class="k">今日正确率</div></div>
+  <div class="st"><div class="v">—</div><div class="k">待复习错题</div></div>
+  <div class="st"><div class="v">—</div><div class="k">错题已掌握</div></div>
+</div>
+
+<div class="next" id="next">
+  <span class="nl">先做这个</span>
+  <b id="ntitle">正在汇总…</b>
+  <span class="nm" id="nmeta"></span>
+  <a class="ng" href="today.html">今日清单 →</a>
 </div>
 
 <div class="panel" id="rvpanel">
-  <div class="ph"><b>今日复盘</b><span class="phR"><a href="today.html">今天要做什么 →</a><span id="rvdate"></span></span></div>
+  <div class="ph"><b>今日复盘</b><span class="phR"><a href="today.html">清单 →</a><span id="rvdate"></span></span></div>
   <div id="rvlist"><div class="mini">读取中…</div></div>
 </div>
 
 <div class="panel">
-  <div class="ph"><b>打卡热力图</b><a href="stats.html">完整统计 →</a></div>
-  <div class="hm" id="hm"></div>
-  <div class="hmleg"><span>少</span><i style="background:#1d242e"></i><i style="background:#173a63"></i><i style="background:#23568f"></i><i style="background:#2f6df6"></i><i style="background:#79a8ff"></i><span>多</span><span id="hmtip" style="margin-left:auto"></span></div>
+  <div class="ph"><b>错题短板</b><span class="phR"><span id="errsum">—</span><a href="stats.html">错因全表 →</a></span></div>
+  <div id="errbars"><div class="mini">读取中…</div></div>
+  <div class="mini" id="srsline" style="color:var(--sub);font-size:calc(11px * var(--fsz,1));margin-top:9px"></div>
 </div>
 
 <div class="panel">
-  <div class="ph"><b>近 7 天题量</b><span id="wk7"></span></div>
-  <div class="bars" id="b7" style="height:78px"></div>
-  <div class="fbline" id="fbline" style="margin-top:10px"></div>
+  <div class="ph"><b>近 8 周题量</b><a href="stats.html">完整统计 →</a></div>
+  <div class="hm" id="hm"></div>
+  <div class="hmleg"><span>少</span><i style="background:#1d242e"></i><i style="background:#173a63"></i><i style="background:#23568f"></i><i style="background:#2f6df6"></i><i style="background:#79a8ff"></i><span>多</span><span id="hmtip" style="margin-left:auto"></span></div>
+  <div class="fbline" id="fbline"><span>粉笔数据读取中…</span></div>
 </div>
 
 <h2>模块</h2>
@@ -91,34 +111,30 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
   <a class="mod" href="search.html">
     <span class="idx">①</span>
     <div class="mt">词条检索</div>
-    <div class="ms"><span class="dot"></span><span>收藏与我的词库</span><span>·</span><span>深链 <b>#w=词</b></span></div>
-    <span class="go">进入检索</span>
+    <div class="mv" id="m1v">—<small>词条</small></div>
+    <div class="ms">人民网语料每日早上更新 · 深链 <b>#w=词</b></div>
   </a>
-
   <a class="mod" href="weeku.html">
     <span class="idx">②</span>
     <div class="mt">错题收藏</div>
-    <div class="ms" id="wk"><span>加载中…</span></div>
-    <span class="go">进入错题收藏</span>
+    <div class="mv" id="m2v">—<small>组辨析</small></div>
+    <div class="ms" id="m2s">按日期归档 · 按题型筛选</div>
   </a>
-
   <a class="mod" href="drill.html">
     <span class="idx">③</span>
     <div class="mt">每日 10 篇</div>
-    <div class="ms"><span>资料分析</span><span>·</span><span>10 篇 × 5 题</span><span>·</span><span>点句标注</span></div>
-    <span class="go">进入训练</span>
+    <div class="mv" id="m3v">—<small>题已判</small></div>
+    <div class="ms" id="m3s">资料分析 · 只判题型 + 六段解析</div>
   </a>
-
   <a class="mod" href="quiz.html">
     <span class="idx">④</span>
     <div class="mt">随机抽题</div>
-    <div class="ms" id="qz"><span>题库加载中…</span></div>
-    <span class="go">开始组卷</span>
+    <div class="mv" id="m4v">—<small>题</small></div>
+    <div class="ms" id="m4s">资料分析 + 逻辑填空混练</div>
   </a>
-
 </div>
 
-<div class="foot">错题数据每晚 19:00 后更新，按日期分组累积。收藏与词库支持云同步：在完整统计页点「云同步」，粘一枚只勾 gist 权限的 GitHub 令牌，换电脑自动合并。</div>
+<div class="foot" id="foot">错题每晚 19:00 后更新进站；人民网语料每早重建分片。收藏与词库支持云同步（完整统计页「云同步」）。</div>
 </div>
 
 <script src="srs.js?v=202612171900"></script>
@@ -126,6 +142,7 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}};
 const fmt=s=>{if(s==null)return '—';if(s<60)return s+'s';return Math.floor(s/60)+'分'+(s%60)+'秒';};
+const num=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
 const mapType=t=>{
   t=String(t||'').split('·')[0].trim();
   if(/综合/.test(t))return '综合分析';
@@ -138,6 +155,11 @@ const mapType=t=>{
   return '综合分析';
 };
 const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+const DAY=dstr(new Date());
+function fget(u,asText){
+  function once(){return fetch(u,{cache:'no-store'}).then(r=>r.ok?(asText?r.text():r.json()):null);}
+  return once().catch(()=>once()).catch(()=>null);
+}
 
 (function(){
   const h=location.hash, sp=new URLSearchParams(location.search);
@@ -145,180 +167,207 @@ const dstr=d=>d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.ge
   const q=sp.get('q');
   if(q){ location.replace('search.html'+location.search+'#q='+encodeURIComponent(q)); return; }
 
-  let all=[];
+  /* ------- 本地作答 + 粉笔历史 ------- */
+  let local=[];
   load('zlfx.drill.rec.v1',[]).forEach(r=>{ if(!r.date)return;
-    all.push({date:r.date,type:r.actual||'',cat:mapType(r.actual),okA:!!r.okA,sec:r.sec||0}); });
+    local.push({date:r.date,type:r.actual||'',cat:mapType(r.actual),okA:!!r.okA,sec:r.sec||0}); });
   load('zlfx.quiz.rec.v1',[]).forEach(r=>{ if(!r.date)return;
-    all.push({date:r.date,type:r.type||'',cat:r.cat||mapType(r.type),okA:!!r.okA,sec:r.sec||0}); });
+    local.push({date:r.date,type:r.type||'',cat:r.cat||mapType(r.type),okA:!!r.okA,sec:r.sec||0}); });
 
-  function paint(fb){
-    const n=all.length, okLocal=all.filter(r=>r.okA).length;
-    const tm=all.reduce((s,r)=>s+(r.sec||0),0);
+  const weekDays={};
+  let fb=null;
+
+  function paintHead(){
+    // 今日（本地 + 粉笔当日卷）
+    let tn=0,tok=0;
+    local.forEach(r=>{ if(r.date===DAY){tn++;tok+=r.okA?1:0;} });
+    if(fb&&fb.sets) fb.sets.forEach(s=>{ if(s.d===DAY){tn+=(s.n||0);tok+=(s.c||0);} });
+    const rate=tn?Math.round(tok/tn*100):0;
+    // 7 日均值
+    let vals=[];
+    for(let k=6;k>=0;k--){const d2=new Date();d2.setDate(d2.getDate()-k);vals.push(weekDays[dstr(d2)]||0);}
+    const avg=Math.round(vals.reduce((a,b)=>a+b,0)/7);
+
+    // 待复习 / 已掌握（等错题数据）
+    if(window.__WK){
+      const wk=window.__WK;
+      const st=document.getElementById('stats').children;
+      st[2].querySelector('.v').textContent=wk.pend;
+      st[2].querySelector('.k').innerHTML='到期 <b>'+wk.due+'</b> · 新卡 <b>'+wk.newN+'</b>'+(wk.due?'':'（都还没到期）');
+      st[3].querySelector('.v').textContent=wk.ok+' / '+wk.total;
+      st[3].querySelector('.k').innerHTML='掌握率 <b>'+(wk.total?Math.round(wk.ok/wk.total*100):0)+'%</b> · 按 1/3/7/15 天推';
+      document.getElementById('srsline').textContent=wk.pend?('还有 '+wk.pend+' 张没复习：错题页点「记得」或「没记住」，明天会自动排到到期里。'):'所有错题卡都已掌握，错题队列清空。';
+    }
+
+    document.getElementById('stats').children[0].innerHTML=
+      '<div class="v">'+tn+'<span style="font-size:calc(12px * var(--fsz,1));color:var(--sub);font-weight:400"> / 30</span></div>'
+      +'<div class="k">7 日均 <b>'+avg+'</b> 题 · 累计 <b>'+(local.length+(fb&&fb.totals?fb.totals.qs:0))+'</b></div>';
+    document.getElementById('stats').children[1].innerHTML=
+      '<div class="v">'+(tn?rate+'%':'—')+'</div>'
+      +'<div class="k">'+(tn?('答对 <b>'+tok+'</b> / '+tn+' 题'):'今天还没做题')+'</div>';
+
+    const sum=(fb&&fb.totals)?fb.totals:null;
+    document.getElementById('hdd').textContent=DAY+' '+'周'+['日','一','二','三','四','五','六'][new Date().getDay()]
+      +(sum?(' · 粉笔累计 '+sum.qs+' 题'):'');
+  }
+
+  function paintGraph(){
+    // 记录每天题量（本地 + 粉笔 sets）
     const dayMap={};
-    all.forEach(r=>dayMap[r.date]=(dayMap[r.date]||0)+1);
-    let fq=0,fok=0;
-    if(fb&&fb.totals){fq=fb.totals.qs;fok=fb.totals.ok;
-      let fdm=fb.days;
-      if(!fdm||!Object.keys(fdm).length){fdm={};(fb.sets||[]).forEach(x=>fdm[x.d]=(fdm[x.d]||0)+x.n);}
-      Object.keys(fdm).forEach(d=>dayMap[d]=(dayMap[d]||0)+(typeof fdm[d]==='number'?fdm[d]:fdm[d].qs));}
-    const nAll=n+fq, okAll=okLocal+fok;
-
-    let st=0,d=new Date();
-    if(!dayMap[dstr(d)])d.setDate(d.getDate()-1);
-    while(dayMap[dstr(d)]){st++;d.setDate(d.getDate()-1);}
-
-    document.getElementById('stats').innerHTML=
-      '<div class="st"><div class="v">'+nAll+'</div><div class="k">累计作答（题）'+(fq?' · 含粉笔 '+fq:'')+'</div></div>'
-     +'<div class="st"><div class="v">'+(nAll?Math.round(okAll/nAll*100):0)+'%</div><div class="k">正确率</div></div>'
-     +'<div class="st"><div class="v">'+(n?fmt(Math.round(tm/n)):'—')+'</div><div class="k">平均用时（本站）</div></div>'
-     +'<div class="st"><div class="v">'+st+'</div><div class="k">连续打卡（天）</div></div>';
+    local.forEach(r=>{dayMap[r.date]=(dayMap[r.date]||0)+1;});
+    if(fb&&fb.sets) fb.sets.forEach(s=>{ if(s.d) dayMap[s.d]=(dayMap[s.d]||0)+(s.n||0); });
+    Object.keys(dayMap).forEach(d=>weekDays[d]=dayMap[d]);
 
     const end=new Date();end.setHours(0,0,0,0);
-    const start=new Date(end);start.setDate(start.getDate()-((start.getDay()+6)%7)-11*7);
+    const start=new Date(end);start.setDate(start.getDate()-((start.getDay()+6)%7)-7*7);
     let cells='';
-    for(let i=0;i<84;i++){
+    for(let i=0;i<56;i++){
       const dd=new Date(start);dd.setDate(start.getDate()+i);
       const c=dayMap[dstr(dd)]||0;
       const lv=c===0?'':(c<10?'l1':(c<25?'l2':(c<50?'l3':'l4')));
       cells+='<div class="c '+lv+'" title="'+dstr(dd)+'：'+c+' 题"></div>';
     }
     document.getElementById('hm').innerHTML=cells;
-    document.getElementById('hmtip').textContent=Object.keys(dayMap).length+' 天有记录';
-
-    const vals=[];let mx0=1;
-    for(let k=0;k<7;k++){const d2=new Date(end);d2.setDate(end.getDate()-k);mx0=Math.max(mx0,dayMap[dstr(d2)]||0);}
-    for(let k=6;k>=0;k--){const d2=new Date(end);d2.setDate(end.getDate()-k);vals.push({d:dstr(d2),c:dayMap[dstr(d2)]||0});}
-    document.getElementById('b7').innerHTML=vals.map(v=>{
-      const hh=Math.max(2,Math.round(v.c/mx0*62));
-      return '<div class="b"><i style="height:'+hh+'px;opacity:'+(v.c?1:.3)+'"></i><span>'+v.d.slice(5)+'</span><span>'+v.c+'</span></div>';
-    }).join('');
-    document.getElementById('wk7').textContent='7 天合计 '+vals.reduce((s,v)=>s+v.c,0)+' 题';
+    let days=0; Object.keys(dayMap).forEach(d=>{ if(d>=dstr(start)) days++; });
+    document.getElementById('hmtip').textContent='8 周内 '+days+' 天有记录';
 
     const fl=document.getElementById('fbline');
     if(fb&&fb.totals){
-      const mods=fb.modules||{};
       const MODS=[['言语理解与表达','言语'],['判断推理','判断'],['资料分析','资料'],['数量关系','数量'],['常识判断','常识']];
-      let h='<span>粉笔 12 月起</span><b>'+fb.totals.sets+'</b><span>套</span><b>'+fb.totals.qs+'</b><span>题</span><span>·</span>';
-      h+=MODS.map(([m,short])=>{const o=mods[m]||{qs:0,rate:0};
-        return '<span>'+short+' <b>'+(o.qs||0)+'</b>题'+(o.qs?(' <b>'+o.rate+'%</b>'):'')+'</span>';}).join('<span>·</span>');
-      fl.innerHTML=h;
-    }else{ fl.innerHTML='<span>粉笔数据未同步</span>'; }
+      const last=(fb.sets||[]).slice().sort((a,b)=>a.d<b.d?1:(a.d>b.d?-1:0))[0];
+      let h='<span>粉笔 12 月起</span><b>'+fb.totals.sets+'</b><span>套 · </span><b>'+fb.totals.qs+'</b><span>题 · 对 </span><b>'+fb.totals.ok+'</b><span>（'+Math.round(fb.totals.ok/Math.max(1,fb.totals.qs)*100)+'%）</span>';
+      h+='<span style="margin-left:auto">最近 <b>'+(last?last.d.slice(5):'—')+'</b> '+(last?esc(last.s.replace('专项智能练习','').replace(/-背题$/,'')):'')+'</b></span>';
+      fl.innerHTML=h+'<span style="flex-basis:100%;height:0"></span>'
+        +MODS.filter(([m])=>fb.modules&&fb.modules[m]&&fb.modules[m].qs).map(([m,short])=>{
+          const o=fb.modules[m];
+          return '<span>'+short+' <b>'+o.rate+'%</b> <span style="opacity:.7">'+o.ok+'/'+o.qs+'</span></span>';
+        }).join('<span>·</span>');
+    }else{ fl.innerHTML='<span>粉笔数据未同步（data/fenbi/history.json）</span>'; }
   }
-  paint(null);
-  fetch('data/fenbi/history.json?t='+Date.now()).then(r=>r.ok?r.json():null).then(j=>paint(j)).catch(()=>{});
 
-  const wk=document.getElementById('wk');
-  fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
-    if(!d||!d.days||!d.days.length){ wk.innerHTML='<span>还没有错题数据</span>'; return; }
-    const last=d.days[0];
-    wk.innerHTML='<span>累计 <b>'+d.days.length+'</b> 天 · <b>'+d.totalPairs+'</b> 组 · <b>'+d.totalWords+'</b> 词</span><span>·</span><span>最近 <b>'+esc(last.d)+'</b></span>';
-  }).catch(()=>{ wk.innerHTML='<span>数据读取失败</span>'; });
+  paintHead();
+  fget('data/fenbi/history.json').then(j=>{ if(j&&j.totals){fb=j;} paintHead(); paintGraph(); });
 
-  const qz=document.getElementById('qz');
-  Promise.all([
-    fetch('data/zlfx/daily/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-  ]).then(([d,w])=>{
-    const mats=((d&&d.files)||[]).length*10;
-    let s='<span>资料分析 <b>'+mats+'</b> 篇</span>';
-    if(w&&w.totalPairs) s+='<span>·</span><span>错题 <b>'+w.totalPairs+'</b> 组可重练</span>';
-    qz.innerHTML=s+'<span>·</span><span>模考 / 练习</span>';
-  }).catch(()=>{ qz.innerHTML='<span>题库读取失败</span>'; });
+  /* ------- 今日复盘（与「今日清单」共用勾选状态） ------- */
+  const wrap=document.getElementById('rvlist'), dlab=document.getElementById('rvdate');
+  dlab.textContent=DAY;
+  const doneKey='review.done.'+DAY; let done=load(doneKey,[]);
+  const rows=[];
+  const TYPE_ORDER=['实词填空','成语填空','混搭填空'];
+  const wkUrl=(d,k,pend)=>'weeku.html#d='+encodeURIComponent(d)+'&kind='+encodeURIComponent(k)+(pend?'&due=1':'');
 
-  /* ---------- 今日复盘 ---------- */
-  (function(){
-    const wrap=document.getElementById('rvlist'), dlab=document.getElementById('rvdate');
-    const now=new Date(), today=dstr(now), yes=new Date(now); yes.setDate(now.getDate()-1); const yest=dstr(yes);
-    dlab.textContent=today+' · 只列需要回看的内容';
-    const doneKey='review.done.'+today; let done=load(doneKey,[]);
-    const rows=[];
-    const TYPE_ORDER=['实词填空','成语填空','混搭填空'];
-    const wkUrl=(d,k)=>'weeku.html#d='+encodeURIComponent(d)+'&kind='+encodeURIComponent(k);
-
-    function paintRv(){
-      if(!rows.length){wrap.innerHTML='<span class="mini">今天没有待复盘内容</span>';return;}
-      const RK=id=>id.slice(0,3)==='wk-'?0:(id.slice(0,4)==='srs-'?1:2);
-      wrap.innerHTML=rows.slice().sort((a,b)=>RK(a.id)-RK(b.id)).map(r=>{
-        const on=done.indexOf(r.id)>=0;
-        return '<div class="rvrow'+(on?' rvdone':'')+'">'
-          +'<span class="rck'+(on?' on':'')+'" data-ck="'+esc(r.id)+'" title="'+(on?'已复盘，点一下取消':'点一下标记已复盘')+'">'+(on?'✓':'')+'</span>'
-          +'<div class="rvmain"><div class="t"><a href="'+r.href+'">'+r.title+'</a></div><div class="m">'+r.meta+'</div></div>'
-          +'<a class="rvgo" href="'+r.href+'">去复盘 →</a></div>';
-      }).join('');
-    }
+  function kindPill(pend,total){
+    if(!total) return '';
+    if(pend>0) return '<span class="pill '+(pend===total?'new':'due')+'">待复习 '+pend+' / '+total+' 张</span>';
+    return '<span class="pill ok">已掌握 '+total+' 张</span>';
+  }
+  function paintRv(){
+    if(!rows.length){wrap.innerHTML='<div class="mini" style="color:var(--sub);font-size:calc(11.5px * var(--fsz,1))">今天没有待复盘内容</div>';return;}
+    const RK=id=>id.slice(0,3)==='wk-'?0:1;
+    rows.sort((a,b)=>RK(a.id)-RK(b.id));
+    wrap.innerHTML=rows.map(r=>{
+      const on=done.indexOf(r.id)>=0;
+      return '<div class="rvrow'+(on?' rvdone':'')+'">'
+        +'<span class="rck'+(on?' on':'')+'" data-ck="'+esc(r.id)+'" title="'+(on?'已复盘，点一下取消':'点一下标记已复盘')+'">'+(on?'✓':'')+'</span>'
+        +'<div class="rvmain"><div class="t"><a href="'+r.href+'">'+r.title+'</a></div><div class="m">'+r.meta+'</div></div>'
+        +(r.pill||'')
+        +'<a class="rvgo" href="'+r.href+'">去 →</a></div>';
+    }).join('');
+    const first=rows.filter(r=>done.indexOf(r.id)<0)[0];
+    const nt=document.getElementById('ntitle'), nm=document.getElementById('nmeta');
+    if(first){ nt.textContent=first.title; nm.textContent=first.meta; }
+    else{ nt.textContent='今天的复盘都勾完了'; nm.textContent='想加练就去做资料分析或随机抽题'; }
+  }
+  paintRv();
+  wrap.addEventListener('click',e=>{
+    const ck=e.target.closest('[data-ck]'); if(!ck)return;
+    const id=ck.getAttribute('data-ck'), i=done.indexOf(id);
+    if(i>=0)done.splice(i,1); else done.push(id);
+    localStorage.setItem(doneKey,JSON.stringify(done));
     paintRv();
-    wrap.addEventListener('click',e=>{
-      const ck=e.target.closest('[data-ck]'); if(!ck)return;
-      const id=ck.getAttribute('data-ck'), i=done.indexOf(id);
-      if(i>=0)done.splice(i,1); else done.push(id);
-      localStorage.setItem(doneKey,JSON.stringify(done));
-      paintRv();
-    });
+  });
 
-    // 逻辑填空：最新一天的错题，按题型模块拆成独立待办
-    fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(w=>{
-      if(!w||!w.days||!w.days.length) return;
-      const d0=w.days[0].d;
-      return fetch('data/weeku/'+d0+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(day=>{
-        if(!day||!day.pairs) return;
-        const isToday=(d0===today);
-        const byKind={};
-        day.pairs.forEach(p=>{const k=p.kind||'其他'; byKind[k]=(byKind[k]||0)+1;});
-        TYPE_ORDER.concat(Object.keys(byKind).filter(k=>TYPE_ORDER.indexOf(k)<0)).forEach(k=>{
-          const n=byKind[k]; if(!n) return;
-          rows.push({id:'wk-'+d0+'-'+k, href:wkUrl(d0,k),
-            title:'逻辑填空 · '+k+'（'+d0.slice(5)+'）',
-            meta:(isToday?'今日':'昨日')+'错题 '+n+' 组辨析 · 点进去只看这一类'});
-        });
-        paintRv();
+  /* ------- 一次拉全部错题数据：复盘行 + 统计 + 错因 ------- */
+  Promise.all([
+    fget('data/weeku/index.json'),
+    fget('data/weeku/err.json')
+  ]).then(([w,e])=>{
+    if(!w||!w.days||!w.days.length) return;
+    const ermap=(e&&e.map)||{}, tags=(e&&e.tags)||[];
+    return Promise.all(w.days.map(d=>fget('data/weeku/'+d.d+'.json'))).then(days=>{
+      days=days.filter(Boolean);
+      const groups=[],gmap={},tagN={};
+      days.forEach(d=>(d.pairs||[]).forEach(p=>{
+        const k=d.date+'|'+p.q+'|'+p.no;
+        if(!gmap[k]){gmap[k]={ids:[],kind:p.kind||'其他',date:d.date};groups.push(gmap[k]);}
+        gmap[k].ids.push(p.id);
+        (ermap[p.id]||[]).forEach(t=>{tagN[t]=(tagN[t]||0)+1;});
+        if((p.tsec||0)>=60) tagN['时间压力']=(tagN['时间压力']||0)+1;
+      }));
+      const sm={'new':0,due:0,learn:0,ok:0};
+      groups.forEach(g=>{sm[SRS.worst(g.ids)]++;});
+      window.__WK={pend:sm.new+sm.due,newN:sm.new,due:sm.due,ok:sm.ok,total:groups.length,groups};
+
+      // 复盘行：最新一天按题型拆
+      const d0=days[0].date;
+      const byKind={};
+      groups.forEach(g=>{ if(g.date===d0){ (byKind[g.kind]=byKind[g.kind]||[]).push(g); } });
+      TYPE_ORDER.concat(Object.keys(byKind).filter(k=>TYPE_ORDER.indexOf(k)<0)).forEach(k=>{
+        const gs=byKind[k]; if(!gs||!gs.length) return;
+        const pend=gs.filter(g=>{const st=SRS.worst(g.ids);return st==='due'||st==='new';}).length;
+        rows.push({id:'wk-'+d0+'-'+k, href:wkUrl(d0,k,pend>0),
+          title:'逻辑填空 · '+k+'（'+d0.slice(5)+'）',
+          meta:(d0===DAY?'今日':'昨日')+'错题 '+gs.length+' 张 · '+(pend?'点进去只看待复习':'没有要复习的'),
+          pill:kindPill(pend,gs.length)});
       });
-    }).catch(()=>{});
 
-    // 错题排期：到期 + 新卡 + 最高频错因
-    Promise.all([
-      fetch('data/weeku/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null),
-      fetch('data/weeku/err.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-    ]).then(([w,e])=>{
-      if(!w||!w.days||!w.days.length) return;
-      return Promise.all(w.days.map(d=>fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)))
-        .then(days=>{
-          const tagN={}, ermap=(e&&e.map)||{}, groups=[];
-          const gmap={};
-          days.filter(Boolean).forEach(d=>(d.pairs||[]).forEach(p=>{
-            const k=d.date+'|'+p.q+'|'+p.no;
-            if(!gmap[k]){gmap[k]=[];groups.push(gmap[k]);}
-            gmap[k].push(p.id);
-            ((ermap[p.id])||[]).forEach(t=>{tagN[t]=(tagN[t]||0)+1;});
-            if((p.tsec||0)>=60) tagN['时间压力']=(tagN['时间压力']||0)+1;
-          }));
-          if(!groups.length) return;
-          const sm={'new':0,due:0,learn:0,ok:0};
-          groups.forEach(ids=>{sm[SRS.worst(ids)]++;});
-          const pend=sm.due+sm.new, total=groups.length;
-          const top=Object.keys(tagN).sort((a,b)=>tagN[b]-tagN[a]).slice(0,2)
-            .map(t=>t+' '+tagN[t]).join(' · ');
-          rows.push({id:'srs-'+today, href:'weeku.html#due=1',
-            title:'错题排期 · '+(pend?('待复习 '+pend+' 道错题'):'今天没有到期卡'),
-            meta:(pend?('到期 '+sm.due+' · 新卡 '+sm.new+' · '):('已掌握 '+sm.ok+' / '+total+' · 明天再来 · '))
-              +(top?('最高频错因 '+top):'')});
-          paintRv();
-        });
-    }).catch(()=>{});
+      // 错因 Top
+      const rows2=tags.map(t=>({t:t,n:tagN[t]||0})).filter(x=>x.n);
+      if(tagN['时间压力']) rows2.push({t:'时间压力',n:tagN['时间压力']});
+      rows2.sort((a,b)=>b.n-a.n);
+      const totalPairs=days.reduce((s,d)=>s+(d.pairs||[]).length,0);
+      const mx=rows2.length?rows2[0].n:1;
+      document.getElementById('errsum').textContent=totalPairs+' 组错题对';
+      document.getElementById('errbars').innerHTML=rows2.slice(0,4).map((r,i)=>{
+        const pct=Math.round(r.n/mx*100), share=Math.round(r.n/Math.max(1,totalPairs)*100);
+        return '<div class="errb"><span class="n">'+(i===0?'<span class="dot" style="background:#f85149"></span>':'')+esc(r.t)+'</span>'
+          +'<span class="bar"><i style="width:'+pct+'%;background:'+(i===0?'#f85149':(i===1?'#e8a33d':'#2f6df6'))+'"></i></span>'
+          +'<span class="p">'+share+'%</span></div>';
+      }).join('')||'<div class="mini" style="color:var(--sub);font-size:calc(11.5px * var(--fsz,1))">还没有错题</div>';
 
-    // 资料分析：今日 10 篇 + 本地判定进度
-    Promise.all([
-      fetch('data/zlfx/daily/index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null)
-    ]).then(([dx])=>{
-      const files=(dx&&dx.files)||[]; if(!files.length) return;
-      const last=files[files.length-1].replace('.json','');
-      const recs=load('zlfx.drill.rec.v1',[]).filter(r=>r.date===last);
-      const nq=recs.length, okn=recs.filter(r=>r.okA).length;
-      rows.push({id:'zl-'+last, href:'drill.html',
-        title:'资料分析 · '+(last===today?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
-        meta:'50 题 · '+(nq?('已判 '+nq+' 题，命中题型 '+okn+' 个'+((50-nq)>0?('，还剩 '+(50-nq)+' 题'):'，已做完')):'还没开始，先做 5 题也行')});
-      paintRv();
-    }).catch(()=>{});
-  })();
+      document.getElementById('m2v').innerHTML=groups.length+'<small>张 · '+totalPairs+' 组</small>';
+      document.getElementById('m2s').textContent='待复习 '+window.__WK.pend+' 张 · 按题型和日期筛';
+      const zlFiles=(window.__ZL||0)*10;
+      document.getElementById('m4v').innerHTML=(zlFiles+totalPairs)+'<small>题可抽</small>';
+      document.getElementById('m4s').textContent='资料分析 '+zlFiles+' · 逻辑填空 '+totalPairs;
+
+      paintHead(); paintRv();
+    });
+  }).catch(()=>{});
+
+  /* ------- 资料分析今日进度 ------- */
+  fget('data/zlfx/daily/index.json').then(dx=>{
+    const files=(dx&&dx.files)||[]; if(!files.length) return;
+    window.__ZL=files.length;
+    const last=files[files.length-1].replace('.json','');
+    const recs=load('zlfx.drill.rec.v1',[]).filter(r=>r.date===last);
+    const n=recs.length, left=Math.max(0,50-n);
+    rows.push({id:'zl-'+last, href:'drill.html',
+      title:'资料分析 · '+(last===DAY?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
+      meta:n?('已判 '+n+' / 50 题'+(left?('，还剩 '+left+' 题'):'，已做完')):'50 题没动，先做 5 题热手',
+      pill:'<span class="pill p">'+n+'/50</span>'});
+    document.getElementById('m3v').innerHTML=n+'<small>题已判 · 今日 50</small>';
+    document.getElementById('m3s').textContent=files.length+' 组已入库 · 剩 '+left+' 题';
+    const tp=window.__WK?window.__WK.totalPairs:0;
+    document.getElementById('m4v').innerHTML=(files.length*10+tp)+'<small>题可抽</small>';
+    document.getElementById('m4s').textContent='资料分析 '+files.length*10+' · 逻辑填空 '+tp;
+    paintRv();
+  }).catch(()=>{});
+
+  /* ------- 词条总量 ------- */
+  fget('data/version.json').then(v=>{
+    if(v&&v.n){ document.getElementById('m1v').innerHTML=num(v.n)+'<small>词条</small>'; }
+  }).catch(()=>{});
 })();
 </script>
 <script src="sync.js?v=202612142530"></script>
