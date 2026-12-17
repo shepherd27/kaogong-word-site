@@ -252,10 +252,22 @@ function dayText(d){
 }
 (function(){
   var sum = document.getElementById('sum'), list = document.getElementById('list');
-  fetch('data/weeku/index.json',{cache:'no-store'}).then(function(r){
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(function(idx){
+  function fget(u,n){
+    n = n||2;
+    return fetch(u,{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).catch(function(e){
+      if(n>0){ return new Promise(function(res){ setTimeout(res, 1500); }).then(function(){ return fget(u,n-1); }); }
+      throw e;
+    });
+  }
+  window.addEventListener('error', function(ev){
+    if(sum && sum.textContent.indexOf('读取中')>=0){
+      sum.innerHTML = '<span style="color:#ff8b8b">数据加载失败，请刷新重试</span>';
+    }
+  });
+  fget('data/weeku/index.json',3).then(function(idx){
     if(!idx.days || !idx.days.length){
       list.innerHTML = '<div class="empty">还没有错题数据</div>';
       sum.innerHTML = '<span>暂无数据</span>';
@@ -268,10 +280,9 @@ function dayText(d){
       + '<span>·</span><span>今日新增 <b>'+todayC+'</b> 组</span>'
       + '<span class="sw '+(auto?'on':'')+'" id="sw"><i></i><span>错题词自动归入我的收藏</span></span>';
 
-    var errP = fetch('data/weeku/err.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;})
-      .then(function(j){ if(j&&j.map){ ERR=j.map; } return j; }).catch(function(){return null;});
+    var errP = fget('data/weeku/err.json',1).then(function(j){ if(j&&j&&j.map){ ERR=j.map; } return j; }).catch(function(){return null;});
     Promise.all([errP, Promise.all(idx.days.map(function(d){
-      return fetch('data/weeku/'+d.d+'.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;});
+      return fget('data/weeku/'+d.d+'.json',2).catch(function(){return null;});
     }))]).then(function(res){
       var days=res[1];
       days = days.filter(function(d){return d && d.pairs && d.pairs.length;});
