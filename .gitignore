@@ -1,3 +1,5 @@
 build/
 data/words.json
 node_modules/
+people/docs_all.jsonl
+people/urls_new.txt
