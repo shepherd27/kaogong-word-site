@@ -114,8 +114,6 @@ function render(){
       paths.push('<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" stroke="'+c+'" stroke-width="1.6" fill="none" opacity=".55"/>');
     });
   });
-  document.getElementById('wire').innerHTML=paths.join('');
-  document.getElementById('wire').setAttribute('width','900');document.getElementById('wire').setAttribute('height',H);
   cv.innerHTML='<svg class="wire" width="900" height="'+H+'">'+paths.join('')+'</svg>'+html;
   bind();
   if(selId&&N[selId]&&!document.getElementById('dw').classList.contains('open')){} 
@@ -129,7 +127,8 @@ function bind(){
       var id=el.getAttribute('data-id');
       if(id==='ROOT')return;
       var n=N[id];
-      if(kids(id).length){collapsed[id]=!collapsed[id];selId=id;render();openDrawer(id);return;}
+      if(kids(id).length){collapsed[id]=!collapsed[id];selId=id;render();openDrawer(id);
+        var back=document.querySelector('.node[data-id="'+id+'"]');if(back)back.scrollIntoView({block:'center'});return;}
       selId=id;render();openDrawer(id);
     };
   });
