@@ -105,7 +105,7 @@ function render(){
       +'" data-id="'+id+'" style="left:'+X[n._d]+'px;top:'+(n._y-22)+'px;width:'+w+'px">'
       +(root?'':'<span class="leafb" style="background:'+c+'"></span>')
       +'<span class="nm'+(n._d>=3?' l3':'')+'">'+esc(nm)+'</span>'
-      +(root?'<span class="cnt">99 题</span>':('<span class="cnt'+clsCnt(n.count)+'">'+n.count+'</span>'))
+      +(root?'<span class="cnt">'+G.pool.length+' 题</span>':('<span class="cnt'+clsCnt(n.count)+'">'+n.count+'</span>'))
       +tag+'</div>';
     // 连线
     (n._kids||[]).forEach(function(k){
