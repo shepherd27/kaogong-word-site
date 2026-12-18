@@ -24,10 +24,9 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
 .c.l{color:#dfe4ec;font-size:14.5px}
 .c.r{color:#7ee0b3;font-size:14.5px;font-weight:600}
 .c.n{color:#8f9aab;font-size:13px}
-.anshade .c.r{color:transparent;background:#1a2130;border-radius:6px;cursor:pointer}
-.anshade .c.r:hover{color:#7ee0b3}
-.anshade .wr{visibility:hidden}
-.anshade .c.r::before{content:'点开看答案';color:#5b6675;font-size:12.5px;font-weight:400}
+.row.hide .c.r,.row.hide .c.n{color:transparent;background:#1a2130;border-radius:6px;cursor:pointer}
+.row.hide .c.r::before{content:'点开看答案';color:#5b6675;font-size:12.5px;font-weight:400}
+.row.hide .wr{visibility:hidden}
 .wr{display:block;font-size:12px;color:#6b7584;text-decoration:line-through;font-weight:400;margin-top:2px}
 .legend{font-size:12px;color:#7d8899;margin-top:8px}
 @media(max-width:640px){
@@ -50,7 +49,7 @@ var D=null,F='all',hide=false;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function rowsHtml(rows){
   return rows.map(function(r){
-    return '<div class="row"><div class="c l">'+esc(r.l)+'</div>'
+    return '<div class="row'+(hide?' hide':'')+'"><div class="c l">'+esc(r.l)+'</div>'
       +'<div class="c r">'+esc(r.r)+(r.w?'<span class="wr">'+esc(r.w)+'</span>':'')+'</div>'
       +'<div class="c n">'+esc(r.n||'')+'</div></div>';
   }).join('');
@@ -60,13 +59,13 @@ function render(){
   D.groups.forEach(function(g,i){
     if(F!=='all'&&F!==String(i))return;
     h+='<div class="g"><span class="ic" style="background:'+g.icon+'"></span>'+esc(g.g)+'<em>'+g.rows.length+' 条</em></div>'
-      +'<div class="tb'+(hide?' anshade':'')+'">'
+      +'<div class="tb">'
       +'<div class="row head"><div class="c">题目里出现的</div><div class="c">正确对应</div><div class="c">怎么记 / 坑在哪</div></div>'
       +rowsHtml(g.rows)+'</div>';
   });
   document.getElementById('view').innerHTML=h;
-  document.querySelectorAll('.anshade .c.r').forEach(function(c){
-    c.onclick=function(){c.parentNode.parentNode.classList.remove('anshade');};
+  document.querySelectorAll('.row.hide').forEach(function(row){
+    row.onclick=function(){row.classList.remove('hide')};
   });
 }
 function bar(){
