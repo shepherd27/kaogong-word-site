@@ -4,106 +4,177 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0e1116;color:#dfe4ec;font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:900px;margin:0 auto;padding:18px 16px 70px}
-.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
-.hd h1{font-size:19px;margin:0;font-weight:600}
-.hd a{color:#7d8899;font-size:13px;text-decoration:none;margin-left:12px}
-.sub{font-size:12.5px;color:#8b95a5;margin-bottom:14px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#11161d;border:1px solid #1f2632;border-radius:12px;padding:10px 12px;margin-bottom:14px}
-.chip{font-size:12.5px;border:1px solid #2a3542;border-radius:8px;padding:5px 9px;color:#a9b4c4;cursor:pointer}
-.chip.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
-.g1{margin:14px 0 8px;font-size:16px;font-weight:600;color:#eef2f8;display:flex;align-items:center;gap:8px}
-.g1 .c{font-size:12px;color:#8b95a5;font-weight:400}
-.sec{border-left:2px solid #26303d;padding-left:12px;margin-left:4px}
-.n{border:1px solid #232b36;background:#151a21;border-radius:12px;padding:11px 13px;margin-bottom:9px}
-.n.top{background:#121821;border-color:#2b3547}
-.nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.nm{font-size:15.5px;font-weight:600;color:#e8edf5}
-.cnt{font-size:12px;border-radius:6px;padding:1px 7px;background:#16233c;color:#9fb8ff;border:1px solid #2c3c63}
-.cnt.low{background:#241d10;color:#e0b46a;border-color:#4a3a1e}
-.cnt.zero{background:#181c22;color:#6f7987;border-color:#2a3038}
-.badge{font-size:11px;color:#7d8899;border:1px dashed #35404f;border-radius:6px;padding:1px 6px}
-.desc{font-size:13.5px;color:#b9c2d0;margin-top:6px}
-.sm{margin-top:8px;border-top:1px dashed #2a3340;padding-top:8px;font-size:13.5px;display:none}
-.sm.on{display:block}
-.sm .p{font-weight:600;color:#eaf0f8}
-.sm .l{color:#9fb8ff;margin-top:4px}
-.sm .t{color:#9aa4b2;margin-top:4px}
-.more{font-size:12.5px;color:#8ea6ff;cursor:pointer;margin-top:6px;display:inline-block}
-.leg{font-size:12px;color:#7d8899;margin-top:6px}
-@media(max-width:560px){.wrap{padding:14px 12px 70px}.desc{font-size:13px}}
+body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.hd{position:sticky;top:0;z-index:30;background:rgba(13,16,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1c232e}
+.hdin{max-width:1180px;margin:0 auto;padding:12px 16px 10px}
+.t1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.t1 h1{font-size:19px;margin:0;font-weight:600}
+.t1 a{color:#8ea6ff;font-size:13px;text-decoration:none}
+.sub{font-size:12.5px;color:#8b95a5;margin-top:3px}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}
+.btn{font-size:12.5px;border:1px solid #2a3542;background:#141a22;color:#a9b4c4;border-radius:8px;padding:5px 10px;cursor:pointer}
+.btn.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
+.map{position:relative;max-width:1180px;margin:0 auto;padding:18px 16px 30px;overflow-x:auto}
+.canvas{position:relative;margin:0 auto}
+svg.wire{position:absolute;left:0;top:0;pointer-events:none}
+.node{position:absolute;height:44px;display:flex;align-items:center;gap:7px;border-radius:10px;
+  background:#141a22;border:1px solid #232c38;padding:0 10px;cursor:pointer;z-index:2;
+  transition:background .12s,border-color .12s,opacity .12s}
+.node:hover{background:#182030}
+.node.root{height:54px;background:#101822;border-color:#2d3a4e;font-weight:600;cursor:default}
+.node .nm{font-size:14.5px;font-weight:600;color:#e8edf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.node .nm.l3{font-weight:500;font-size:14px;color:#dbe2ec}
+.node .cnt{font-size:11.5px;border-radius:5px;padding:0 5px;line-height:16px;background:#16233c;color:#9fb8ff;border:1px solid #2c3c63;flex:none}
+.node .cnt.low{background:#241d10;color:#e0b46a;border-color:#4a3a1e}
+.node .cnt.zero{background:#171b21;color:#6f7987;border-color:#282f39}
+.node.zero{opacity:.62}
+.node .tg{font-size:13px;color:#6d7a8b;flex:none;width:14px;text-align:center}
+.node.sel{background:#1b2740;border-color:#4a78cc}
+.bar1{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px}
+.leafb{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px}
+.hint{font-size:12px;color:#7d8899;margin-top:10px}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:392px;max-width:92vw;background:#11161d;border-left:1px solid #232c38;
+  transform:translateX(102%);transition:transform .22s;z-index:60;display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(0,0,0,.4)}
+.drawer.open{transform:none}
+.dh{padding:14px 16px 10px;border-bottom:1px solid #1e2632;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.dh .x{font-size:20px;color:#7d8899;cursor:pointer;line-height:1;padding:0 4px}
+.dh h2{margin:0;font-size:16.5px}
+.db{padding:14px 16px 40px;overflow:auto}
+.desc{font-size:14px;color:#c2cbd8;background:#151b23;border:1px solid #222a35;border-radius:10px;padding:10px 12px}
+.sm{margin-top:12px;border-top:1px dashed #2a3340;padding-top:10px}
+.sm .p{font-weight:600;color:#eaf0f8;font-size:15px}
+.sm .l{color:#9fb8ff;font-size:13.5px;margin-top:5px;line-height:1.9}
+.sm .t{color:#9aa4b2;font-size:13.5px;margin-top:5px}
+.sm .k{font-size:12px;color:#7d8899;margin-top:4px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tab{font-size:12.5px;border:1px solid #2a3542;border-radius:7px;padding:3px 8px;color:#a9b4c4;cursor:pointer}
+.leg{font-size:12px;color:#7d8899;max-width:1180px;margin:0 auto;padding:0 16px 26px}
+@media(max-width:720px){.node .nm{font-size:13.5px}.drawer{width:100%}}
 </style></head><body>
-<div class="wrap">
-  <div class="hd"><h1>类比推理 · 关系图谱</h1><span><a href="pd.html">做题 →</a><a href="index.html">主页</a></span></div>
+<div class="hd"><div class="hdin">
+  <div class="t1"><h1>类比推理 · 关系图谱</h1><span><a href="pd.html">做题 →</a>&nbsp;&nbsp;<a href="index.html">主页</a></span></div>
   <div class="sub" id="sub">读取中…</div>
-  <div class="bar" id="bar"></div>
-  <div id="view"></div>
-  <div class="leg">题量色标：<span class="cnt">≥3 常考</span> <span class="cnt low">1–2 偶发</span> <span class="cnt zero">0 未练</span>；灰虚线“题库暂未覆盖”是标准分类里有、你手上题库还没出现的关系，补题时优先补这些。</div>
+  <div class="ctrl">
+    <span class="btn" id="b-exp">全部展开</span>
+    <span class="btn" id="b-col">全部收起</span>
+    <span class="btn" id="b-gap">只看没练到的</span>
+    <span style="font-size:12px;color:#7d8899">点方块折/开分支，点末级看判据和例题</span>
+  </div>
+</div></div>
+<div class="map"><div class="canvas" id="cv"><svg class="wire" id="wire"></svg></div></div>
+<div class="leg">题量色标：<span style="color:#9fb8ff">≥3 常考</span>　<span style="color:#e0b46a">1–2 偶发</span>　<span style="color:#6f7987">0 未练</span>；灰虚线框是标准分类里有、手上题库还没出现的关系，补题优先补它们。</div>
+<div class="drawer" id="dw">
+  <div class="dh"><div><h2 id="dt">—</h2><div class="sub" id="ds"></div></div><span class="x" id="dx">×</span></div>
+  <div class="db" id="db"></div>
 </div>
 <script>
-var G=null, FILTER='all';
+var G=null,N={},COL={'L':'#5b8cff','Y':'#35c08a','G':'#e0a34a','S':'#a97cf0'},
+ROWH=50,X=[10,232,472,706],W=[168,190,182,176],inited=false;
+var collapsed={},selId=null,gapOnly=false;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function cls(c){return c>=3?'':(c>=1?' low':' zero')}
-function byParent(p){return G.nodes.filter(function(n){return n.parent===p});}
-function kidsOf(n,top){ // 按筛选剪枝：三级看自身题量，一二级看是否还有通过筛选的子类
-  var kids=byParent(n.id).filter(function(k){
-    if(FILTER==='all')return true;
-    if(!byParent(k.id).length)return FILTER==='has'?k.count>0:k.count===0;
-    return kidsOf(k).length>0;
-  });
-  return kids;
+function kids(id){if(id==='ROOT')return G.nodes.filter(function(n){return !n.parent});return G.nodes.filter(function(n){return n.parent===id})}
+function branchOf(id){var p=N[id];while(p&&p.parent)p=N[p.parent];return p?p.id:'L'}
+function clsCnt(c){return c>=3?'':(c>=1?' low':' zero')}
+function isLeaf(n){return !kids(n.id).length}
+function hidden(n){ // 祖先折叠
+  var p=N[n.parent];while(p){if(collapsed[p.id])return true;p=N[p.parent];}return false;
 }
-function nodeCard(n,top){
-  var h='<div class="n'+(top?' top':'')+'"><div class="nh"><span class="nm">'+esc(n.name)+'</span>'
-    +'<span class="cnt'+cls(n.count)+'">'+n.count+' 题</span>'
-    +(n.gap?('<span class="badge">'+esc(n.gap)+'</span>'):'')
-    +'</div><div class="desc">'+esc(n.desc)+'</div>';
-  if(n.level==='3'&&n.samples&&n.samples.length){
-    h+='<div class="sm" id="sm-'+n.id+'">'+n.samples.map(function(s){
-      return '<div class="p">'+esc(s.pair)+'</div><div class="l">'+esc(s.opts.join('　'))+'　→ 正确 '+esc(s.ans)+'</div>'
-        +'<div class="t">怎么判：'+esc(s.judge)+'</div><div class="t">易错：'+esc(s.trap)+'</div>';
-    }).join('<div style="height:8px"></div>')+'</div>'
-    +'<span class="more" data-t="'+n.id+'">看典型题 ▾</span>';
-  }
-  else if(n.level==='3'&&n.gap){h+='<div class="desc" style="color:#6f7987">这一类目前没有题，遇到时按上面的判据认。</div>';}
-  var kids=kidsOf(n);
-  if(kids.length){h+='<div class="sec" style="margin-top:10px">'+kids.map(function(k){return nodeCard(k,false)}).join('')+'</div>';}
-  return h+'</div>';
+var rows=0;
+function layout(n,d){
+  n._d=d;
+  var ks=collapsed[n.id]?[]:kids(n.id);
+  n._kids=ks;
+  if(!ks.length){n._y=rows*ROWH+ROWH/2;rows++;}
+  else{ks.forEach(function(k){layout(k,d+1);});n._y=(ks[0]._y+ks[ks.length-1]._y)/2;}
 }
 function render(){
-  var view='',skip=[];
-  byParent('').forEach(function(t){
-    var kids=kidsOf(t); if(!kids.length){skip.push(t.name); return;}
-    var cnt=kids.reduce(function(a,k){return a+k.count;},0), rest=byParent(t.id).length-kids.length;
-    view+='<div class="g1">'+esc(t.name)+'<span class="c">'+cnt+' 题 · '+kids.length+' 类'
-      +(rest>0?'（另有 '+rest+' 类未列出）':'')+'</span></div>';
-    view+='<div class="sec">'+kids.map(function(k){return nodeCard(k,true)}).join('')+'</div>';
+  var cv=document.getElementById('cv');
+  if(!inited){inited=true;var q=(location.search.match(/open=([A-Z0-9]+)/i)||[])[1];var f=(location.search.match(/fold=([A-Z0-9,]+)/i)||[])[1];if(f)f.split(',').forEach(function(x){if(N[x])collapsed[x]=true;});var key=q&&(N[q]?q:(N[q.toUpperCase()]?q.toUpperCase():null));if(key)setTimeout(function(){openDrawer(key)},60);}
+  rows=0;layout(N.ROOT,0);
+  var H=rows*ROWH+16;
+  cv.style.height=H+'px';cv.style.width='900px';
+  var html='';var paths=[];
+  Object.keys(N).forEach(function(id){
+    var n=N[id];
+    if(id!=='ROOT'&&hidden(n))return;
+    var c=COL[branchOf(id)],w=W[n._d]||170;
+    var nm=n.name, kidsN=kids(n.id).length;
+    var tag=kidsN?('<span class="tg">'+(collapsed[n.id]?'＋':'－')+'</span>'):'';
+    var root=(id==='ROOT');
+    html+='<div class="node'+(root?' root':'')+((n.count===0&&!root)?' zero':'')+(selId===id?' sel':'')
+      +'" data-id="'+id+'" style="left:'+X[n._d]+'px;top:'+(n._y-22)+'px;width:'+w+'px">'
+      +(root?'':'<span class="leafb" style="background:'+c+'"></span>')
+      +'<span class="nm'+(n._d>=3?' l3':'')+'">'+esc(nm)+'</span>'
+      +(root?'<span class="cnt">99 题</span>':('<span class="cnt'+clsCnt(n.count)+'">'+n.count+'</span>'))
+      +tag+'</div>';
+    // 连线
+    (n._kids||[]).forEach(function(k){
+      var y1=n._y,y2=k._y,x1=X[n._d]+w,x2=X[k._d];
+      var mx=(x1+x2)/2;
+      paths.push('<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" stroke="'+c+'" stroke-width="1.6" fill="none" opacity=".55"/>');
+    });
   });
-  if(skip.length&&FILTER!=='all')view+='<div class="desc" style="color:#6f7987;margin-top:12px">'
-    +esc(skip.join('、'))+'：这个筛选下没有要看的（该类已全部练过或全部有题）。</div>';
-  document.getElementById('view').innerHTML=view||'<div class="n">这个筛选下没有内容。</div>';
-  document.querySelectorAll('.more').forEach(function(b){
-    b.onclick=function(){
-      var el=document.getElementById('sm-'+b.getAttribute('data-t'));
-      var on=el.classList.toggle('on');
-      b.textContent=on?'收起典型题 ▴':'看典型题 ▾';
+  document.getElementById('wire').innerHTML=paths.join('');
+  document.getElementById('wire').setAttribute('width','900');document.getElementById('wire').setAttribute('height',H);
+  cv.innerHTML='<svg class="wire" width="900" height="'+H+'">'+paths.join('')+'</svg>'+html;
+  bind();
+  if(selId&&N[selId]&&!document.getElementById('dw').classList.contains('open')){} 
+  if(!window.__sc){window.__sc=1;var rt=N.ROOT._y;window.scrollTo(0,Math.max(0,rt-window.innerHeight*0.45));}
+  var nodes=G.nodes.filter(function(n){return isLeaf(n)});
+  document.getElementById('sub').textContent='4 大类 · '+nodes.length+' 个末级关系 · 99 题全部归位；点末级看判据与例题。';
+}
+function bind(){
+  document.querySelectorAll('.node').forEach(function(el){
+    el.onclick=function(){
+      var id=el.getAttribute('data-id');
+      if(id==='ROOT')return;
+      var n=N[id];
+      if(kids(id).length){collapsed[id]=!collapsed[id];selId=id;render();openDrawer(id);return;}
+      selId=id;render();openDrawer(id);
     };
   });
 }
-function paintBar(){
-  var nodes=G.nodes.filter(function(n){return n.level==='3'});
-  var has=nodes.filter(function(n){return n.count>0}).length;
-  document.getElementById('sub').textContent='共 '+nodes.length+' 个细类关系 · 已覆盖 '+has+' 类 · 题库 '+G.pool.length+' 题；同一类关系连续看，比零散刷题更容易形成条件反射。';
-  document.getElementById('bar').innerHTML=[['all','全部'],['has','已练过'],['gap','未练到']].map(function(f){
-    return '<span class="chip'+(FILTER===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</span>';
-  }).join('')+'<span style="font-size:12px;color:#7d8899">点「看典型题」展开该关系的代表题与判法</span>';
-  document.querySelectorAll('.chip').forEach(function(c){
-    c.onclick=function(){FILTER=c.getAttribute('data-f');paintBar();render();};
+function openDrawer(id){
+  var n=N[id],b=branchOf(id);
+  document.getElementById('dt').textContent=n.name;
+  document.getElementById('ds').textContent='题库 '+n.count+' 题'+(n.gap?' · '+n.gap:'');
+  var h='<div class="desc" style="border-left:3px solid '+COL[b]+'">'+esc(n.desc)+'</div>';
+  var ks=kids(id);
+  if(ks.length){
+    h+='<div class="tabs">'+ks.map(function(k){return '<span class="tab" data-go="'+k.id+'">'+esc(k.name)+' '+k.count+'</span>'}).join('')+'</div>';
+  }
+  if(n.samples&&n.samples.length){
+    n.samples.forEach(function(s,i){
+      h+='<div class="sm"><div class="k">典型题 '+(i+1)+'</div><div class="p">'+esc(s.pair)+'</div>'
+        +'<div class="l">'+esc(s.opts.join('　'))+'</div>'
+        +'<div class="l" style="color:#7ee0b3">正确：'+esc(s.ans)+'</div>'
+        +'<div class="t">怎么判：'+esc(s.judge)+'</div>'
+        +'<div class="t">易错：'+esc(s.trap)+'</div></div>';
+    });
+  }else if(isLeaf(n)){
+    h+='<div class="sm" style="color:#6f7987;font-size:13.5px">这一类题库里还没有题，先按上面的判据认；遇到同类题先按判据套。</div>';
+  }
+  document.getElementById('db').innerHTML=h;
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.onclick=function(){var g=t.getAttribute('data-go');if(kids(g).length){collapsed[g]=false;render();}openDrawer(g);};
   });
+  document.getElementById('dw').classList.add('open');
 }
+document.getElementById('dx').onclick=function(){document.getElementById('dw').classList.remove('open');};
+document.getElementById('b-exp').onclick=function(){collapsed={};render();};
+document.getElementById('b-col').onclick=function(){G.nodes.forEach(function(n){if(kids(n.id).length)collapsed[n.id]=true;});render();};
+document.getElementById('b-gap').onclick=function(){
+  gapOnly=!gapOnly;this.classList.toggle('on',gapOnly);
+  document.querySelectorAll('.node').forEach(function(el){
+    var id=el.getAttribute('data-id');if(id==='ROOT')return;
+    var n=N[id];var dim=gapOnly&&n.count!==0&&isLeaf(n);
+    el.style.opacity=dim?'.28':'';
+  });
+};
 fetch('data/pd/graph.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
-  G=j; paintBar(); render();
-}).catch(function(e){document.getElementById('view').innerHTML='<div class="n">图谱加载失败：'+esc(e.message)+'</div>';});
-</script>
-</body></html>
+  G=j;G.nodes.forEach(function(n){N[n.id]=n});
+  N.ROOT={id:'ROOT',name:'类比推理',count:99,parent:'',desc:'',_d:0};
+  render();
+}).catch(function(e){document.getElementById('cv').textContent='加载失败：'+e.message});
+window.addEventListener('resize',function(){if(G)render();});
+</script></body></html>
