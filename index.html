@@ -70,6 +70,14 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
 .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:5px;vertical-align:1px}
 .foot{margin-top:22px;color:var(--sub);font-size:calc(11px * var(--fsz,1));line-height:1.85;border-top:1px solid var(--line);padding-top:12px}
 @media (max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}.mods{grid-template-columns:1fr}.next .ng{margin-left:0}}
+
+.tipbar{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#0f141b;border:1px solid #1e2632;border-left:3px solid #4c8dff;border-radius:12px;padding:10px 12px;margin:10px 0 12px}
+.tbL{display:flex;align-items:center;gap:9px;min-width:0}
+.tbg{flex:none;font-size:11px;color:#8ea6ff;border:1px solid #2c3c63;background:#141c2e;border-radius:6px;padding:1px 6px}
+.tbt{font-size:13.5px;line-height:1.6;color:#c9d2e0}
+.tbb{flex:none;background:none;border:1px solid #263042;color:#8b95a5;border-radius:8px;font-size:12px;padding:4px 8px;cursor:pointer}
+.tbb:hover{color:#cfd7e3;border-color:#39465c}
+@media(max-width:560px){.tbb{display:none}.tbt{font-size:13px}}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1116">
 </head><body><div class="wrap">
@@ -81,6 +89,11 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
   <div class="st"><div class="v">—</div><div class="k">今日正确率</div></div>
   <div class="st"><div class="v">—</div><div class="k">待复习错题</div></div>
   <div class="st"><div class="v">—</div><div class="k">错题已掌握</div></div>
+</div>
+
+<div class="tipbar" id="tipbar">
+  <div class="tbL"><span class="tbg" id="tbg">技巧</span><span class="tbt" id="tbt">正在取一条…</span></div>
+  <button class="tbb" id="tbn" title="换一条">换一条 ↻</button>
 </div>
 
 <div class="next" id="next">
@@ -384,5 +397,50 @@ function fget(u,asText){
 })();
 </script>
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=2026121822').catch(function(){});});}</script>
+<script>
+var TIPS=[
+ {k:'题型',x:'“占/比重/占比”只有一个时点→现期比重，一次除法就够，别去算增速。'},
+ {k:'题型',x:'“比重比上年同期提高/下降几个百分点”→两期比重，只用两个增速：先比 a、b 定升降，再乘差不求精确值。'},
+ {k:'题型',x:'“增长/减少了多少（带单位）”→增长量＝现期 ÷ (1+r) × r，别再乘一遍增长率。'},
+ {k:'题型',x:'“增长最快/最慢”→比的是增长率 r，不是增长量；直接比 r，别绕去算量。'},
+ {k:'题型',x:'“平均每…是多少”只有一个时点→现期平均数＝总量 ÷ 份数。'},
+ {k:'题型',x:'“平均每…比上年增长百分之几”→平均数增长率＝(a−b) ÷ (1+b)。'},
+ {k:'题型',x:'“A是B的几倍”→A÷B；“A比B多几倍”→A÷B−1，差一个 1。'},
+ {k:'题型',x:'“上年/前年是多少”→基期，现期 ÷ (1+r)；增速为负写 ÷ (1−|r|)。'},
+ {k:'题型',x:'“××年～××年平均增长百分之几”→年均增长率，n＝末年−初年，不数年份个数。'},
+ {k:'题型',x:'“两个年份之间增长多少倍”→间隔增长率 r1+r2+r1×r2。'},
+ {k:'题型',x:'综合分析先看“不能推出/错误的是”，优先验含“比重、增长率”的选项，纯读数项放最后。'},
+ {k:'题型',x:'选项带“约/约为”就允许估算，别为第 3 位小数多花 20 秒。'},
+ {k:'常识',x:'百分点是差值，% 是比率：比重提高 1.9 个百分点 ≠ 提高 1.9%。'},
+ {k:'常识',x:'同比＝比去年同期，环比＝比上一期（上月/上季），别把环比当同比算。'},
+ {k:'常识',x:'“翻一番”＝×2，“翻两番”＝×4，三成＝30%，一成五＝15%。'},
+ {k:'常识',x:'增长量带符号决定“增加/减少”，增长率只描述快慢，两者别混着说。'},
+ {k:'常识',x:'1 亿＝10000 万；1 万公顷＝15 万亩（1 公顷＝15 亩），换错量级必错。'},
+ {k:'常识',x:'比重升还是降只看 a 与 b：部分增速 a＞整体增速 b，比重就上升，与数值大小无关。'},
+ {k:'常识',x:'两年平均增速≈(r1+r2)/2 只能粗估，真值要用几何平均，选项接近时别用它。'},
+ {k:'常识',x:'做题顺序：先读题干问什么，再回材料定位那两三个数，不要从头读材料。'},
+ {k:'常识',x:'单位陷阱：材料万元、选项亿元，先统一量级再动笔，草稿上标清单位。'},
+ {k:'常识',x:'“十三五/十四五”这类五年规划期，年份差按 5 年算，年均增长别写成 6 年。'},
+ {k:'常识',x:'比重差用“百分点”，比率差用“%”，选项常在这两个词上设坑。'},
+ {k:'常识',x:'表格题先看表头和单位，再看行列；图形题先看坐标轴起点是否为 0。'}
+];
+function tipShow(i){
+  var it=TIPS[((i%TIPS.length)+TIPS.length)%TIPS.length];
+  var g=document.getElementById('tbg'),t=document.getElementById('tbt');
+  if(g)g.textContent=it.k; if(t)t.textContent=it.x;
+  window.__tipIdx=((i%TIPS.length)+TIPS.length)%TIPS.length;
+}
+(function(){
+  var d=new Date(),n=TIPS.length;
+  var seed=(d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate())%n;
+  tipShow(seed);
+  var b=document.getElementById('tbn');
+  if(b)b.onclick=function(){
+    var cur=window.__tipIdx||0,next=cur;
+    while(next===cur)next=Math.floor(Math.random()*n);
+    tipShow(next);
+  };
+})();
+</script>
 <script src="sync.js?v=20261218b"></script>
 </body></html>

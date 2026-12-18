@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v9-2026121829';
+const VER='kg-v10-2026121830';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./quiz.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
