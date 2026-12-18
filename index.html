@@ -173,6 +173,8 @@ function fget(u,asText){
     local.push({date:r.date,type:r.actual||'',cat:mapType(r.actual),okA:!!r.okA,sec:r.sec||0}); });
   load('zlfx.quiz.rec.v1',[]).forEach(r=>{ if(!r.date)return;
     local.push({date:r.date,type:r.type||'',cat:r.cat||mapType(r.type),okA:!!r.okA,sec:r.sec||0}); });
+  load('zlfx.ans.rec.v1',[]).forEach(r=>{ if(!r.date)return;
+    local.push({date:r.date,type:r.fine||'',cat:'资料分析',okA:!!r.correct,sec:r.sec||0}); });
 
   const weekDays={};
   let fb=null;
@@ -278,6 +280,15 @@ function fget(u,asText){
     if(first){ nt.textContent=first.title; nm.textContent=first.meta; }
     else{ nt.textContent='今天的复盘都勾完了'; nm.textContent='想加练就去做资料分析或随机抽题'; }
   }
+  /* 资料分析：真实作答 + 错题卡排期 */
+  (function(){
+    try{
+      let cs=[];try{cs=JSON.parse(localStorage.getItem('zlfx.re.card.v1'))||[];}catch(e){cs=[];}
+      const pend=cs.filter(c=>{const st=SRS.state(c.id);return st==='due'||st==='new';}).length;
+      if(pend)rows.push({id:'zl-srs-'+DAY,href:'drill.html#rev',title:'资料分析错题卡 · '+pend+' 张待复习',
+        meta:'一张一句思路，不用重做整篇',pill:'<span class="pill new">待复习 '+pend+'</span>'});
+    }catch(e){}
+  })();
   paintRv();
   wrap.addEventListener('click',e=>{
     const ck=e.target.closest('[data-ck]'); if(!ck)return;
@@ -350,13 +361,13 @@ function fget(u,asText){
     const files=(dx&&dx.files)||[]; if(!files.length) return;
     window.__ZL=files.length;
     const last=files[files.length-1].replace('.json','');
-    const recs=load('zlfx.drill.rec.v1',[]).filter(r=>r.date===last);
-    const n=recs.length, left=Math.max(0,50-n);
+    const recs=load('zlfx.ans.rec.v1',[]).filter(r=>r.date===last);
+    const n=recs.length, left=Math.max(0,50-n), okA=recs.filter(r=>r.correct).length;
     rows.push({id:'zl-'+last, href:'drill.html',
       title:'资料分析 · '+(last===DAY?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
-      meta:n?('已判 '+n+' / 50 题'+(left?('，还剩 '+left+' 题'):'，已做完')):'50 题没动，先做 5 题热手',
-      pill:'<span class="pill p">'+n+'/50</span>'});
-    document.getElementById('m3v').innerHTML=n+'<small>题已判 · 今日 50</small>';
+      meta:n?('已答 '+n+' / 50 题 · 对 '+okA+'（'+Math.round(okA/n*100)+'%）'+(left?('，还剩 '+left+' 题'):'，已做完')):'50 题没动，先做 5 题热手',
+      pill:'<span class="pill '+(n?'due':'p')+'">'+n+'/50'+(n?' · 对 '+okA:'')+'</span>'});
+    document.getElementById('m3v').innerHTML=n+'<small>题已答 · 今日 50</small>';
     document.getElementById('m3s').textContent=files.length+' 组已入库 · 剩 '+left+' 题';
     const tp=window.__WK?window.__WK.totalPairs:0;
     document.getElementById('m4v').innerHTML=(files.length*10+tp)+'<small>题可抽</small>';
@@ -370,5 +381,5 @@ function fget(u,asText){
   }).catch(()=>{});
 })();
 </script>
-<script src="sync.js?v=20261218a"></script>
+<script src="sync.js?v=20261218b"></script>
 </body></html>

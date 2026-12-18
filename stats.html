@@ -52,7 +52,7 @@ a{color:#2f6df6;text-decoration:none}
 </style>
 </head>
 <body>
-<script src="sync.js?v=20261218a"></script>
+<script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <div class="top"><h1>学习统计</h1><a href="index.html">← 主页</a></div>
 <p class="mini">把「每日 10 篇」和「随机抽题」的作答合并统计：打卡热力图、近 7 天题量、按考点正确率；记录可上传云端，手机打开本页拉取即见。</p>
@@ -71,6 +71,7 @@ a{color:#2f6df6;text-decoration:none}
 </div>
 
 <div class="card"><b>按考点大类</b><div id="bycat" style="margin-top:8px"></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><b>资料分析 · 近 7 天</b><span class="mini" id="zlsub"></span></div><div id="zlfxstat" style="margin-top:8px"></div></div>
 
 <div class="card">
   <div class="row" style="justify-content:space-between"><b>错题复习进度</b><span class="mini" id="srssum">读取中…</span></div>
@@ -117,7 +118,7 @@ a{color:#2f6df6;text-decoration:none}
 </div>
 <script src="srs.js?v=202612171900"></script>
 <script>
-var DKEY='zlfx.drill.rec.v1', QKEY='zlfx.quiz.rec.v1', TOKKEY='zlfx.gh.token';
+var DKEY='zlfx.drill.rec.v1', QKEY='zlfx.quiz.rec.v1', AKEY='zlfx.ans.rec.v1', CKEY='zlfx.re.card.v1', TOKKEY='zlfx.gh.token';
 var FB={totals:null,sets:[],days:{},updated:'',since:'2026-12-01'};
 var REPO='shepherd27/kaogong-word-site', CPATH='data/zlfx/all.json';
 var APIURL='https://api.github.com/repos/'+REPO+'/contents/'+CPATH;
@@ -240,8 +241,46 @@ function renderSRS(){
 }
     }).catch(function(){document.getElementById('fbup').textContent='粉笔数据读取失败';renderFB();});
 }
+
+function pad2(n){return ('0'+n).slice(-2);}
+function ymd(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function renderZL(){
+  var a=[];try{a=JSON.parse(localStorage.getItem(AKEY))||[];}catch(e){a=[];}
+  var cards=[];try{cards=JSON.parse(localStorage.getItem(CKEY))||[];}catch(e){cards=[];}
+  var end=new Date();end.setHours(0,0,0,0);
+  var days={};for(var i=0;i<7;i++){var d=new Date(end);d.setDate(end.getDate()-i);days[ymd(d)]=1;}
+  var w=a.filter(function(r){return days[r.date];});
+  var n=w.length,ok=w.filter(function(r){return r.correct;}).length;
+  var sec=w.reduce(function(s,r){return s+(r.sec||0);},0);
+  var dayN={};w.forEach(function(r){dayN[r.date]=dayN[r.date]||{n:0,ok:0};dayN[r.date].n++;dayN[r.date].ok+=r.correct?1:0;});
+  document.getElementById('zlsub').textContent = n?('本周 '+n+' 题 · 覆盖 '+Object.keys(dayN).length+' 天'):'近 7 天没有资料分析作答';
+  if(!n){document.getElementById('zlfxstat').innerHTML='<div class="mini">去「每日 10 篇」做几道，交卷后这里会出现正确率、慢题和顽固错题。</div>';return;}
+  var slow=w.filter(function(r){return (r.sec||0)>90;}).sort(function(x,y){return y.sec-x.sec;}).slice(0,5);
+  var stubborn=cards.map(function(c){
+    var r=null;try{var ss=JSON.parse(localStorage.getItem('weeku.srs.v1'))||{};r=(ss.ids||{})[c.id]||null;}catch(e){}
+    return {c:c,bad:r?r.bad||0:0,ok:r?r.ok||0:0};
+  }).filter(function(x){return x.bad>=2;}).sort(function(x,y){return y.bad-x.bad;}).slice(0,5);
+  var bars=Object.keys(dayN).sort().map(function(d){
+    var o=dayN[d],rate=Math.round(o.ok/o.n*100);
+    return '<div class="bl"><span class="n">'+d.slice(5)+'（'+o.n+'）</span><div class="bar"><i style="width:'+rate+'%;background:'+(rate<60?'#e0575b':(rate<75?'#e8a33d':'#37a06a'))+'"></i></div><span class="v">'+rate+'%</span></div>';
+  }).join('');
+  var sl=slow.map(function(r){return '<div class="mini" style="padding:5px 0;border-bottom:1px solid #eef1f6">'+r.fine+'　第 '+r.no+' 题　<b>'+fmt(r.sec)+'</b>　全站 '+(r.rate||'-')+'</div>';}).join('');
+  var st=stubborn.map(function(x){return '<div class="mini" style="padding:5px 0;border-bottom:1px solid #eef1f6">'+(x.c.fine||'')+'　第 '+x.c.no+' 题　错 '+x.bad+' 次 / 对 '+(x.ok||0)+' 次<div style="color:#7a8698">'+((x.c.stem||'').slice(0,60))+'</div></div>';}).join('');
+  document.getElementById('zlfxstat').innerHTML=
+    '<div class="stats" style="margin:0 0 10px"><div class="st"><div class="v">'+n+'</div><div class="k">作答（题）</div></div>'
+    +'<div class="st"><div class="v">'+Math.round(ok/n*100)+'%</div><div class="k">正确率</div></div>'
+    +'<div class="st"><div class="v">'+fmt(Math.round(sec/n))+'</div><div class="k">平均每题</div></div>'
+    +'<div class="st"><div class="v">'+slow.length+'</div><div class="k">超过 90 秒</div></div></div>'
+    +bars
+    +(sl?('<div style="margin-top:10px"><b style="font-size:13px">慢题榜</b>'+sl+'</div>'):'')
+    +(st?('<div style="margin-top:10px"><b style="font-size:13px">顽固错题（错 2 次以上）</b>'+st+'</div>'):'')
+    +'<div class="mini" style="margin-top:8px">错题卡共 '+cards.length+' 张，去 <a href="drill.html#rev">资料分析 → 开始复习</a> 处理到期的。</div>';
+}
+
 function render(){
   var all=allRecs();
+  var an=[];try{an=JSON.parse(localStorage.getItem(AKEY))||[];}catch(e){an=[];}
+  all=all.concat(an.map(function(r){return {date:r.date,okA:!!r.correct,sec:r.sec||0,cat:r.fine||'资料分析'};}));
   var n=all.length, ok=all.filter(function(r){return r.okA;}).length;
   var tm=all.reduce(function(s,r){return s+(r.sec||0);},0);
   var dayMap={};
@@ -296,6 +335,7 @@ function render(){
       +'<span class="v">'+rate+'%</span><span class="v">'+fmt(o.n?Math.round(o.sec/o.n):0)+'</span></div>';
   }).join('');
   document.getElementById('bycat').innerHTML=bc||'<div class="mini">还没有作答记录，先去「每日 10 篇」或「随机抽题」做几道。</div>';
+  if(typeof renderZL==='function')renderZL();
 
   var row=all.slice().reverse().slice(0,150);
   document.getElementById('rt').innerHTML='<thead><tr><th>日期</th><th>来源</th><th>考点</th><th>大类</th><th>用时</th><th>结果</th></tr></thead><tbody>'

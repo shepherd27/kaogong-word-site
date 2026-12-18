@@ -92,7 +92,7 @@ a{color:var(--acc);text-decoration:none}
 <script>
 var DAY=function(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}();
 var DONE_KEY='review.done.'+DAY, MAN_KEY='today.manual.'+DAY;
-var REC_Q='zlfx.quiz.rec.v1', REC_D='zlfx.drill.rec.v1';
+var REC_Q='zlfx.quiz.rec.v1', REC_D='zlfx.drill.rec.v1', REC_A='zlfx.ans.rec.v1';
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -256,14 +256,29 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   fget('data/zlfx/daily/index.json').then(function(dx){
     var files=(dx&&dx.files)||[]; if(!files.length) return;
     var last=files[files.length-1].replace('.json','');
-    var recs=load(REC_D,[]).filter(function(r){return r.date===last;});
-    var n=recs.length, left=Math.max(0,50-n);
+    var ans=load(REC_A,[]).filter(function(r){return r.date===last;});
+    var okN=ans.filter(function(r){return r.correct;}).length;
+    var n=ans.length, left=Math.max(0,50-n);
     tasks.push({id:'zl-'+last, g:'must',
       title:'资料分析 · '+(last===DAY?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
-      meta:n?('已判 '+n+' / 50 题'+(left?('，还剩 '+left+' 题'):'，已做完')):('50 题没动，先做 5 题热手'),
+      meta:n?('已答 '+n+' / 50 题 · 对 '+okN+'（'+Math.round(okN/n*100)+'%）'+(left?('，还剩 '+left+' 题'):'，已做完')):('50 题没动，先做 5 题热手'),
       href:'drill.html', est:left?Math.round(left*1.1):0, pri:3});
     render();
   }).catch(function(){});
+
+  // 资料分析错题卡（SRS 1/3/7/15/30 天）
+  (function(){
+    var cs=[]; try{cs=JSON.parse(localStorage.getItem('zlfx.re.card.v1'))||[];}catch(e){cs=[];}
+    if(!cs.length) return;
+    var st={new:0,due:0,learn:0,ok:0};
+    cs.forEach(function(c){var k=SRS.state(c.id);st[k]=(st[k]||0)+1;});
+    var pend=(st['new']||0)+(st.due||0);
+    tasks.push({id:'zlsrs-'+DAY, g:pend?'must':'opt',
+      title:'资料分析错题卡 · '+(pend?('待复习 '+pend+' 张'):'今日无到期'),
+      meta:'到期 '+(st.due||0)+' · 新卡 '+(st['new']||0)+' · 已掌握 '+(st.ok||0)+' · 共 '+cs.length+' 张；一张一句思路，3 秒一张',
+      href:'drill.html#rev', est:Math.round(pend*1.2), pri:2});
+    render();
+  })();
 
   // 人民网语料今天更新了没
   fget('shim.js?t='+Date.now(),1).then(function(txt){
@@ -284,5 +299,5 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   render();
 })();
 </script>
-<script src="sync.js?v=20261218a"></script>
+<script src="sync.js?v=20261218b"></script>
 </body></html>

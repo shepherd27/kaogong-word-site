@@ -112,7 +112,8 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 </style>
 </head>
 <body>
-<script src="sync.js?v=20261218a"></script>
+<script src="srs.js?v=202612182000"></script>
+<script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <h1>资料分析 · 每日 10 篇</h1>
 <div class="tabs">
@@ -280,6 +281,71 @@ function pickAns(q,el,b){
   if(PAPER.mode!=='type')paintDots();
 }
 
+
+/* ---------- 资料分析错题卡（接入 SRS 1/3/7/15/30 天排期） ---------- */
+var CARD_KEY='zlfx.re.card.v1', RE_KEY='zlfx.re.rec.v1';
+function cards(){return load(CARD_KEY,[]);}
+function saveCards(a){save(CARD_KEY,a.slice(-400));}
+function cid(pid,no){return String(pid)+'#'+no;}
+function reRecs(){return load(RE_KEY,[]);}
+function addRe(r){var a=reRecs();a.push(r);if(a.length>2000)a=a.slice(-2000);save(RE_KEY,a);}
+function upsertCards(list,date){
+  var a=cards(),map={};
+  a.forEach(function(x){map[x.id]=x;});
+  list.forEach(function(r){
+    var id=cid(r.pid,r.no);
+    map[id]={id:id,date:date,pid:r.pid,kind:r.kind,no:r.no,fine:r.fine||'',cat:r.cat||'',
+      stem:(r.stem||'').slice(0,140),mine:r.mine,ans:r.ans||'',ana:(r.ana||'').slice(0,220),
+      rate:r.rate||'',sec:r.sec||0,add:(map[id]&&map[id].add)||date};
+  });
+  saveCards(Object.keys(map).map(function(k){return map[k];}));
+}
+function cardStats(){
+  var o={new:0,due:0,learn:0,ok:0,total:0};
+  cards().forEach(function(c){var st=SRS.state(c.id);o[st]=(o[st]||0)+1;o.total++;});
+  return o;
+}
+function reviewQueue(){
+  var q=cards().filter(function(c){var st=SRS.state(c.id);return st==='due'||st==='new';});
+  q.sort(function(a,b){var x=SRS.state(a.id)==='due'?0:1,y=SRS.state(b.id)==='due'?0:1;return x-y||(a.date<b.date?1:-1);});
+  return q;
+}
+function openReview(){
+  var t=document.getElementById('v-train'),v=document.getElementById('v-list');
+  var q=reviewQueue();
+  if(!q.length){alert('今天没有到期的错题卡。做完题交卷后，错题会按 1/3/7/15/30 天回访。');renderList();return;}
+  v.style.display='none';t.style.display='block';
+  var i=0,okN=0,miss=0;
+  function draw(){
+    if(i>=q.length){finish();return;}
+    var c=q[i],st=SRS.state(c.id);
+    t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px">'
+      +'<button class="btn sm" id="revback">← 返回列表</button>'
+      +'<div class="mini">复习卡 '+(i+1)+' / '+q.length+'　'+(st==='due'?'今日到期':'新卡')+'</div></div>'
+      +'<div class="card"><div class="mini"><b>'+escx(c.fine||'')+'</b>　第 '+c.no+' 题 · '+escx(c.kind||'')+'　你错选 '+escx(c.mine||'-')+' → 正确 <b style="color:#56d364">'+escx(c.ans||'-')+'</b></div>'
+      +'<div style="font-size:15px;line-height:1.8;margin:10px 0">'+escx(c.stem||'')+'</div>'
+      +'<div class="row" style="gap:8px"><button class="btn pri sm" id="revok">记得思路</button><button class="btn sm" id="revno">没记住</button></div>'
+      +'<div id="revana" style="display:none;margin-top:10px"><div class="ana">'+escx(c.ana||'（这题没存到解析）')+'</div><div class="mini">全站正确率 '+escx(c.rate||'-')+'　你当时用了 '+fmt(c.sec)+'</div></div></div>';
+    document.getElementById('revback').onclick=function(){t.style.display='none';v.style.display='block';renderList();};
+    document.getElementById('revok').onclick=function(){SRS.mark(c.id,true);okN++;i++;draw();};
+    document.getElementById('revno').onclick=function(){
+      SRS.mark(c.id,false);miss++;
+      document.getElementById('revana').style.display='block';
+      var b=document.getElementById('revok');b.textContent='看完，下一页';
+      document.getElementById('revno').style.display='none';
+      b.onclick=function(){i++;draw();};
+    };
+  }
+  function finish(){
+    t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="btn sm" id="revback2">← 返回列表</button><div class="mini">复习完成</div></div>'
+      +'<div class="card"><div class="row" style="gap:22px"><div><div style="font-size:26px;font-weight:700">'+okN+' / '+q.length+'</div><div class="mini">一次想起</div></div>'
+      +'<div><div style="font-size:26px;font-weight:700">'+miss+'</div><div class="mini">没记住（回到第 1 天）</div></div></div>'
+      +'<div class="mini" style="margin-top:8px">记得的按 1/3/7/15/30 天推后，第 5 次通过算掌握。</div></div>';
+    document.getElementById('revback2').onclick=function(){t.style.display='none';v.style.display='block';renderList();};
+  }
+  draw();
+}
+
 /* ---------------- data ---------------- */
 var DB=null, PAPER=null, CUR=null, qStart={}, qDone={};
 
@@ -337,6 +403,7 @@ function renderList(){
       +'<button class="btn pri sm" data-open="'+p.id+'">'+(done?'继续训练':'开始训练')+'</button>'
       +'</div></div>';
   });
+  var cst=cardStats();
   var ansT=ansRecs().filter(function(r){return r.date===DB.date;});
   var ansOK=ansT.filter(function(r){return r.correct;}).length;
   v.innerHTML='<div class="card"><div class="row" style="justify-content:space-between">'
@@ -344,9 +411,15 @@ function renderList(){
     +'已答 '+ansT.length+' / '+tot+'　答对 '+ansOK+(ansT.length?('（'+Math.round(ansOK/ansT.length*100)+'%）'):'')
     +'　判题型 '+recs().filter(function(r){return r.date===DB.date;}).length+' 次</div>'
     +'<button class="btn pri sm" id="subbtn"'+(ansT.length?'':' disabled')+'>交卷并分析'+(ansT.length?('（'+ansT.length+' 题）'):'')+'</button>'
-    +'</div><div class="mini" style="margin-top:6px">做完几篇就可以交卷，交完给这一轮的题型/速度分析，错题能直接重练。</div></div>'+hr;
+    +'</div><div class="mini" style="margin-top:6px">做完几篇就可以交卷，交完给这一轮的题型/速度分析，错题能直接重练。</div>'
+    +'<div class="row" style="justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #242c36">'
+    +'<div class="mini">错题卡：到期 <b style="color:#e8a33d">'+cst.due+'</b> · 新卡 '+cst.new+' · 巩固中 '+(cst.learn||0)+' · 已掌握 '+cst.ok+'（共 '+cst.total+' 张）</div>'
+    +((cst.due+cst.new)?('<button class="btn sm" id="revbtn">开始复习 '+(cst.due+cst.new)+' 张</button>'):('<span class="mini">暂无待复习</span>'))
+    +'</div></div>'+hr;
   var sb=v.querySelector('#subbtn');
   if(sb)sb.onclick=function(){showSession();};
+  var rb=v.querySelector('#revbtn');
+  if(rb)rb.onclick=function(){openReview();};
   v.querySelectorAll('[data-open]').forEach(function(b){
     b.onclick=function(){openPaper(b.getAttribute('data-open'));};
   });
@@ -642,7 +715,7 @@ function sessionList(){
   return arr.map(function(r){
     var p=DB.papers.filter(function(x){return x.id===r.pid;})[0];
     var q=p?p.qs.filter(function(x){return x.no===r.no;})[0]:null;
-    r.ans=q?q.ans:''; r.stem=q?q.stem:''; return r;
+    r.ans=q?q.ans:''; r.stem=q?q.stem:''; r.ana=q?q.ana:''; r.rate=q?q.rate:''; return r;
   });
 }
 
@@ -650,6 +723,7 @@ function showSession(){
   var list=sessionList();
   if(!list.length)return;
   var wrong=list.filter(function(r){return !r.correct;});
+  upsertCards(wrong,DB.date);
   var weak=weakestOf(list);
   var v=document.getElementById('v-list');
   v.innerHTML=sumHTML(list,'本次交卷 · '+DB.date,'已答 '+list.length+' 题')
@@ -657,7 +731,7 @@ function showSession(){
     +(wrong.length?('<button class="btn pri sm" id="rewrong">重练这 '+wrong.length+' 道错题</button>'):'')
     +(weak?('<button class="btn sm" id="retype">再练 5 道「'+escx(weak)+'」</button>'):'')
     +'<button class="btn sm" id="backlist">返回列表</button></div>'
-    +'<div class="card mini">交卷不改动训练记录；错题重练的作答单独统计，不会混进今日数据。</div>';
+    +'<div class="card mini">交卷不改动训练记录；这 '+wrong.length+' 道错题已加入复习队列，按 1/3/7/15/30 天回访，首页「今日清单」会提示到期卡。</div>';
   var bw=document.getElementById('retype');
   if(bw)bw.onclick=function(){bw.disabled=true;bw.textContent='正在组卷…';practiceType(weak);};
   var br=document.getElementById('rewrong');
@@ -741,6 +815,9 @@ function openMix(items,title){
       var ok=(l===q.ans);
       var st0=MIX.ts[i]||nowTs(), sc=Math.min(600,Math.round((nowTs()-st0)/1000));
       MIX.ans[i]={mine:l,correct:ok,sec:Math.max(2,sc)};
+      addRe({ts:nowTs(),date:DB.date,pid:p.id,no:q.no,correct:ok,sec:Math.max(2,sc),src:'mix'});
+      var cid0=cid(p.id,q.no);
+      if(cards().some(function(x){return x.id===cid0;}))SRS.mark(cid0,ok);
       var el=document.getElementById('mixq'+i);
       el.querySelectorAll('.opt').forEach(function(x){x.disabled=true;var ll=x.getAttribute('data-a');
         if(ll===q.ans)x.classList.add('right'); if(ll===l&&!ok)x.classList.add('wrong');});
@@ -905,7 +982,7 @@ document.querySelectorAll('[data-f]').forEach(function(b){
 document.getElementById('upbtn').onclick=upload;
 document.getElementById('pullbtn').onclick=pull;
 
-fetchDaily().then(function(j){DB=j;DAILY=j;renderList();})
+fetchDaily().then(function(j){DB=j;DAILY=j;renderList();if(location.hash==='#rev'||location.hash==='#srs')openReview();})
   .catch(function(e){document.getElementById('v-list').innerHTML='<div class="card">题库加载失败：'+e.message+'</div>';});
 </script>
 </body>
