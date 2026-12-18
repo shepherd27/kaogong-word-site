@@ -552,7 +552,7 @@ function showQ(no,noScroll){
   QSCROLLED=true;
   var c=document.getElementById('qcno'),s2=document.getElementById('qsub');
   if(c)c.textContent='第 '+QNO+' 题';
-  if(s2)s2.textContent=QNO+' / '+PAPER.qs.length;
+  if(s2)s2.textContent='5 题连排 · '+QNO+' / '+PAPER.qs.length;
   var mno=document.getElementById('mno');if(mno)mno.textContent=QNO+'/'+PAPER.qs.length;
   var mp2=document.getElementById('mprev'),mn2=document.getElementById('mnext');
   if(mp2)mp2.disabled=(QNO<=1); if(mn2)mn2.disabled=(QNO>=PAPER.qs.length);
