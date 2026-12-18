@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>类比里的常识 · 积累卡</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:16px 16px 60px}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.hd h1{font-size:19px;margin:0;font-weight:600}
+.hd span a{color:#8ea6ff;font-size:13px;text-decoration:none;margin-left:14px}
+.sub{font-size:12.5px;color:#8b95a5;margin:6px 0 12px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.btn{font-size:12.5px;border:1px solid #2a3542;background:#141a22;color:#a9b4c4;border-radius:8px;padding:5px 10px;cursor:pointer}
+.btn.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
+.sec{margin:16px 0 8px;font-size:15px;font-weight:600;color:#e9eef7;display:flex;align-items:center;gap:8px}
+.sec em{font-size:12px;color:#7d8899;font-style:normal;font-weight:400}
+.card{background:#141a22;border:1px solid #232c38;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.card:hover{background:#172030}
+.q{font-size:15px;color:#e6ebf3}
+.a{margin-top:9px;padding-top:9px;border-top:1px dashed #2a3340;display:none}
+.a.on{display:block}
+.a .ans{color:#7ee0b3;font-size:15px;font-weight:600}
+.a .k{color:#9aa4b2;font-size:13.5px;margin-top:6px}
+.src{font-size:11.5px;color:#6a7484;margin-top:8px}
+.tip{font-size:12px;color:#7d8899;margin-top:4px}
+@media(max-width:560px){.wrap{padding:12px 12px 50px}.q{font-size:14.5px}}
+</style></head><body>
+<div class="wrap">
+  <div class="hd"><h1>类比里的常识 · 积累卡</h1><span><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
+  <div class="sub" id="sub">读取中…</div>
+  <div class="bar" id="bar"></div>
+  <div id="view"></div>
+  <div class="tip">点卡片翻面看答案；这些东西做类比题用不上推理，只能靠认得——碎片时间过一遍比刷题划算。</div>
+</div>
+<script>
+var D=null,FILTER='all',openAll=false;
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function render(){
+  var html='';
+  D.groups.forEach(function(g,i){
+    if(FILTER!=='all'&&FILTER!==String(i))return;
+    html+='<div class="sec">'+esc(g.g)+'<em>'+g.items.length+' 条</em></div>';
+    g.items.forEach(function(it,gi){
+      var id='c'+i+'_'+gi;
+      html+='<div class="card" data-id="'+id+'"><div class="q">'+esc(it.q)+'</div>'
+        +'<div class="a'+(openAll?' on':'')+'" id="'+id+'"><div class="ans">'+esc(it.a)+'</div>'
+        +'<div class="k">'+esc(it.k)+'</div><div class="src">对应题型：'+esc(it.src)+'</div></div></div>';
+    });
+  });
+  document.getElementById('view').innerHTML=html;
+  document.querySelectorAll('.card').forEach(function(c){
+    c.onclick=function(){document.getElementById(c.getAttribute('data-id')).classList.toggle('on')};
+  });
+}
+function bar(){
+  var all=D.groups.reduce(function(a,g){return a+g.items.length},0);
+  document.getElementById('sub').textContent='共 '+D.groups.length+' 组 · '+all+' 条；都是你手上类比题里出现过的常识点。';
+  var h='<span class="btn'+(FILTER==='all'?' on':'')+'" data-f="all">全部</span>';
+  D.groups.forEach(function(g,i){h+='<span class="btn'+(FILTER===String(i)?' on':'')+'" data-f="'+i+'">'+esc(g.g)+'</span>'});
+  h+='<span class="btn" id="b-all">全部翻开</span>';
+  document.getElementById('bar').innerHTML=h;
+  document.querySelectorAll('.btn[data-f]').forEach(function(b){
+    b.onclick=function(){FILTER=b.getAttribute('data-f');bar();render();};
+  });
+  document.getElementById('b-all').onclick=function(){
+    openAll=!openAll;this.textContent=openAll?'全部收起':'全部翻开';
+    document.querySelectorAll('.a').forEach(function(a){a.classList.toggle('on',openAll)});
+  };
+}
+fetch('data/pd/changshi.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){D=j;bar();render();})
+.catch(function(e){document.getElementById('view').textContent='加载失败：'+e.message});
+</script></body></html>
