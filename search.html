@@ -174,7 +174,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:calc(12px * var(--fsz,
   .grid{grid-template-columns:1fr}
 }
 .annimg{width:100%;height:auto;display:block;border-radius:10px;background:#1e222a}
-</style></head><body><div class="wrap">
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
+</head><body><div class="wrap">
 <h1>逻辑填空 · 词条检索<a class="tlink" href="index.html">← 主页</a></h1>
 <div class="bar">
 <input id="q" type="text" placeholder="输入词或词群，回车检索" autofocus>
@@ -191,6 +193,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:calc(12px * var(--fsz,
 <div id="lib" style="display:none"></div>
 </div>
 <script src="weeku-import.js?v=202612142345"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <script src="ui-zoom.js?v=202612142530"></script>
 <script src="anno-zoom.js?v=202612153000"></script>

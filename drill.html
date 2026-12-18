@@ -108,11 +108,33 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
  .mat{position:static;max-height:none}
  .stem{font-size:16.5px}
  .matxt{font-size:15.5px}
+ .pgnav{display:none}
+ .mat .mfold{display:inline-flex}
+ .mat .mh .mfold{float:right}
+ .matbody{overflow:auto;max-height:46vh}
+ .mat.collapsed .matbody{display:none}
+ .mat.collapsed{max-height:none}
+ .wrow{padding:8px 0}
+ body{padding-bottom:76px}
+}
+.mbar{display:none}
+@media (max-width:860px){
+ .mbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;gap:8px;align-items:center;
+   padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0f141b;border-top:1px solid #242c36}
+ .mbar button{flex:1;padding:11px 0;border-radius:10px;border:1px solid #2b3441;background:#171d25;color:#e6e9ee;font-size:15px}
+ .mbar button:disabled{opacity:.45}
+ .mbar .mgo{flex:1.2;border-color:#33507f;background:#1b2a44;color:#cfe0ff}
+ .mbar .mc{flex:.9;border-color:#2b6b3c;background:#16281c;color:#8ee6a4}
+ .mbar .mno{flex:.8;font-size:13px;color:#9aa4b2}
+ .mfold{display:none;margin-left:8px;padding:4px 10px;border-radius:7px;border:1px solid #2b3441;background:#171d25;color:#9aa4b2;font-size:12px}
 }
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
 </head>
 <body>
 <script src="srs.js?v=202612182000"></script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <h1>资料分析 · 每日 10 篇</h1>
@@ -478,7 +500,7 @@ function renderPicks(){
     if(!PAPER.text){pb.className='pickbar';pb.innerHTML=head+'<span class="mini">本题材料是图片，不用点句，直接判考点选答案</span>';return;}
     if(curJudgeNo()===q.no){
       pb.className='pickbar on';
-      pb.innerHTML=head+'<span>'+(n?'已锁定 '+n+' 句 · 再点一次可取消':'未锁定 · 先在左侧材料里点出要用的句子')+'</span>'
+      pb.innerHTML=head+'<span>'+(n?'已锁定 '+n+' 句 · 再点一次可取消':'未锁定 · 在材料里点出要用的句子（手机上先展开材料）')+'</span>'
         +(n?'<button class="btn sm" data-clr="'+q.no+'">清空</button>':'');
       return;
     }
@@ -522,6 +544,9 @@ function showQ(no){
   var c=document.getElementById('qcno'),s2=document.getElementById('qsub');
   if(c)c.textContent='第 '+QNO+' 题';
   if(s2)s2.textContent=QNO+' / '+PAPER.qs.length;
+  var mno=document.getElementById('mno');if(mno)mno.textContent=QNO+'/'+PAPER.qs.length;
+  var mp2=document.getElementById('mprev'),mn2=document.getElementById('mnext');
+  if(mp2)mp2.disabled=(QNO<=1); if(mn2)mn2.disabled=(QNO>=PAPER.qs.length);
   if(!qStart[QNO])qStart[QNO]=nowTs();
   paintDots();
 }
@@ -541,6 +566,28 @@ function bindPager(no){
     });
   }
   showQ(QNO);
+  var mb2=document.getElementById('mbar');
+  if(mb2){
+    document.getElementById('mprev').onclick=function(){showQ(QNO-1);};
+    document.getElementById('mnext').onclick=function(){showQ(QNO+1);};
+    document.getElementById('mback').onclick=function(){document.getElementById('backbtn').click();};
+    document.getElementById('msub').onclick=function(){
+      var t0=ansRecs().filter(function(r){return r.date===DB.date;}).length;
+      if(!t0){alert('这轮还没答任何题，先选几个答案');return;}
+      showSession();
+    };
+    var an=ansRecs().filter(function(r){return r.date===DB.date;});
+    var ms=document.getElementById('msub');
+    if(!an.length){ms.disabled=false;ms.textContent='交卷';}
+  }
+  var f=document.getElementById('mfold'), mat=document.querySelector('.mat');
+  if(f&&mat){
+    if(window.innerWidth<=860){mat.classList.add('collapsed');f.textContent='展开材料';}
+    f.onclick=function(){
+      mat.classList.toggle('collapsed');
+      f.textContent=mat.classList.contains('collapsed')?'展开材料':'收起材料';
+    };
+  }
 }
 function openPaper(pid){
   PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
@@ -552,11 +599,12 @@ function openPaper(pid){
   document.getElementById('v-list').style.display='none';
   var t=document.getElementById('v-train');t.style.display='block';
   var idx=(PAPER.mode==='type')?1:DB.papers.indexOf(PAPER)+1;
-  var mh='<div class="matxt" id="matbody"></div>';
+  var mh='<button class="mfold" id="mfold">收起材料</button><div class="matbody"><div class="matxt" id="matbody"></div>';
   if(PAPER.img){mh+='<div style="margin-top:'+(PAPER.text?'12px':'0')+'"><img src="'+PAPER.img+'" alt="材料图"></div>';}
   if(PAPER.text){mh+='<div class="legend" id="legend">'
     +PAPER.qs.map(function(q){return '<span><i style="background:'+Qcolor(q.no)+'"></i>第 '+q.no+' 题</span>';}).join('')
     +'<span>点材料里的句子标记「这道题要用哪句」，右上圈号＝哪题点的</span></div>';}
+  mh+='</div>';
   var qh=PAPER.qs.map(function(q){
     return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
       +'<h4>第 '+q.no+' 题<span class="mini" style="margin-left:8px">'+(PAPER.mode==='type'?'点句 → 判题型（不算结果）':'选答案；下方判题型为可选练习')+'</span></h4>'
@@ -580,7 +628,13 @@ function openPaper(pid){
       +'<div class="row" id="qdts" style="gap:6px;justify-content:center">'
       +PAPER.qs.map(function(q){return '<button class="pgdot" data-q="'+q.no+'">'+q.no+'</button>';}).join('')
       +'</div></div>'))
-    +qh+'</div></div>';
+    +qh+'</div></div>'
+    +(PAPER.mode==='type'?'':('<div class="mbar" id="mbar">'
+      +'<button id="mprev">◀</button>'
+      +'<button class="mno" id="mno">1/5</button>'
+      +'<button id="mnext">▶</button>'
+      +'<button class="mgo" id="msub">交卷</button>'
+      +'<button class="mc" id="mback">返回</button></div>'));
   document.getElementById('backbtn').onclick=function(){
     t.style.display='none';
     if(TMODE&&DAILY){DB=DAILY;TMODE=false;}

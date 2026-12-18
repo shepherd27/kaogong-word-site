@@ -55,7 +55,9 @@ a{color:var(--acc);text-decoration:none}
 .ms2 .k{color:var(--sub);font-size:calc(11px * var(--fsz,1));margin-top:1px}
 .note{color:var(--sub);font-size:calc(11.5px * var(--fsz,1));margin-top:10px;line-height:1.8}
 @media (max-width:600px){.hbtn{position:static;display:inline-block;margin-top:12px}.miniStats{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><div class="wrap">
+</style><link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
+</head><body><div class="wrap">
 <div class="top"><h1>今日任务</h1><a class="back" href="index.html">← 主页</a></div>
 <p class="sub" id="sub">读取中…</p>
 
@@ -299,5 +301,6 @@ document.getElementById('ntxt').addEventListener('keydown',function(e){ if(e.key
   render();
 })();
 </script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 </body></html>

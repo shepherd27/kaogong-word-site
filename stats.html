@@ -50,8 +50,11 @@ a{color:#2f6df6;text-decoration:none}
 .inp{width:100%;padding:9px 11px;border:1px solid #dde3ea;border-radius:9px;font-size:14px;outline:none}
 @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}.hm{grid-template-rows:repeat(7,16px);grid-auto-columns:16px}.bl span.n{width:96px}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
 </head>
 <body>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <div class="top"><h1>学习统计</h1><a href="index.html">← 主页</a></div>

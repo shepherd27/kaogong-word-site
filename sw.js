@@ -1,0 +1,31 @@
+/* 备考工作台 · 离线缓存 v1 */
+const VER='kg-v1-2026121821';
+const CORE=[
+ './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./quiz.html',
+ './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
+ './manifest.webmanifest','./icon.svg',
+ './data/zlfx/daily/index.json','./data/weeku/index.json','./data/weeku/err.json'
+];
+self.addEventListener('install',e=>{
+  e.waitUntil(caches.open(VER).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));
+});
+self.addEventListener('activate',e=>{
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VER).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+});
+self.addEventListener('fetch',e=>{
+  const req=e.request;
+  if(req.method!=='GET')return;
+  const url=new URL(req.url);
+  if(url.origin!==location.origin)return;
+  const isHtml=req.mode==='navigate'||/\.html?($|\?)/.test(url.pathname);
+  if(isHtml){
+    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
+      .catch(()=>caches.match(req).then(r=>r||caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(req).then(hit=>{
+    if(hit)return hit;
+    return fetch(req).then(r=>{if(r&&r.status===200){const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});}return r;})
+      .catch(()=>hit);
+  }));
+});
