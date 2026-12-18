@@ -543,10 +543,13 @@ function paintDots(){
   var p=document.getElementById('qprev'),nx=document.getElementById('qnext');
   if(p)p.disabled=(QNO<=1); if(nx)nx.disabled=(QNO>=PAPER.qs.length);
 }
-function showQ(no){
+var QSCROLLED=false;
+function showQ(no,noScroll){
   if(!PAPER||PAPER.mode==='type')return;
   QNO=Math.max(1,Math.min(PAPER.qs.length,no));
-  PAPER.qs.forEach(function(q){var el=document.getElementById('q'+q.no);if(el)el.style.display=(q.no===QNO?'':'none');});
+  PAPER.qs.forEach(function(q){var el=document.getElementById('q'+q.no);if(el)el.style.display='';});
+  if(!noScroll&&QSCROLLED){var el2=document.getElementById('q'+QNO);if(el2)el2.scrollIntoView({behavior:'smooth',block:'start'});}
+  QSCROLLED=true;
   var c=document.getElementById('qcno'),s2=document.getElementById('qsub');
   if(c)c.textContent='第 '+QNO+' 题';
   if(s2)s2.textContent=QNO+' / '+PAPER.qs.length;
@@ -571,7 +574,7 @@ function bindPager(no){
       if(e.key==='ArrowLeft'){e.preventDefault();showQ(QNO-1);}
     });
   }
-  showQ(QNO);
+  showQ(QNO,true);
   var mb2=document.getElementById('mbar');
   if(mb2){
     document.getElementById('mprev').onclick=function(){showQ(QNO-1);};
@@ -674,7 +677,7 @@ function openPaper(pid){
   var act=activeNo();
   if(act&&!qStart[act])qStart[act]=nowTs();
   window.scrollTo(0,0);
-  if(PAPER.mode!=='type'){bindPager(act||1);PAPER.qs.forEach(function(q){var el=document.getElementById('q'+q.no);if(el&&q.no!==(act||1))el.style.display='none';});}
+  if(PAPER.mode!=='type'){bindPager(act||1);}
 }
 function pickCat(q,el,c){
   var st=CUR.ans[q.no]||{};
