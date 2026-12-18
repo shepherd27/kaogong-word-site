@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v21-2026121908';
+const VER='kg-v22-202612190647';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
@@ -21,6 +21,11 @@ self.addEventListener('fetch',e=>{
   if(isHtml){
     e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
       .catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./index.html',{ignoreSearch:true}))));
+    return;
+  }
+  if(/\/data\//.test(url.pathname)){
+    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
+      .catch(()=>caches.match(req,{ignoreSearch:true})));
     return;
   }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
