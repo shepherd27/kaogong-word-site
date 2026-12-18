@@ -1,72 +1,83 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>类比里的常识 · 积累卡</title>
+<title>类比里的常识 · 对照表</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:920px;margin:0 auto;padding:16px 16px 60px}
+body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px 16px 60px}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hd h1{font-size:19px;margin:0;font-weight:600}
 .hd span a{color:#8ea6ff;font-size:13px;text-decoration:none;margin-left:14px}
 .sub{font-size:12.5px;color:#8b95a5;margin:6px 0 12px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .btn{font-size:12.5px;border:1px solid #2a3542;background:#141a22;color:#a9b4c4;border-radius:8px;padding:5px 10px;cursor:pointer}
 .btn.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
-.sec{margin:16px 0 8px;font-size:15px;font-weight:600;color:#e9eef7;display:flex;align-items:center;gap:8px}
-.sec em{font-size:12px;color:#7d8899;font-style:normal;font-weight:400}
-.card{background:#141a22;border:1px solid #232c38;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
-.card:hover{background:#172030}
-.q{font-size:15px;color:#e6ebf3}
-.a{margin-top:9px;padding-top:9px;border-top:1px dashed #2a3340;display:none}
-.a.on{display:block}
-.a .ans{color:#7ee0b3;font-size:15px;font-weight:600}
-.a .k{color:#9aa4b2;font-size:13.5px;margin-top:6px}
-.src{font-size:11.5px;color:#6a7484;margin-top:8px}
-.tip{font-size:12px;color:#7d8899;margin-top:4px}
-@media(max-width:560px){.wrap{padding:12px 12px 50px}.q{font-size:14.5px}}
+.g{margin:18px 0 10px;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:600;color:#eef2f8}
+.g .ic{width:6px;height:18px;border-radius:3px;display:inline-block}
+.g em{font-size:12px;color:#7d8899;font-weight:400;font-style:normal}
+.tb{border:1px solid #232c38;border-radius:12px;overflow:hidden;background:#11161d}
+.row{display:grid;grid-template-columns:1.15fr 1fr 1.25fr;gap:0}
+.row+.row{border-top:1px solid #1d2530}
+.row.head{background:#151b24;font-size:12.5px;color:#8b95a5}
+.c{padding:9px 12px;min-width:0}
+.c.l{color:#dfe4ec;font-size:14.5px}
+.c.r{color:#7ee0b3;font-size:14.5px;font-weight:600}
+.c.n{color:#8f9aab;font-size:13px}
+.anshade .c.r{color:transparent;background:#1a2130;border-radius:6px;cursor:pointer}
+.anshade .c.r:hover{color:#7ee0b3}
+.anshade .wr{visibility:hidden}
+.anshade .c.r::before{content:'点开看答案';color:#5b6675;font-size:12.5px;font-weight:400}
+.wr{display:block;font-size:12px;color:#6b7584;text-decoration:line-through;font-weight:400;margin-top:2px}
+.legend{font-size:12px;color:#7d8899;margin-top:8px}
+@media(max-width:640px){
+ .row{grid-template-columns:1fr}
+ .row.head{display:none}
+ .c{padding:8px 12px}
+ .c.r::before{content:"→ ";color:#55606f}
+ .c.n{color:#7d8899;font-size:12px}
+}
 </style></head><body>
 <div class="wrap">
-  <div class="hd"><h1>类比里的常识 · 积累卡</h1><span><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
+  <div class="hd"><h1>类比里的常识 · 对照表</h1><span><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
   <div class="sub" id="sub">读取中…</div>
   <div class="bar" id="bar"></div>
   <div id="view"></div>
-  <div class="tip">点卡片翻面看答案；这些东西做类比题用不上推理，只能靠认得——碎片时间过一遍比刷题划算。</div>
+  <div class="legend">绿色＝正确项；灰色划线＝题目里故意设的错配，扫一眼就知道坑在哪。开「遮答案」自测：右边先盖住，想好再点。</div>
 </div>
 <script>
-var D=null,FILTER='all',openAll=false;
+var D=null,F='all',hide=false;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function rowsHtml(rows){
+  return rows.map(function(r){
+    return '<div class="row"><div class="c l">'+esc(r.l)+'</div>'
+      +'<div class="c r">'+esc(r.r)+(r.w?'<span class="wr">'+esc(r.w)+'</span>':'')+'</div>'
+      +'<div class="c n">'+esc(r.n||'')+'</div></div>';
+  }).join('');
+}
 function render(){
-  var html='';
+  var h='';
   D.groups.forEach(function(g,i){
-    if(FILTER!=='all'&&FILTER!==String(i))return;
-    html+='<div class="sec">'+esc(g.g)+'<em>'+g.items.length+' 条</em></div>';
-    g.items.forEach(function(it,gi){
-      var id='c'+i+'_'+gi;
-      html+='<div class="card" data-id="'+id+'"><div class="q">'+esc(it.q)+'</div>'
-        +'<div class="a'+(openAll?' on':'')+'" id="'+id+'"><div class="ans">'+esc(it.a)+'</div>'
-        +'<div class="k">'+esc(it.k)+'</div><div class="src">对应题型：'+esc(it.src)+'</div></div></div>';
-    });
+    if(F!=='all'&&F!==String(i))return;
+    h+='<div class="g"><span class="ic" style="background:'+g.icon+'"></span>'+esc(g.g)+'<em>'+g.rows.length+' 条</em></div>'
+      +'<div class="tb'+(hide?' anshade':'')+'">'
+      +'<div class="row head"><div class="c">题目里出现的</div><div class="c">正确对应</div><div class="c">怎么记 / 坑在哪</div></div>'
+      +rowsHtml(g.rows)+'</div>';
   });
-  document.getElementById('view').innerHTML=html;
-  document.querySelectorAll('.card').forEach(function(c){
-    c.onclick=function(){document.getElementById(c.getAttribute('data-id')).classList.toggle('on')};
+  document.getElementById('view').innerHTML=h;
+  document.querySelectorAll('.anshade .c.r').forEach(function(c){
+    c.onclick=function(){c.parentNode.parentNode.classList.remove('anshade');};
   });
 }
 function bar(){
-  var all=D.groups.reduce(function(a,g){return a+g.items.length},0);
-  document.getElementById('sub').textContent='共 '+D.groups.length+' 组 · '+all+' 条；都是你手上类比题里出现过的常识点。';
-  var h='<span class="btn'+(FILTER==='all'?' on':'')+'" data-f="all">全部</span>';
-  D.groups.forEach(function(g,i){h+='<span class="btn'+(FILTER===String(i)?' on':'')+'" data-f="'+i+'">'+esc(g.g)+'</span>'});
-  h+='<span class="btn" id="b-all">全部翻开</span>';
+  var n=D.groups.reduce(function(a,g){return a+g.rows.length},0);
+  document.getElementById('sub').textContent=D.groups.length+' 组 · '+n+' 条对应关系，全部来自你做过的类比题。';
+  var h='<span class="btn'+(F==='all'?' on':'')+'" data-f="all">全部</span>';
+  D.groups.forEach(function(g,i){h+='<span class="btn'+(F===String(i)?' on':'')+'" data-f="'+i+'"><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:'+g.icon+';margin-right:5px;vertical-align:1px"></span>'+esc(g.g)+'</span>'});
+  h+='<span class="btn'+(hide?' on':'')+'" id="b-hide">遮答案自测</span>';
   document.getElementById('bar').innerHTML=h;
-  document.querySelectorAll('.btn[data-f]').forEach(function(b){
-    b.onclick=function(){FILTER=b.getAttribute('data-f');bar();render();};
-  });
-  document.getElementById('b-all').onclick=function(){
-    openAll=!openAll;this.textContent=openAll?'全部收起':'全部翻开';
-    document.querySelectorAll('.a').forEach(function(a){a.classList.toggle('on',openAll)});
-  };
+  document.querySelectorAll('.btn[data-f]').forEach(function(b){b.onclick=function(){F=b.getAttribute('data-f');bar();render();};});
+  document.getElementById('b-hide').onclick=function(){hide=!hide;bar();render();};
 }
 fetch('data/pd/changshi.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){D=j;bar();render();})
 .catch(function(e){document.getElementById('view').textContent='加载失败：'+e.message});
