@@ -30,6 +30,15 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 .pbar{height:6px;background:#1d242e;border-radius:6px;overflow:hidden;margin:8px 0 10px}
 .pbar i{display:block;height:100%;background:#2f6df6}
 /* train */
+.pgnav{position:sticky;top:0;z-index:9;background:#11161d;border:1px solid #242c36;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pgdot{min-width:32px;height:27px;border-radius:8px;border:1px solid #2b3441;background:#171d25;color:#9aa4b2;font-size:13px;cursor:pointer}
+.pgdot.on{border-color:#5b8def;color:#fff;background:#1c2635}
+.pgdot.ok{border-color:#2f7d4f;color:#9fe4bb}
+.pgdot.no{border-color:#8b3a3a;color:#ffb3b3}
+.pgdot.ano{border-color:#4a5568;color:#c8d2e0}
+.pgdot.cur{box-shadow:0 0 0 2px rgba(91,141,239,.45)}
+@media(max-width:900px){.pgnav{position:static}}
+
 .train{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);gap:16px;align-items:start}
 .mat{background:#151a21;border:1px solid #242c36;border-radius:14px;padding:16px 18px;position:sticky;top:12px;max-height:calc(100vh - 90px);overflow:auto}
 .mat .mh{font-size:13px;color:#9aa4b2;margin-bottom:8px}
@@ -268,6 +277,7 @@ function pickAns(q,el,b){
   addAns({ts:nowTs(),date:(DB&&DB.date)||'',pid:PAPER.id,kind:PAPER.kind,no:q.no,
           fine:(q.typeFine||primaryType(q.type)),actual:q.type,mine:l,correct:st.correct,sec:st.secA});
   paintAns(el,q,{mine:l,correct:st.correct,sec:st.secA});
+  if(PAPER.mode!=='type')paintDots();
 }
 
 /* ---------------- data ---------------- */
@@ -383,7 +393,7 @@ function renderMat(){
 function gate(no){
   var el=document.getElementById('q'+no);if(!el)return;
   var st=CUR.ans[no]||{},need=PAPER.text?1:0,n=picksOf(no).length;
-  el.querySelectorAll('.opt').forEach(function(b){b.disabled=!!st.chosen||!st.guess||n<need;});
+  el.querySelectorAll('.opt').forEach(function(b){b.disabled=!!st.chosen;});
   el.querySelectorAll('.cat').forEach(function(b){b.disabled=!!st.chosen||n<1;});
 }
 function renderPicks(){
@@ -393,18 +403,19 @@ function renderPicks(){
     var head='<span class="qc" style="background:'+col+'"></span><b style="color:'+col+'">第 '+q.no+' 题</b>';
     if(st&&st.chosen){pb.className='pickbar on';pb.innerHTML=head+'<span>你标了 '+n+' 句'+(n?'（材料里同色下划线）':'')+'</span>';return;}
     if(!PAPER.text){pb.className='pickbar';pb.innerHTML=head+'<span class="mini">本题材料是图片，不用点句，直接判考点选答案</span>';return;}
-    if(activeNo()===q.no){
+    if(curJudgeNo()===q.no){
       pb.className='pickbar on';
       pb.innerHTML=head+'<span>'+(n?'已锁定 '+n+' 句 · 再点一次可取消':'未锁定 · 先在左侧材料里点出要用的句子')+'</span>'
         +(n?'<button class="btn sm" data-clr="'+q.no+'">清空</button>':'');
       return;
     }
-    pb.className='pickbar';pb.innerHTML=head+'<span class="mini">先做完第 '+(activeNo()||'—')+' 题</span>';
+    pb.className='pickbar';pb.innerHTML=head+'<span class="mini">判题型可选：轮到这题时再在左侧点句</span>';
   });
 }
+function curJudgeNo(){ if(!PAPER)return 0; return (PAPER.mode==='type')?activeNo():(QNO||activeNo()); }
 function onMatClick(e){
   var sp=e.target.closest('.sen');if(!sp)return;
-  var no=activeNo();if(!no)return;
+  var no=curJudgeNo();if(!no)return;
   var st=CUR.ans[no];if(st&&st.chosen)return;
   var i=Number(sp.getAttribute('data-s'));
   CUR.picks=CUR.picks||{};
@@ -414,6 +425,49 @@ function onMatClick(e){
   CUR.picks[no]=arr.sort(function(a,b){return a-b;});
   if(!qStart[no])qStart[no]=nowTs();
   save(curKey(),CUR);renderMat();renderPicks();gate(no);
+}
+var QNO=1;
+function pagerState(no){
+  var st=CUR.ans[no]||{};
+  if(st.ansChosen)return st.correct?'ok':'no';
+  if(st.chosen)return 'ano';
+  return '';
+}
+function paintDots(){
+  var d=document.getElementById('qdts');if(!d)return;
+  d.querySelectorAll('.pgdot').forEach(function(b){
+    var n=Number(b.getAttribute('data-q'));
+    b.className='pgdot'+(pagerState(n)?(' '+pagerState(n)):'')+(n===QNO?' cur':'');
+  });
+  var p=document.getElementById('qprev'),nx=document.getElementById('qnext');
+  if(p)p.disabled=(QNO<=1); if(nx)nx.disabled=(QNO>=PAPER.qs.length);
+}
+function showQ(no){
+  if(!PAPER||PAPER.mode==='type')return;
+  QNO=Math.max(1,Math.min(PAPER.qs.length,no));
+  PAPER.qs.forEach(function(q){var el=document.getElementById('q'+q.no);if(el)el.style.display=(q.no===QNO?'':'none');});
+  var c=document.getElementById('qcno'),s2=document.getElementById('qsub');
+  if(c)c.textContent='第 '+QNO+' 题';
+  if(s2)s2.textContent=QNO+' / '+PAPER.qs.length;
+  if(!qStart[QNO])qStart[QNO]=nowTs();
+  paintDots();
+}
+function bindPager(no){
+  QNO=no||1;
+  var p=document.getElementById('qprev'),nx=document.getElementById('qnext'),d=document.getElementById('qdts');
+  if(p)p.onclick=function(){showQ(QNO-1);};
+  if(nx)nx.onclick=function(){showQ(QNO+1);};
+  if(d)d.querySelectorAll('.pgdot').forEach(function(b){b.onclick=function(){showQ(Number(b.getAttribute('data-q')));};});
+  if(!document.__pgKey){
+    document.__pgKey=1;
+    document.addEventListener('keydown',function(e){
+      if(!document.getElementById('qnav'))return;
+      if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+      if(e.key==='ArrowRight'){e.preventDefault();showQ(QNO+1);}
+      if(e.key==='ArrowLeft'){e.preventDefault();showQ(QNO-1);}
+    });
+  }
+  showQ(QNO);
 }
 function openPaper(pid){
   PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
@@ -432,7 +486,7 @@ function openPaper(pid){
     +'<span>点材料里的句子标记「这道题要用哪句」，右上圈号＝哪题点的</span></div>';}
   var qh=PAPER.qs.map(function(q){
     return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
-      +'<h4>'+(PAPER.mode==='type'?'':'第 '+(idx)+' 篇 · ')+'第 '+q.no+' 题　<span class="mini">点句 → 判题型（不算结果）</span></h4>'
+      +'<h4>第 '+q.no+' 题<span class="mini" style="margin-left:8px">'+(PAPER.mode==='type'?'点句 → 判题型（不算结果）':'选答案；下方判题型为可选练习')+'</span></h4>'
       +'<div class="pickbar" id="pb'+q.no+'"></div>'
       +'<div class="stem">'+q.stem+'</div>'
       +(PAPER.mode==='type'?'':(optsHTML(q)+'<div class="afb" style="display:none"></div>'))
@@ -445,7 +499,15 @@ function openPaper(pid){
   t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px">'
     +'<button class="btn sm" id="backbtn">← 返回列表</button>'
     +'<div class="mini">'+(PAPER.mode==='type'?('题型识别 · '+(PAPER.src||'')+'　'+PAPER.qs.length+' 题'):('第 '+idx+'/10 篇　'+PAPER.kind+'　5 题'))+'</div>'
-    +'</div><div class="train"><div class="mat"><div class="mh">材料（'+PAPER.kind+'）</div>'+mh+'</div><div class="qs">'+qh+'</div></div>';
+    +'</div><div class="train"><div class="mat"><div class="mh">材料（'+PAPER.kind+'）</div>'+mh+'</div><div class="qs">'
+    +(PAPER.mode==='type'?'':('<div class="pgnav" id="qnav"><div class="row" style="justify-content:space-between;align-items:center;gap:8px">'
+      +'<button class="btn sm" id="qprev">◀ 上一题</button>'
+      +'<div style="text-align:center"><div><b id="qcno">第 1 题</b></div><div class="mini" id="qsub">1 / '+PAPER.qs.length+'</div></div>'
+      +'<button class="btn sm" id="qnext">下一题 ▶</button></div>'
+      +'<div class="row" id="qdts" style="gap:6px;justify-content:center">'
+      +PAPER.qs.map(function(q){return '<button class="pgdot" data-q="'+q.no+'">'+q.no+'</button>';}).join('')
+      +'</div></div>'))
+    +qh+'</div></div>';
   document.getElementById('backbtn').onclick=function(){
     t.style.display='none';
     if(TMODE&&DAILY){DB=DAILY;TMODE=false;}
@@ -479,6 +541,7 @@ function openPaper(pid){
   var act=activeNo();
   if(act&&!qStart[act])qStart[act]=nowTs();
   window.scrollTo(0,0);
+  if(PAPER.mode!=='type'){bindPager(act||1);PAPER.qs.forEach(function(q){var el=document.getElementById('q'+q.no);if(el&&q.no!==(act||1))el.style.display='none';});}
 }
 function pickCat(q,el,c){
   var st=CUR.ans[q.no]||{};
@@ -497,6 +560,7 @@ function pickCat(q,el,c){
   }
   el.querySelectorAll('.cat').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-c')===c);});
   showFB(q,el,st);renderMat();renderPicks();
+  if(PAPER.mode!=='type')paintDots();
   var act=activeNo();if(act&&!qStart[act])qStart[act]=nowTs();
 }
 function pickHit(q,pk){
