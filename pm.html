@@ -49,7 +49,7 @@ function byParent(p){return G.nodes.filter(function(n){return n.parent===p});}
 function kidsOf(n,top){ // 按筛选剪枝：三级看自身题量，一二级看是否还有通过筛选的子类
   var kids=byParent(n.id).filter(function(k){
     if(FILTER==='all')return true;
-    if(k.level==='3')return FILTER==='has'?k.count>0:k.count===0;
+    if(!byParent(k.id).length)return FILTER==='has'?k.count>0:k.count===0;
     return kidsOf(k).length>0;
   });
   return kids;
