@@ -68,11 +68,16 @@ function render(){
   var tops=byParent('');
   var view='';
   tops.forEach(function(t){
-    var cnt=byParent(t.id).reduce(function(a,k){return a+k.count;},0);
-    if(FILTER==='gap'&&cnt===0)return;
-    if(FILTER==='has'&&cnt===0)return;
-    view+='<div class="g1">'+esc(t.name)+'<span class="c">'+cnt+' 题 · '+byParent(t.id).length+' 类</span></div>';
-    view+='<div class="sec">'+byParent(t.id).map(function(k){return nodeCard(k,true)}).join('')+'</div>';
+    var kids=byParent(t.id).filter(function(k){
+      if(FILTER==='gap')return k.count===0;
+      if(FILTER==='has')return k.count>0;
+      return true;
+    });
+    if(!kids.length)return;
+    var cnt=kids.reduce(function(a,k){return a+k.count;},0), rest=byParent(t.id).length-kids.length;
+    view+='<div class="g1">'+esc(t.name)+'<span class="c">'+cnt+' 题 · '+kids.length+' 类'
+      +(rest>0?'（另有 '+rest+' 类未列出）':'')+'</span></div>';
+    view+='<div class="sec">'+kids.map(function(k){return nodeCard(k,true)}).join('')+'</div>';
   });
   document.getElementById('view').innerHTML=view||'<div class="n">这个筛选下没有内容。</div>';
   document.querySelectorAll('.more').forEach(function(b){
