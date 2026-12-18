@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>判断推理 · 类比推理</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e1116">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1116;color:#dfe4ec;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hd h1{font-size:19px;margin:0;font-weight:600}
+.hd a{color:#7d8899;font-size:13px;text-decoration:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:#151a21;border:1px solid #242c36;color:#aeb7c4;border-radius:10px;padding:7px 12px;font-size:13.5px;cursor:pointer}
+.tab.on{background:#16233c;border-color:#3a63b8;color:#dbe7ff}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#11161d;border:1px solid #1f2632;border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.mini{font-size:12.5px;color:#8b95a5}
+.card{background:#151a21;border:1px solid #232b36;border-radius:14px;padding:16px;margin-bottom:12px}
+.pair{font-size:21px;font-weight:600;line-height:1.7;letter-spacing:.5px;color:#eef2f8;margin-bottom:6px}
+.pair .slot{display:inline-block;min-width:64px;border-bottom:2px solid #4c8dff;color:#7ea6ff;text-align:center;font-weight:500}
+.ask{font-size:12.5px;color:#8b95a5;margin-bottom:12px}
+.relrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rel{background:#131923;border:1px solid #2a3542;color:#a9b4c4;border-radius:8px;font-size:12.5px;padding:5px 10px;cursor:pointer}
+.rel.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
+.rel.ok{border-color:#1f7a45;color:#7fd6a0;background:#0f1f17}
+.rel.bad{border-color:#7a2a2a;color:#f1a3a3;background:#1f1214}
+.opt{display:block;width:100%;text-align:left;background:#131923;border:1px solid #2a3440;border-radius:10px;color:#e6e9ee;font-size:16px;padding:11px 13px;margin:0 0 9px;cursor:pointer}
+.opt:hover{border-color:#3a465a}
+.opt.right{border-color:#1f7a45;background:#0f2018}
+.opt.wrong{border-color:#8e2b2b;background:#1f1214}
+.fb{display:none;margin-top:12px;border-top:1px dashed #2a3340;padding-top:11px;font-size:14px}
+.fb.on{display:block}
+.fb b{color:#cfd7e3}
+.fb .line{margin-top:6px}
+.fb .relname{color:#8ea6ff}
+.nav{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.btn{background:#1b2431;border:1px solid #2c3644;color:#dfe4ec;border-radius:10px;padding:9px 16px;font-size:14px;cursor:pointer}
+.btn.pri{background:#2f6df6;border-color:#2f6df6;color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.sum .big{font-size:26px;font-weight:600}
+.bars{margin-top:10px}
+.brow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}
+.brow .nm{width:72px;color:#a9b4c4}
+.bt{flex:1;height:9px;background:#1b222d;border-radius:6px;overflow:hidden}
+.bt i{display:block;height:100%;background:#2f6df6}
+.wl{margin-top:8px}
+.wcard{border:1px solid #3a2a2a;background:#1a1214;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13.5px}
+@media(max-width:560px){.pair{font-size:18px}.wrap{padding:14px 12px 70px}}
+</style></head><body>
+<div class="wrap">
+  <div class="hd"><h1>判断推理 · 类比推理</h1><a href="index.html">← 主页</a></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar"><span id="stat" class="mini">读取中…</span><span style="display:flex;gap:8px;align-items:center"><span class="mini" id="relsum"></span><button class="btn" id="submit" style="padding:6px 12px;font-size:13px">交卷小结</button></span></div>
+  <div id="view"></div>
+</div>
+<script>
+var KEY='pd.rec.v1', CARD='pd.card.v1', CUR='pd.cur.v1';
+var MACS=[{k:'全部',v:''},{k:'对应',v:'对应'},{k:'并列',v:'并列'},{k:'种属·交叉',v:'zsjc'},{k:'语义',v:'语义'},{k:'语法·全同',v:'yyqt'}];
+var RELS=['语义','比喻','种属','并列','交叉','对应','语法','全同'];
+var DB=null, LIST=[], I=0, CURTAB='', G={}, T0=0, SUM=null, MINE={};
+function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function recs(){return load(KEY,[])}
+function fmtPair(p){
+  return esc(p).replace(/（\s*）/g, function(){return '<span class="slot">（ ）</span>'}).replace(/\(（\)/g,'<span class="slot">（ ）</span>');
+}
+function match(it){
+  if(!CURTAB) return true;
+  if(CURTAB==='zsjc') return it.macro==='种属'||it.macro==='交叉';
+  if(CURTAB==='yyqt') return it.macro==='语法'||it.macro==='全同';
+  return it.macro===CURTAB;
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=MACS.map(function(m){
+    return '<div class="tab'+(CURTAB===m.v?' on':'')+'" data-m="'+m.v+'">'+m.k+'</div>';
+  }).join('')+'<div class="tab" data-m="wrong">错题本</div>';
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.onclick=function(){setTab(t.getAttribute('data-m'));};
+  });
+}
+function setTab(v){
+  if(v==='wrong'){CURTAB='';showWrong();return;}
+  CURTAB=v; I=0; SUM=null; renderTabs(); build();
+}
+function build(){
+  LIST=DB.items.filter(match);
+  I=0; T0=Date.now(); render(); paintStat();
+}
+function paintStat(){
+  var r=recs(), n=r.length, ok=r.filter(function(x){return x.ok}).length;
+  document.getElementById('stat').textContent='题库 '+DB.items.length+' 题 · 本类 '+LIST.length+' 题 · 累计作答 '+n+' 题 · 答对 '+ok+'（'+(n?Math.round(ok/n*100):0)+'%）';
+  var c=load(CARD,[]);
+  document.getElementById('relsum').textContent=c.length?('错题卡 '+c.length+' 张'):'';
+}
+function render(){
+  var it=LIST[I];
+  if(!it){document.getElementById('view').innerHTML='<div class="card mini">这一类没有题了，换个标签。</div>';return;}
+  var g=G[it.id];
+  var html='<div class="card"><div class="pair">'+fmtPair(it.pair)+'</div>'
+    +(it.ask?('<div class="ask">'+esc(it.ask)+'</div>'):'')
+    +'<div class="relrow">'+RELS.map(function(r){return '<span class="rel'+(g&&g.rel===r?' on':'')+'" data-r="'+r+'">'+r+'</span>';}).join('')+'</div>'
+    +it.opts.map(function(o){
+      var t=esc(o.t), blank=/(（\s*）).*(（\s*）)/.test(it.pair);
+      if(blank){var sp=t.split(/\s+/); if(sp.length===2)t='① '+sp[0]+'　② '+sp[1];}
+      return '<button class="opt" data-l="'+o.l+'">'+o.l+'. '+t+'</button>';
+    }).join('')
+    +'<div class="fb" id="fb"></div>'
+    +'<div class="nav" style="margin-top:12px"><span class="mini" id="pos">'+(I+1)+' / '+LIST.length+'</span>'
+    +'<span style="display:flex;gap:8px"><button class="btn" id="skip">跳过</button><button class="btn pri" id="next">下一题 →</button></span></div></div>';
+  document.getElementById('view').innerHTML=html;
+  T0=Date.now();
+  document.querySelectorAll('.rel').forEach(function(b){b.onclick=function(){pickRel(b.getAttribute('data-r'));};});
+  document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){answer(b.getAttribute('data-l'),b);};});
+  document.getElementById('next').onclick=function(){I=Math.min(I+1,LIST.length-1);render();};
+  document.getElementById('skip').onclick=function(){I=Math.min(I+1,LIST.length-1);render();};
+  if(g&&g.ans)restore(it,g);
+  var rr=recs().filter(function(x){return x.sid===it.id;});
+  if(rr.length&&rr[rr.length-1].rel===it.relLabel){}
+}
+function pickRel(r){
+  var it=LIST[I], g=G[it.id]=G[it.id]||{};
+  g.rel=r;
+  document.querySelectorAll('.rel').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-r')===r);});
+}
+function answer(l,btn){
+  var it=LIST[I], g=G[it.id]=G[it.id]||{};
+  if(g.ans)return;
+  g.ans=l; g.ok=(l===it.ans); g.sec=Math.max(2,Math.round((Date.now()-T0)/1000));
+  g.relOk=(g.rel? g.rel===it.macro : null);
+  var r=recs(); r.push({ts:Date.now(),sid:it.id,pair:it.pair,rel:g.rel||'',relLabel:it.relLabel,macro:it.macro,mine:l,ans:it.ans,ok:g.ok,relOk:g.relOk,sec:g.sec});
+  save(KEY,r.slice(-800));
+  if(!g.ok){
+    var c=load(CARD,[]);
+    c.push({id:it.id,date:today(),pair:it.pair,rel:it.relLabel,mine:l,ans:it.ans,judge:it.judge,trap:it.trap});
+    save(CARD,c.slice(-400));
+  }
+  restore(it,g); paintStat();
+}
+function restore(it,g){
+  document.querySelectorAll('.opt').forEach(function(b){
+    b.disabled=true; var l=b.getAttribute('data-l');
+    if(l===it.ans)b.classList.add('right');
+    if(l===g.ans&&!g.ok)b.classList.add('wrong');
+  });
+  document.querySelectorAll('.rel').forEach(function(b){
+    b.classList.remove('on'); b.classList.add('off');
+    var r=b.getAttribute('data-r');
+    if(r===it.macro)b.classList.add('ok');
+    if(g.rel&&r===g.rel&&r!==it.macro)b.classList.add('bad');
+  });
+  var fb=document.getElementById('fb');
+  fb.className='fb on';
+  fb.innerHTML='<div><b>你的答案</b> '+esc(g.ans)+'　<b>正确</b> '+esc(it.ans)+'　'+(g.ok?'<span style="color:#7fd6a0">✔</span>':'<span style="color:#f1a3a3">✘</span>')
+    +'<span class="mini">　'+g.sec+'s　全站 '+(it.rate||'-')+'%</span></div>'
+    +'<div class="line"><b>关系</b> <span class="relname">'+esc(it.relLabel)+'</span>'+(g.rel?('　你判：'+esc(g.rel)+(g.relOk?' ✔':' ✘')):'')+'</div>'
+    +'<div class="line"><b>怎么判</b> '+esc(it.judge)+'</div>'
+    +'<div class="line"><b>易错项</b> '+esc(it.trap)+'</div>'
+    +(it.kp.length>1?('<div class="line mini">考点：'+esc(it.kp.join(' / '))+'</div>'):'');
+}
+function showWrong(){
+  renderTabs();
+  var c=load(CARD,[]).slice().reverse();
+  if(!c.length){document.getElementById('view').innerHTML='<div class="card mini">还没有错题。做错的题会自动进来，按关系分类复习。</div>';return;}
+  document.getElementById('view').innerHTML='<div class="card"><b>错题本 · '+c.length+' 张</b><div class="wl">'
+    +c.map(function(x){return '<div class="wcard"><b>'+esc(x.pair)+'</b><div class="mini">'+esc(x.rel)+'　你选 '+esc(x.mine)+' → 正确 '+esc(x.ans)+'　'+esc(x.date)+'</div></div>';}).join('')
+    +'</div></div>';
+}
+function summary(){
+  var r=[];
+  Object.keys(G).forEach(function(id){
+    var g=G[id]; if(!g.ans)return;
+    var it=LIST.filter(function(x){return x.id===id;})[0]; if(!it)return;
+    r.push({macro:it.macro,ok:g.ok});
+  });
+  var n=r.length, ok=r.filter(function(x){return x.ok}).length;
+  if(!n){document.getElementById('view').innerHTML='<div class="card mini">这一轮还没作答，先选几道再交卷。</div>';return;}
+  var rels={}; r.forEach(function(x){var m=x.macro||'其他'; rels[m]=rels[m]||{n:0,ok:0}; rels[m].n++; if(x.ok)rels[m].ok++;});
+  var rows=Object.keys(rels).sort(function(a,b){return rels[a].n-rels[b].n}).map(function(m){
+    var v=rels[m], p=Math.round(v.ok/v.n*100);
+    return '<div class="brow"><span class="nm">'+m+'</span><div class="bt"><i style="width:'+p+'%"></i></div><span class="mini">'+v.ok+'/'+v.n+' '+p+'%</span></div>';
+  }).join('');
+  document.getElementById('view').innerHTML='<div class="card sum"><b>本轮小结</b>'
+    +'<div style="margin:8px 0"><span class="big" style="color:'+(ok/n>=0.8?'#7fd6a0':'#f0b46a')+'">'+(n?Math.round(ok/n*100):0)+'%</span> <span class="mini">答对 '+ok+' / '+n+' 题</span></div>'
+    +'<div class="mini">按关系看正确率，哪一类低就点它重刷</div><div class="bars">'+rows+'</div></div>';
+}
+document.getElementById('submit').onclick=summary;
+fetch('data/pd/pool.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+  DB=j; J=null; renderTabs(); build();
+}).catch(function(e){document.getElementById('view').innerHTML='<div class="card">题库加载失败：'+esc(e.message)+'</div>';});
+var J=null;
+</script>
+</body></html>
