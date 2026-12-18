@@ -756,6 +756,7 @@ function sumHTML(list,title,sub){
     return '<div class="wrow"><div><b>'+escx(r.fine||r.actual||'')+'</b>　<span class="mini">第 '+r.no+' 题 · '+(r.kind||'')+'　用时 '+fmt(r.sec)+'</span></div>'
       +'<div class="mini">你选 '+escx(r.mine||'-')+'　正确 <b style="color:#56d364">'+escx(r.ans||r.correctAns||'')+'</b></div>'
       +(r.stem?('<div class="mini" style="margin-top:4px">'+escx(r.stem.slice(0,90))+'</div>'):'')
+      +((r.fine)?('<div style="margin-top:6px"><button class="btn sm" data-like="'+encodeURIComponent(r.fine)+'">同考点再来 3 题</button></div>'):'')
       +'</div>';
   }).join('');
   return '<div class="card"><div class="row" style="justify-content:space-between"><b>'+escx(title)+'</b><span class="mini">'+escx(sub||'')+'</span></div>'
@@ -770,6 +771,25 @@ function sumHTML(list,title,sub){
     ;
 }
 
+function bindLike(root){
+  if(!root)return;
+  root.querySelectorAll('[data-like]').forEach(function(b){
+    b.onclick=function(){practiceLike(decodeURIComponent(b.getAttribute('data-like')),3);};
+  });
+}
+function practiceLike(k,n){
+  if(!k){alert('这题没标细考点，换一道吧');return;}
+  n=n||3;
+  loadPool().then(function(pool){
+    var done=poolDone();
+    var same=pool.filter(function(it){return (it.q.typeFine||primaryType(it.q.type))===k;});
+    var fresh=same.filter(function(it){return !done[it.q.sid];});
+    var pool2=fresh.length>=n?fresh:same;
+    if(!pool2.length){alert('卷池里没有「'+k+'」的题了');return;}
+    pool2=pool2.sort(function(){return Math.random()-0.5;}).slice(0,n);
+    openMix(pool2,'同考点加练 · '+k+' · '+pool2.length+' 题');
+  }).catch(function(e){alert('组卷失败：'+e.message);});
+}
 function sessionList(){
   var arr=ansRecs().filter(function(r){return r.date===DB.date;});
   return arr.map(function(r){
@@ -804,6 +824,7 @@ function showSession(){
     openMix(items,'错题重练 · '+items.length+' 题');
   };
   document.getElementById('backlist').onclick=function(){renderList();};
+  bindLike(v);
 }
 
 function weakestOf(list){
@@ -890,8 +911,8 @@ function openMix(items,title){
       var ok=(l===q.ans);
       var st0=MIX.ts[i]||nowTs(), sc=Math.min(600,Math.round((nowTs()-st0)/1000));
       MIX.ans[i]={mine:l,correct:ok,sec:Math.max(2,sc)};
-      addRe({ts:nowTs(),date:DB.date,pid:p.id,no:q.no,sid:q.sid||sidOf(q.stem),correct:ok,sec:Math.max(2,sc),src:'mix'});
-      var cid0=cid(p.id,q.no);
+      addRe({ts:nowTs(),date:DB.date,pid:it.paper.id,no:q.no,sid:q.sid||sidOf(q.stem),correct:ok,sec:Math.max(2,sc),src:'mix'});
+      var cid0=cid(it.paper.id,q.no);
       if(cards().some(function(x){return x.id===cid0;}))SRS.mark(cid0,ok);
       var el=document.getElementById('mixq'+i);
       el.querySelectorAll('.opt').forEach(function(x){x.disabled=true;var ll=x.getAttribute('data-a');
@@ -909,6 +930,7 @@ function openMix(items,title){
     t.style.display='none'; v.style.display='block';
     v.innerHTML=sumHTML(list,MIX.title,sub)
       +'<div class="card row" style="gap:8px;flex-wrap:wrap"><button class="btn pri sm" id="mixagain">再来一组这类题</button><button class="btn sm" id="mixback2">返回列表</button></div>';
+    bindLike(v);
     document.getElementById('mixagain').onclick=function(){var k=weakestOf(list)||'综合分析';practiceType(k);};
     document.getElementById('mixback2').onclick=function(){MIX=null;renderList();};
   };
@@ -1059,7 +1081,9 @@ document.getElementById('pullbtn').onclick=pull;
 
 fetchDaily().then(function(j){
   j.papers.forEach(function(p){p.qs.forEach(function(q){q.sid=q.sid||sidOf(q.stem);});});
-  DB=j;DAILY=j;renderList();if(location.hash==='#rev'||location.hash==='#srs')openReview();})
+  DB=j;DAILY=j;renderList();
+  if(location.hash==='#rev'||location.hash==='#srs')openReview();
+  else if(location.hash==='#type'){TMODE=false;openType();}})
   .catch(function(e){document.getElementById('v-list').innerHTML='<div class="card">题库加载失败：'+e.message+'</div>';});
 </script>
 </body>

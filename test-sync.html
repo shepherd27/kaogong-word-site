@@ -1,0 +1,33 @@
+<!doctype html><html><body><pre id="o"></pre>
+<script>
+// 假 GitHub：内存 gist
+var REMOTE = {v:1,words:{},pairs:{},excl:[],del:{},at:0};
+var REALFETCH = window.fetch;
+window.fetch = function(url, opt){
+  var u = String(url), o = opt||{};
+  if (u.indexOf('api.github.com') < 0) return REALFETCH(url, opt);
+  var m = (o.method||'GET').toUpperCase();
+  var body = o.body ? JSON.parse(o.body) : null;
+  if (u.indexOf('/gists?per_page') > -1) return Promise.resolve(new Response(JSON.stringify([{id:'G1',files:{'kaogong-word-fav.json':{content:'{}'}}}]),{status:200}));
+  if (u.indexOf('/gists/G1') > -1) {
+    if (m==='PATCH') { REMOTE = JSON.parse(body.files['kaogong-word-fav.json'].content); return Promise.resolve(new Response(JSON.stringify({id:'G1'}),{status:200})); }
+    return Promise.resolve(new Response(JSON.stringify({id:'G1',files:{'kaogong-word-fav.json':{content:JSON.stringify(REMOTE)}}}),{status:200}));
+  }
+  return Promise.resolve(new Response('{}',{status:200}));
+};
+localStorage.clear();
+// 本机：有 A、B 两词，其中 B 已在别的设备删掉（墓碑）
+localStorage.setItem('wordFavoritesV1', JSON.stringify({words:{A:{word:'A',added:1,last:1},B:{word:'B',added:1,last:1}}}));
+// 云端：有 A（更新）、C，且 B 有墓碑
+REMOTE = {v:1,words:{A:{word:'A',added:1,last:99},C:{word:'C',added:5,last:5}},pairs:{},excl:[],del:{B:50},at:1};
+localStorage.setItem('wordSyncV1', JSON.stringify({token:'t',enabled:true,gist:'G1'}));
+</script>
+<script src="sync.js?v=test"></script>
+<script>
+setTimeout(function(){
+  var f = JSON.parse(localStorage.getItem('wordFavoritesV1')||'{}').words||{};
+  document.getElementById('o').textContent = 'LOCAL=' + JSON.stringify(Object.keys(f))
+    + '\nREMOTE=' + JSON.stringify(Object.keys(REMOTE.words))
+    + '\nDEL=' + JSON.stringify(JSON.parse(localStorage.getItem('wordFavDelV1')||'{}'));
+}, 1200);
+</script></body></html>

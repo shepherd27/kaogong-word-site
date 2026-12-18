@@ -73,6 +73,7 @@ a{color:#2f6df6;text-decoration:none}
   <div class="bars" id="b7"></div>
 </div>
 
+<div class="card"><div class="row" style="justify-content:space-between"><b>14 天趋势 · 本站作答</b><span class="mini" id="trsub"></span></div><div id="trend" style="margin-top:8px"></div></div>
 <div class="card"><b>按考点大类</b><div id="bycat" style="margin-top:8px"></div></div>
 <div class="card"><div class="row" style="justify-content:space-between"><b>资料分析 · 近 7 天</b><span class="mini" id="zlsub"></span></div><div id="zlfxstat" style="margin-top:8px"></div></div>
 
@@ -280,6 +281,52 @@ function renderZL(){
     +'<div class="mini" style="margin-top:8px">错题卡共 '+cards.length+' 张，去 <a href="drill.html#rev">资料分析 → 开始复习</a> 处理到期的。</div>';
 }
 
+
+function renderTrend(all){
+  var end=new Date();end.setHours(0,0,0,0);
+  var days=[];
+  for(var i=13;i>=0;i--){var d=new Date(end);d.setDate(end.getDate()-i);days.push({d:ymd(d),n:0,ok:0,sec:0});}
+  var map={};days.forEach(function(x){map[x.d]=x;});
+  (all||[]).forEach(function(r){var o=map[r.date];if(!o)return;o.n++;o.ok+=r.okA?1:0;o.sec+=(r.sec||0);});
+  var withData=days.filter(function(x){return x.n>0;});
+  var sub=document.getElementById('trsub');
+  if(sub)sub.textContent=withData.length?('有记录 '+withData.length+' 天 · 共 '+days.reduce(function(a,x){return a+x.n;},0)+' 题'):'14 天内没有作答';
+  var W=700,L=36,R=686,T=18,B=104;
+  var step=(R-L)/(days.length-1);
+  function X(i){return L+i*step;}
+  var rPts=[],tPts=[],pts=[];
+  var maxT=180;
+  days.forEach(function(x,i){
+    if(!x.n)return;
+    var rate=x.ok/x.n*100, avg=x.sec/x.n;
+    var yr=B-(rate/100)*(B-T);
+    var yt=B-Math.min(avg,maxT)/maxT*(B-T);
+    rPts.push(X(i)+','+yr.toFixed(1));
+    tPts.push(X(i)+','+yt.toFixed(1));
+    pts.push({x:X(i),y:yr,rate:Math.round(rate),n:x.n,avg:Math.round(avg),d:x.d});
+  });
+  var grid=[0,25,50,75,100].map(function(v){
+    var y=B-(v/100)*(B-T);
+    return '<line x1="'+L+'" y1="'+y+'" x2="'+R+'" y2="'+y+'" stroke="#eef1f6" stroke-width="1"/>'
+      +'<text x="4" y="'+(y+3)+'" font-size="9" fill="#9aa4b2">'+v+'</text>';
+  }).join('');
+  var xlab=days.map(function(x,i){return (i%3===0||i===days.length-1)?('<text x="'+X(i)+'" y="'+(B+14)+'" font-size="9" fill="#9aa4b2" text-anchor="middle">'+x.d.slice(5)+'</text>'):'';}).join('');
+  var dots=pts.map(function(p){
+    return '<circle cx="'+p.x+'" cy="'+p.y+'" r="3.2" fill="#2f6df6"><title>'+p.d+' '+p.n+' 题 · '+p.rate+'%</title></circle>';
+  }).join('');
+  var td=pts.map(function(p){return '<circle cx="'+p.x+'" cy="'+p.y+'" r="2.4" fill="#e8a33d"/>';}).join('');
+  var html='<svg viewBox="0 0 '+W+' '+(B+22)+'" style="width:100%;height:auto">'
+    +grid
+    +(rPts.length>1?('<polyline fill="none" stroke="#2f6df6" stroke-width="2" points="'+rPts.join(' ')+'"/>'):'')
+    +(tPts.length>1?('<polyline fill="none" stroke="#e8a33d" stroke-width="1.6" stroke-dasharray="4 3" points="'+tPts.join(' ')+'"/>'):'')
+    +dots+td+xlab+'</svg>'
+    +'<div class="hmleg" style="margin-top:2px"><span style="color:#2f6df6">━ 正确率</span><span style="color:#e8a33d">┄ 平均用时（上限 180s）</span></div>'
+    +'<div class="mini" style="margin-top:6px">最近有记录的日子：'
+    +(pts.slice(-3).map(function(p){return p.d.slice(5)+' '+p.n+' 题 '+p.rate+'% / '+p.avg+'s';}).join('　·　')||'—')+'</div>';
+  var el=document.getElementById('trend');
+  if(el)el.innerHTML=html;
+}
+
 function render(){
   var all=allRecs();
   var an=[];try{an=JSON.parse(localStorage.getItem(AKEY))||[];}catch(e){an=[];}
@@ -339,6 +386,7 @@ function render(){
   }).join('');
   document.getElementById('bycat').innerHTML=bc||'<div class="mini">还没有作答记录，先去「每日 10 篇」或「随机抽题」做几道。</div>';
   if(typeof renderZL==='function')renderZL();
+  if(typeof renderTrend==='function')renderTrend(all);
 
   var row=all.slice().reverse().slice(0,150);
   document.getElementById('rt').innerHTML='<thead><tr><th>日期</th><th>来源</th><th>考点</th><th>大类</th><th>用时</th><th>结果</th></tr></thead><tbody>'
