@@ -60,6 +60,7 @@ for n in NODES: BYPARENT.setdefault(n['parent'],[]).append(n['id'])
 
 def classify(it):
     lab=it['relLabel']; m=it['macro']
+    if it['id'] in ('pd10','pd74','pd88'): return 'L5i'
     if m=='全同': return 'L1'
     if m=='并列':
         if '程度' in lab: return 'L2d'
