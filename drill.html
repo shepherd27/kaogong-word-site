@@ -276,6 +276,7 @@ var ANS_KEY='zlfx.ans.rec.v1';
 function ansRecs(){return load(ANS_KEY,[]);}
 function addAns(r){var a=ansRecs();a.push(r);if(a.length>2000)a=a.slice(-2000);save(ANS_KEY,a);}
 function ansOf(pid,no){var f=ansRecs().filter(function(r){return r.pid===pid&&r.no===no;});return f.length?f[f.length-1]:null;}
+function sidOf(st){var t=String(st||'').replace(/\s+/g,'').slice(0,60),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36);}
 function optsHTML(q){return '<div class="opts">'+q.opts.map(function(o){return '<button class="opt" data-a="'+o.l+'">'+o.l+'. '+escx(o.t)+'</button>';}).join('')+'</div>';}
 function paintAns(el,q,rec){
   el.querySelectorAll('.opt').forEach(function(b){
@@ -297,7 +298,7 @@ function pickAns(q,el,b){
   var sec=Math.min(900,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
   st.ansChosen=l; st.correct=(l===q.ans); st.secA=Math.max(2,sec); st.mine=l;
   CUR.ans[q.no]=st; save(curKey(),CUR);
-  addAns({ts:nowTs(),date:(DB&&DB.date)||'',pid:PAPER.id,kind:PAPER.kind,no:q.no,
+  addAns({ts:nowTs(),date:(DB&&DB.date)||'',pid:PAPER.id,kind:PAPER.kind,no:q.no,sid:sidOf(q.stem),
           fine:(q.typeFine||primaryType(q.type)),actual:q.type,mine:l,correct:st.correct,sec:st.secA});
   paintAns(el,q,{mine:l,correct:st.correct,sec:st.secA});
   if(PAPER.mode!=='type')paintDots();
@@ -437,11 +438,16 @@ function renderList(){
     +'<div class="row" style="justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid #242c36">'
     +'<div class="mini">错题卡：到期 <b style="color:#e8a33d">'+cst.due+'</b> · 新卡 '+cst.new+' · 巩固中 '+(cst.learn||0)+' · 已掌握 '+cst.ok+'（共 '+cst.total+' 张）</div>'
     +((cst.due+cst.new)?('<button class="btn sm" id="revbtn">开始复习 '+(cst.due+cst.new)+' 张</button>'):('<span class="mini">暂无待复习</span>'))
-    +'</div></div>'+hr;
+    +'</div><div class="mini" id="pooln" style="margin-top:6px">题库池读取中…</div></div>'+hr;
   var sb=v.querySelector('#subbtn');
   if(sb)sb.onclick=function(){showSession();};
   var rb=v.querySelector('#revbtn');
   if(rb)rb.onclick=function(){openReview();};
+  var pn=v.querySelector('#pooln');
+  if(pn)fetch('data/zlfx/pool/pool.json?t='+nowTs()).then(function(r){return r.json();}).then(function(j){
+    var qn=(j.papers||[]).reduce(function(a,p){return a+(p.qs||[]).length;},0);
+    pn.textContent='题库池 '+(j.papers||[]).length+' 篇 · '+qn+' 题 · 加强练/复习按「没做过优先」出题';
+  }).catch(function(){pn.textContent='题库池未就绪，加强练按最近 6 天出题';});
   v.querySelectorAll('[data-open]').forEach(function(b){
     b.onclick=function(){openPaper(b.getAttribute('data-open'));};
   });
@@ -808,32 +814,47 @@ function weakestOf(list){
 }
 
 var POOL=null;
+function poolDone(){
+  var set={};
+  ansRecs().forEach(function(r){if(r.sid)set[r.sid]=1;});
+  return set;
+}
 function loadPool(){
   if(POOL)return Promise.resolve(POOL);
-  return fetch('data/zlfx/daily/index.json?t='+nowTs()).then(function(r){return r.json();})
-    .then(function(idx){
-      var files=(idx.files||[]).slice(-6);
-      return Promise.all(files.map(function(f){return fetch('data/zlfx/daily/'+f+'?t='+nowTs()).then(function(r){return r.json();});}));
-    }).then(function(days){
+  return fetch('data/zlfx/pool/pool.json?t='+nowTs()).then(function(r){if(!r.ok)throw new Error('no pool');return r.json();})
+    .then(function(j){
       var out=[];
-      days.forEach(function(d){(d.papers||[]).forEach(function(p){
-        (p.qs||[]).forEach(function(q){out.push({paper:p,q:q,date:d.date});});
-      });});
+      (j.papers||[]).forEach(function(p){
+        (p.qs||[]).forEach(function(q){q.sid=q.sid||sidOf(q.stem);out.push({paper:p,q:q});});
+      });
+      if(!out.length)throw new Error('pool empty');
       POOL=out;return out;
+    })
+    .catch(function(){
+      return fetch('data/zlfx/daily/index.json?t='+nowTs()).then(function(r){return r.json();})
+        .then(function(idx){
+          var files=(idx.files||[]).slice(-6);
+          return Promise.all(files.map(function(f){return fetch('data/zlfx/daily/'+f+'?t='+nowTs()).then(function(r){return r.json();});}));
+        }).then(function(days){
+          var out=[];
+          days.forEach(function(d){(d.papers||[]).forEach(function(p){
+            (p.qs||[]).forEach(function(q){q.sid=q.sid||sidOf(q.stem);out.push({paper:p,q:q,date:d.date});});
+          });});
+          POOL=out;return out;
+        });
     });
 }
 
 function practiceType(k){
   loadPool().then(function(pool){
+    var done=poolDone();
     var items=pool.filter(function(it){
       var f=it.q.typeFine||primaryType(it.q.type);
       if(f!==k)return false;
-      var a=ansRecs().filter(function(r){return r.pid===it.paper.id&&r.no===it.q.no;});
-      return !a.length;
+      return !done[it.q.sid];
     });
     if(items.length<3){
-      var alt=pool.filter(function(it){return !ansRecs().some(function(r){return r.pid===it.paper.id&&r.no===it.q.no;});});
-      items=alt.slice(0,5);
+      items=pool.filter(function(it){return !done[it.q.sid];}).slice(0,5);
     }
     if(!items.length){alert('这个题型暂时没有未做过的题了，明天刷完新题再来。');renderList();return;}
     items=items.sort(function(){return Math.random()-0.5;}).slice(0,5);
@@ -869,7 +890,7 @@ function openMix(items,title){
       var ok=(l===q.ans);
       var st0=MIX.ts[i]||nowTs(), sc=Math.min(600,Math.round((nowTs()-st0)/1000));
       MIX.ans[i]={mine:l,correct:ok,sec:Math.max(2,sc)};
-      addRe({ts:nowTs(),date:DB.date,pid:p.id,no:q.no,correct:ok,sec:Math.max(2,sc),src:'mix'});
+      addRe({ts:nowTs(),date:DB.date,pid:p.id,no:q.no,sid:q.sid||sidOf(q.stem),correct:ok,sec:Math.max(2,sc),src:'mix'});
       var cid0=cid(p.id,q.no);
       if(cards().some(function(x){return x.id===cid0;}))SRS.mark(cid0,ok);
       var el=document.getElementById('mixq'+i);
@@ -1036,7 +1057,9 @@ document.querySelectorAll('[data-f]').forEach(function(b){
 document.getElementById('upbtn').onclick=upload;
 document.getElementById('pullbtn').onclick=pull;
 
-fetchDaily().then(function(j){DB=j;DAILY=j;renderList();if(location.hash==='#rev'||location.hash==='#srs')openReview();})
+fetchDaily().then(function(j){
+  j.papers.forEach(function(p){p.qs.forEach(function(q){q.sid=q.sid||sidOf(q.stem);});});
+  DB=j;DAILY=j;renderList();if(location.hash==='#rev'||location.hash==='#srs')openReview();})
   .catch(function(e){document.getElementById('v-list').innerHTML='<div class="card">题库加载失败：'+e.message+'</div>';});
 </script>
 </body>
