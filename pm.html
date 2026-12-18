@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>类比推理 · 关系图谱</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0e1116;color:#dfe4ec;font:15px/1.75 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:18px 16px 70px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.hd h1{font-size:19px;margin:0;font-weight:600}
+.hd a{color:#7d8899;font-size:13px;text-decoration:none;margin-left:12px}
+.sub{font-size:12.5px;color:#8b95a5;margin-bottom:14px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#11161d;border:1px solid #1f2632;border-radius:12px;padding:10px 12px;margin-bottom:14px}
+.chip{font-size:12.5px;border:1px solid #2a3542;border-radius:8px;padding:5px 9px;color:#a9b4c4;cursor:pointer}
+.chip.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
+.g1{margin:14px 0 8px;font-size:16px;font-weight:600;color:#eef2f8;display:flex;align-items:center;gap:8px}
+.g1 .c{font-size:12px;color:#8b95a5;font-weight:400}
+.sec{border-left:2px solid #26303d;padding-left:12px;margin-left:4px}
+.n{border:1px solid #232b36;background:#151a21;border-radius:12px;padding:11px 13px;margin-bottom:9px}
+.n.top{background:#121821;border-color:#2b3547}
+.nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nm{font-size:15.5px;font-weight:600;color:#e8edf5}
+.cnt{font-size:12px;border-radius:6px;padding:1px 7px;background:#16233c;color:#9fb8ff;border:1px solid #2c3c63}
+.cnt.low{background:#241d10;color:#e0b46a;border-color:#4a3a1e}
+.cnt.zero{background:#181c22;color:#6f7987;border-color:#2a3038}
+.badge{font-size:11px;color:#7d8899;border:1px dashed #35404f;border-radius:6px;padding:1px 6px}
+.desc{font-size:13.5px;color:#b9c2d0;margin-top:6px}
+.sm{margin-top:8px;border-top:1px dashed #2a3340;padding-top:8px;font-size:13.5px;display:none}
+.sm.on{display:block}
+.sm .p{font-weight:600;color:#eaf0f8}
+.sm .l{color:#9fb8ff;margin-top:4px}
+.sm .t{color:#9aa4b2;margin-top:4px}
+.more{font-size:12.5px;color:#8ea6ff;cursor:pointer;margin-top:6px;display:inline-block}
+.leg{font-size:12px;color:#7d8899;margin-top:6px}
+@media(max-width:560px){.wrap{padding:14px 12px 70px}.desc{font-size:13px}}
+</style></head><body>
+<div class="wrap">
+  <div class="hd"><h1>类比推理 · 关系图谱</h1><span><a href="pd.html">做题 →</a><a href="index.html">主页</a></span></div>
+  <div class="sub" id="sub">读取中…</div>
+  <div class="bar" id="bar"></div>
+  <div id="view"></div>
+  <div class="leg">题量色标：<span class="cnt">≥3 常考</span> <span class="cnt low">1–2 偶发</span> <span class="cnt zero">0 未练</span>；灰虚线“题库暂未覆盖”是标准分类里有、你手上题库还没出现的关系，补题时优先补这些。</div>
+</div>
+<script>
+var G=null, FILTER='all';
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function cls(c){return c>=3?'':(c>=1?' low':' zero')}
+function byParent(p){return G.nodes.filter(function(n){return n.parent===p});}
+function nodeCard(n,top){
+  var h='<div class="n'+(top?' top':'')+'"><div class="nh"><span class="nm">'+esc(n.name)+'</span>'
+    +'<span class="cnt'+cls(n.count)+'">'+n.count+' 题</span>'
+    +(n.gap?('<span class="badge">'+esc(n.gap)+'</span>'):'')
+    +'</div><div class="desc">'+esc(n.desc)+'</div>';
+  if(n.level==='3'&&n.samples&&n.samples.length){
+    h+='<div class="sm" id="sm-'+n.id+'">'+n.samples.map(function(s){
+      return '<div class="p">'+esc(s.pair)+'</div><div class="l">'+esc(s.opts.join('　'))+'　→ 正确 '+esc(s.ans)+'</div>'
+        +'<div class="t">怎么判：'+esc(s.judge)+'</div><div class="t">易错：'+esc(s.trap)+'</div>';
+    }).join('<div style="height:8px"></div>')+'</div>'
+    +'<span class="more" data-t="'+n.id+'">看典型题 ▾</span>';
+  }
+  else if(n.level==='3'&&n.gap){h+='<div class="desc" style="color:#6f7987">这一类目前没有题，遇到时按上面的判据认。</div>';}
+  // 子节点
+  var kids=byParent(n.id);
+  if(kids.length){h+='<div class="sec" style="margin-top:10px">'+kids.map(function(k){return nodeCard(k,false)}).join('')+'</div>';}
+  return h+'</div>';
+}
+function render(){
+  var tops=byParent('');
+  var view='';
+  tops.forEach(function(t){
+    var cnt=byParent(t.id).reduce(function(a,k){return a+k.count;},0);
+    if(FILTER==='gap'&&cnt===0)return;
+    if(FILTER==='has'&&cnt===0)return;
+    view+='<div class="g1">'+esc(t.name)+'<span class="c">'+cnt+' 题 · '+byParent(t.id).length+' 类</span></div>';
+    view+='<div class="sec">'+byParent(t.id).map(function(k){return nodeCard(k,true)}).join('')+'</div>';
+  });
+  document.getElementById('view').innerHTML=view||'<div class="n">这个筛选下没有内容。</div>';
+  document.querySelectorAll('.more').forEach(function(b){
+    b.onclick=function(){
+      var el=document.getElementById('sm-'+b.getAttribute('data-t'));
+      var on=el.classList.toggle('on');
+      b.textContent=on?'收起典型题 ▴':'看典型题 ▾';
+    };
+  });
+}
+function paintBar(){
+  var nodes=G.nodes.filter(function(n){return n.level==='3'});
+  var has=nodes.filter(function(n){return n.count>0}).length;
+  document.getElementById('sub').textContent='共 '+nodes.length+' 个细类关系 · 已覆盖 '+has+' 类 · 题库 '+G.pool.length+' 题；同一类关系连续看，比零散刷题更容易形成条件反射。';
+  document.getElementById('bar').innerHTML=[['all','全部'],['has','已练过'],['gap','未练到']].map(function(f){
+    return '<span class="chip'+(FILTER===f[0]?' on':'')+'" data-f="'+f[0]+'">'+f[1]+'</span>';
+  }).join('')+'<span style="font-size:12px;color:#7d8899">点「看典型题」展开该关系的代表题与判法</span>';
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.onclick=function(){FILTER=c.getAttribute('data-f');paintBar();render();};
+  });
+}
+fetch('data/pd/graph.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+  G=j; paintBar(); render();
+}).catch(function(e){document.getElementById('view').innerHTML='<div class="n">图谱加载失败：'+esc(e.message)+'</div>';});
+</script>
+</body></html>
