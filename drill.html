@@ -759,8 +759,7 @@ function showFB(q,el,st){
   fb.innerHTML='<div><b>取数句</b> '+hitTxt+'　你点：'+(mine||'（没点）')+(goal?('<br>该点：<b>'+goal+'</b>'):'')+'</div>'
     +'<div><b>正确题型</b> '+tgt+(ok?'　✔ 判对了':'　✘ 你判了「'+(st.chosen||'未选')+'」')
       +(q.type&&q.type!==tgt?('　<span class="mini">官方考点「'+q.type+'」</span>'):'')+'</div>'
-    +(q.take?('<div><b>要取哪些量</b> '+q.take+'</div>'):'')
-    +(q.f?('<div><b>列式</b> '+q.f+'</div>'):'')
+    +(PAPER.mode==='type'?'':((q.take?('<div><b>要取哪些量</b> '+q.take+'</div>'):'')+(q.f?('<div><b>列式</b> '+q.f+'</div>'):'')))
     +(why?('<div><b>为什么不是它</b> '+st.chosen+'：'+why+'</div>'):'')
     +(q.tip?('<div><b>识别关键词</b> '+q.tip+'</div>'):'')
     +'<div><b>用时</b> '+fmt(st.sec)+'</div>'
