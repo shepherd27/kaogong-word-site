@@ -132,6 +132,8 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 .fsz button{background:#151a21;border:0;color:#cfd7e3;font-size:13px;padding:4px 8px;cursor:pointer}
 .fsz button:hover{background:#1d2531}
 .fsz span{font-size:11px;color:#8b95a5;min-width:26px;text-align:center}
+.tpk,.tpy{font-size:calc(13.5px * var(--fsz,1));line-height:1.7;margin-top:8px;color:#b9c2d0}
+.tpk b,.tpy b{color:#cfd7e3}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1116">
@@ -282,6 +284,17 @@ function addAns(r){var a=ansRecs();a.push(r);if(a.length>2000)a=a.slice(-2000);s
 function ansOf(pid,no){var f=ansRecs().filter(function(r){return r.pid===pid&&r.no===no;});return f.length?f[f.length-1]:null;}
 function sidOf(st){var t=String(st||'').replace(/\s+/g,'').slice(0,60),h=0;for(var i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))>>>0;return h.toString(36);}
 function optsHTML(q){return '<div class="opts">'+q.opts.map(function(o){return '<button class="opt" data-a="'+o.l+'">'+o.l+'. '+escx(o.t)+'</button>';}).join('')+'</div>';}
+function fineOf(q){
+  var f=q.typeFine||primaryType(q.type)||'';
+  if(TX[f])return f;
+  var b=f.replace(/（[^）]*）/g,'').trim();
+  return TX[b]?b:f;
+}
+function tipOf(q){
+  if(q.tip)return q.tip;
+  var t=TX[fineOf(q)];
+  return t?t.tip:'';
+}
 function paintAns(el,q,rec){
   el.querySelectorAll('.opt').forEach(function(b){
     var l=b.getAttribute('data-a'); b.disabled=true;
@@ -294,6 +307,8 @@ function paintAns(el,q,rec){
     +(rec.correct?'<span class="chip g">答对</span>':'<span class="chip r">答错</span>')
     +'<span class="mini">　'+fmt(rec.sec)+'　全站正确率 '+(q.rate||'-')+'</span></div>'
     +(q.ana?('<div class="ana">'+escx(q.ana)+'</div>'):'')
+    +('<div class="tpk"><b>题型</b> '+escx(fineOf(q))+(tipOf(q)?('　<b>识别关键词</b> '+escx(tipOf(q))):'')+'</div>')
+    +(TX[fineOf(q)]&&TX[fineOf(q)].why?('<div class="tpy"><b>一句话区分</b> '+escx(TX[fineOf(q)].why)+'</div>'):'')
     +(q.src?('<div class="src">来源：'+escx(q.src.slice(0,60))+'</div>'):'');
 }
 function pickAns(q,el,b){
