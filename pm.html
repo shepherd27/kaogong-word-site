@@ -72,14 +72,16 @@ function nodeCard(n,top){
   return h+'</div>';
 }
 function render(){
-  var view='';
+  var view='',skip=[];
   byParent('').forEach(function(t){
-    var kids=kidsOf(t); if(!kids.length)return;
+    var kids=kidsOf(t); if(!kids.length){skip.push(t.name); return;}
     var cnt=kids.reduce(function(a,k){return a+k.count;},0), rest=byParent(t.id).length-kids.length;
     view+='<div class="g1">'+esc(t.name)+'<span class="c">'+cnt+' 题 · '+kids.length+' 类'
       +(rest>0?'（另有 '+rest+' 类未列出）':'')+'</span></div>';
     view+='<div class="sec">'+kids.map(function(k){return nodeCard(k,true)}).join('')+'</div>';
   });
+  if(skip.length&&FILTER!=='all')view+='<div class="desc" style="color:#6f7987;margin-top:12px">'
+    +esc(skip.join('、'))+'：这个筛选下没有要看的（该类已全部练过或全部有题）。</div>';
   document.getElementById('view').innerHTML=view||'<div class="n">这个筛选下没有内容。</div>';
   document.querySelectorAll('.more').forEach(function(b){
     b.onclick=function(){
