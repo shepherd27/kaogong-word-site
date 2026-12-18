@@ -24,37 +24,7 @@
     return { words: {} };
   }
   function saveFavorites() {
-    var txt = '';
-    try { txt = JSON.stringify(FAVORITES); localStorage.setItem(FAVKEY, txt); } catch (e) {}
-    if (txt) { try { idbSet('fav:v1', txt).catch(function () {}); } catch (e) {} }
-    try { window.dispatchEvent(new CustomEvent('wordfavsave')); } catch (e) {}
-  }
-  var DELKEY = 'wordFavDelV1';
-  function markDeleted(words) {
-    try {
-      var d = JSON.parse(localStorage.getItem(DELKEY) || '{}') || {};
-      var now = Date.now();
-      (words || []).forEach(function (w) { if (w) d[w] = now; });
-      localStorage.setItem(DELKEY, JSON.stringify(d));
-    } catch (e) {}
-  }
-  // 浏览器清过缓存、localStorage 丢了的时候，从 IndexedDB 里把收藏捞回来
-  function restoreFavorites() {
-    return idbGet('fav:v1').then(function (cached) {
-      if (!cached) return;
-      var j; try { j = JSON.parse(cached); } catch (e) { return; }
-      if (!j || !j.words || typeof j.words !== 'object') return;
-      var changed = false;
-      for (var k in j.words) {
-        var inc = j.words[k], cur = FAVORITES.words[k];
-        if (!inc || !inc.word) continue;
-        if (!cur) { FAVORITES.words[k] = inc; changed = true; }
-        else if ((inc.added || 0) > (cur.added || 0) || (inc.last || 0) > (cur.last || 0)) {
-          FAVORITES.words[k] = Object.assign({}, cur, inc); changed = true;
-        }
-      }
-      if (changed) saveFavorites();
-    }).catch(function () {});
+    try { localStorage.setItem(FAVKEY, JSON.stringify(FAVORITES)); } catch (e) {}
   }
   function addFavorite(w) {
     if (!w) return;
@@ -63,41 +33,12 @@
       domains: [], kaofa: [], senti: { neg: 0, pos: 0, neu: 0 }
     };
     var prev = FAVORITES.words[w];
-    weekuExcl(w, false);   // 手动收藏过的词，从「不再自动收录」名单里移除
-    FAVORITES.words[w] = Object.assign({}, h, {
-      word: w,
-      added: (prev && prev.added) || Date.now(),
-      def: (typeof meaningOf === 'function' ? meaningOf(w) : ((MEAN && MEAN[w]) || '')) || (prev && prev.def) || ''
-    });
+    FAVORITES.words[w] = Object.assign({}, h, { word: w, added: (prev && prev.added) || Date.now() });
     saveFavorites();
   }
-  var WEXCL_KEY = 'weekuExclV1';
-  function weekuExcl(w, add) {
-    try {
-      var a = JSON.parse(localStorage.getItem(WEXCL_KEY) || '[]');
-      if (!Array.isArray(a)) a = [];
-      var i = a.indexOf(w);
-      if (add && i < 0) a.push(w);
-      else if (!add && i >= 0) a.splice(i, 1);
-      else return;
-      localStorage.setItem(WEXCL_KEY, JSON.stringify(a.slice(-3000)));
-    } catch (e) {}
-  }
   function removeFavorite(w) {
-    if (w) {
-      var fv = FAVORITES.words[w];
-      if (fv && fv.src === 'weeku') weekuExcl(w, true);   // 手动删掉错题词，不再自动加入
-      delete FAVORITES.words[w];
-      markDeleted([w]);
-    } else {
-      var ks = [];
-      for (var k in FAVORITES.words) {
-        if (FAVORITES.words[k] && FAVORITES.words[k].src === 'weeku') weekuExcl(k, true);
-        ks.push(k);
-      }
-      markDeleted(ks);
-      FAVORITES = { words: {} };
-    }
+    if (w) delete FAVORITES.words[w];
+    else FAVORITES = { words: {} };
     saveFavorites();
   }
 
@@ -420,63 +361,6 @@ function stripInstr(s) {
     .replace(/[。\s]*是[（(]\s*[）)][。.]?/g, '');
 }
 
-const DEF_LEADS = ['是指', '指的是', '意为', '意思是', '用来形容', '泛指', '形容', '比喻', '表示', '指', '即'];
-const DEF_META_START = /^(?:强调|均|符合|不符|排除|当选|保留|可精|精准|对应|侧重|语义|语境|文意|文段|故|因此|体现|说明|与|由|但|而|且|同样|可以|能体现|显然|恰好|介绍|通过|将|该|本|[A-H]项|一般|常用|多用于|常用于|搭配|因而|所以|可见)/;
-const DEF_META_ANY = /(?:在此|此处|这项|该项|都侧重|对比可知|不能形容|不能搭配|成语|词语|选项|两项|三项|三个|代入|体现|含义|搭配不当|尚可|更符合|更恰当|可以表现|显然|排除|当选|保留)/;
-
-// 从解析里抽出干净的一条释义：只留「指…／比喻…」之后的定义性小句，
-// 一碰到语境评价（符合文意、与…不符、当选、排除…）就截断。
-function tidyDef(s) {
-  // 去掉分号串联里近乎重复的片段："指阻止、使停止；指阻止" -> "指阻止、使停止"
-  var segs = String(s || '').split(/[；;]/).map(function (x) { return x.trim(); }).filter(Boolean);
-  if (segs.length < 2) return String(s || '').trim();
-  var core = function (x) {
-    return x.replace(/^(?:泛指|指的是|是指|指|即|谓|形容|表示|用来|用以)/, '').replace(/[，,。、：:\s]/g, '');
-  };
-  var kept = [], prev = '';
-  for (var i = 0; i < segs.length; i++) {
-    var c = core(segs[i]);
-    if (!c) continue;
-    if (prev && (prev.indexOf(c) >= 0 || c.indexOf(prev) >= 0)) continue;
-    kept.push(segs[i]);
-    prev = prev && prev.length >= c.length ? prev : (prev + c).slice(-Math.max(prev.length, c.length) - 6);
-    prev = prev || c;
-    prev = kept.join('').replace(/[，,。、：:\s]/g, '').replace(/^(?:泛指|指的是|是指|指|即|谓|形容|表示|用来|用以)/, '');
-  }
-  return kept.join('；');
-}
-function defOf(s, w) {
-  const t0 = String(s || '');
-  let pos = -1;
-  for (const [l, r] of [['“', '”'], ['"', '"'], ['「', '」'], ['‘', '’']]) {
-    const i = t0.indexOf(l + w + r);
-    if (i >= 0) { pos = i + (l + w + r).length; break; }
-  }
-  if (pos < 0) {
-    const i = t0.indexOf(w);
-    if (i < 0) return '';
-    pos = i + w.length;
-  }
-  let tail = t0.slice(pos).replace(/^[”"』’]+/, '');
-  tail = tail.replace(/^[（(][^）)]{0,12}[）)]/, '').replace(/^[，,、：:\s]+/, '');
-  let lead = '';
-  for (const L of DEF_LEADS) { if (tail.indexOf(L) === 0) { lead = L; break; } }
-  if (!lead) return '';
-  let body = tail.slice(lead.length).split(/[。\n]/)[0];
-  if (/^(?:转折|递进|并列|因果|条件|假设|让步|对比|解释|强调|总起|总结|照应|修饰|限定)/.test(body)) return '';
-  const keep = [];
-  for (const c of body.split(/[，,；;]/)) {
-    const cc = c.trim();
-    if (!cc) continue;
-    if (DEF_META_START.test(cc) || DEF_META_ANY.test(cc) || /[“”]/.test(cc)) break;
-    keep.push(cc);
-  }
-  let out = keep.join('，').replace(/^[，,；;、\s]+|[，,；;、\s]+$/g, '');
-  if (!out) return '';
-  if (out.length > 70) out = out.slice(0, 70).replace(/[，,；;、\s]+$/, '') + '…';
-  return tidyDef(lead + out);
-}
-
 function isDefinition(s, w) {
   if (s.includes('出处')) return false;
   const quoted = s.includes('“' + w + '”') || s.includes('"' + w + '"') || s.includes('「' + w + '」');
@@ -756,8 +640,7 @@ function runSearch(rawQ, scope) {
           }
         }
         for (const s of anaSents) {
-          const dTxt = defOf(s, w);
-          if (dTxt) { scene.defs.push({ text: dTxt, clean: true, paper: row.paperName, qid: row.questionId }); break; }
+          if (isDefinition(s, w)) { scene.defs.push({ text: clip(s, 140), paper: row.paperName, qid: row.questionId }); break; }
         }
 
         for (const s of exampleSents) {
@@ -846,7 +729,6 @@ function runSearch(rawQ, scope) {
       loseTo: [...scene.loseTo.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([s, c]) => ({ s, c })),
       contexts: dedupeList(scene.contexts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
       contrasts: dedupeList(scene.contrasts, (x) => x.text.replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 24), 3),
-      dict: tidyDef(meaningOf(w)),
       definitions: dedupeList(scene.defs, (x) => x.text.slice(0, 30), 2),
       examples
     };
@@ -934,8 +816,8 @@ function mdReport(data, rawQ) {
   for (const w of data.words) {
     const sc = data.scenes[w];
     const c = data.collocations[w] || { left: [], right: [] };
-    const defs = [...new Set((sc.definitions || []).map((e) => (e.clean ? e.text : shortMeaning(e.text, w))).filter(Boolean))];
-    const meaning = (sc.dict && sc.dict.trim()) || (defs.length ? defs.join('；') : (sc.focus ? shortMeaning(sc.focus, w) : '解析未给出直接释义'));
+    const defs = [...new Set((sc.definitions || []).map((e) => shortMeaning(e.text, w)).filter(Boolean))];
+    const meaning = defs.length ? defs.join('；') : (sc.focus ? shortMeaning(sc.focus, w) : '解析未给出直接释义');
     const uses = [
       ...c.left.map((x) => ({ ...x, side: '左' })),
       ...c.right.map((x) => ({ ...x, side: '右' }))
@@ -1244,13 +1126,6 @@ function mdReport(data, rawQ) {
     });
   }
 
-  // 原题库用连续不换行空格表示横线，网页里会完全看不见，这里换成可见的横线标记
-  function blankify(s) {
-    return String(s || '')
-      .replace(/[\u00a0\u3000][ \u00a0\u3000]{1,}/g, '____')
-      .replace(/(^|\n)[\u3000 ]{2,}/g, '$1');
-  }
-
   function parseRows(text) {
     var d = JSON.parse(text);
     var ch = d.chapters || [];
@@ -1262,10 +1137,10 @@ function mdReport(data, rawQ) {
         id: r[0],
         questionId: r[1],
         chapter: ch[r[2]] || '',
-        content: blankify(r[3] || ''),
+        content: r[3] || '',
         options: r[4] || [],
         answerIndex: r[5],
-        material: blankify(r[6] || ''),
+        material: r[6] || '',
         analysis: r[7] || '',
         paperName: pa[r[8]] || ''
       };
@@ -1322,7 +1197,7 @@ function mdReport(data, rawQ) {
   }
 
   /* ---------- 人民网语料（分片包：查询时只拉命中的那一片，别整包拖 945KB） ---------- */
-  var PEOPLE_VER = '202612180623';
+  var PEOPLE_VER = '202612190629';
   var PEOPLE_N = 64;
   var PEOPLE_IDX = null;   // { word: 分片号 }
   var PEOPLE_SHARD = {};   // 分片号 -> { word: [{t,u,s,f,d}] }
@@ -1412,114 +1287,6 @@ function mdReport(data, rawQ) {
     }).catch(function () {});
   }
 
-  /* ---------- 词典释义（现代汉语词典风格，优先于解析原话） ---------- */
-  var MEAN_IDB = 'mean:v3';
-  var MEAN_VER = '20261214b';
-  var MEAN = null;
-  function meanUrls() {
-    // 只走本站：jsDelivr 的 @main 会按路径缓存旧文件，新版词典会被它盖住
-    return ['data/mean.json.gz?v=' + encodeURIComponent(MEAN_VER)];
-  }
-  function loadMean() {
-    return idbGet(MEAN_IDB).then(function (cached) {
-      if (cached) { try { MEAN = JSON.parse(cached); } catch (e) {} window.__meanDbg = { src: 'idb', n: MEAN ? Object.keys(MEAN).length : -1, len: cached ? cached.length : 0 }; if (MEAN) return; }
-      return fetchWhole(meanUrls(), null).then(function (text) {
-        try { MEAN = JSON.parse(text); } catch (e) { MEAN = null; }
-        window.__meanDbg = { src: 'net', n: MEAN ? Object.keys(MEAN).length : -1, len: text.length };
-        if (MEAN) idbSet(MEAN_IDB, text);
-      }).catch(function () {});
-    }).catch(function () {});
-  }
-
-  /* ---------- AI 释义（人工核准的口语化释义，覆盖词典未收的高频词） ---------- */
-  var AIDEF_IDB = 'aidef:v3';
-  var AIDEF_VER = '20261214c';
-  var AIDEF = null;
-  function loadAidef() {
-    return idbGet(AIDEF_IDB).then(function (cached) {
-      if (cached) { try { AIDEF = JSON.parse(cached).w || null; } catch (e) {} if (AIDEF) return; }
-      return fetchWhole(['data/aidef.json.gz?v=' + encodeURIComponent(AIDEF_VER)], null).then(function (text) {
-        try { AIDEF = JSON.parse(text).w || null; } catch (e) { AIDEF = null; }
-        if (AIDEF) idbSet(AIDEF_IDB, text);
-      }).catch(function () {});
-    }).catch(function () {});
-  }
-  /* ---------- 在线查询：词不在本地词典时，按首字拉取词典分片（64 片，按需 100KB） ---------- */
-  var DICT_VER = '20261214d';
-  var DICT_N = 64;
-  var DICT_IDB = 'dict:v3:';
-  var DICT_SHARD = {};      // 片号 -> {词: 释义}
-  var ODEF = {};            // 已查到的在线释义（持久化，越用越全）
-  var ODEF_IDB = 'odef:v3';
-  var ODEF_DIRTY = false;
-
-  function loadOdef() {
-    return idbGet(ODEF_IDB).then(function (cached) {
-      if (!cached) return;
-      var j; try { j = JSON.parse(cached); } catch (e) { return; }
-      if (j && typeof j === 'object') ODEF = j;
-    }).catch(function () {});
-  }
-  function saveOdef() {
-    if (!ODEF_DIRTY) return;
-    ODEF_DIRTY = false;
-    var keep = {}, n = 0;
-    for (var k in ODEF) { if (n++ > 6000) break; keep[k] = ODEF[k]; }
-    idbSet(ODEF_IDB, JSON.stringify(keep));
-  }
-  function shardNo(w) { return w.charCodeAt(0) % DICT_N; }
-  function shardName(no) { return 'd' + (no < 10 ? '0' : '') + no; }
-  function loadDictShard(no) {
-    if (DICT_SHARD[no]) return Promise.resolve(DICT_SHARD[no]);
-    return idbGet(DICT_IDB + no).then(function (cached) {
-      if (cached) { try { DICT_SHARD[no] = JSON.parse(cached).w || {}; } catch (e) {} }
-      if (DICT_SHARD[no]) return DICT_SHARD[no];
-      return fetchWhole(['data/dict/' + shardName(no) + '.json.gz?v=' + encodeURIComponent(DICT_VER)], null).then(function (text) {
-        try { DICT_SHARD[no] = JSON.parse(text).w || {}; } catch (e) { DICT_SHARD[no] = {}; }
-        idbSet(DICT_IDB + no, text);
-        return DICT_SHARD[no];
-      });
-    }).catch(function () { DICT_SHARD[no] = DICT_SHARD[no] || {}; return DICT_SHARD[no]; });
-  }
-  function onlineDef(w) {
-    w = String(w || '').trim();
-    if (!w || !/[\u4e00-\u9fa5]/.test(w)) return Promise.resolve('');
-    var local = meaningOf(w);
-    if (local) return Promise.resolve(tidyDef(local));
-    if (ODEF[w]) return Promise.resolve(ODEF[w]);
-    return loadDictShard(shardNo(w)).then(function (sh) {
-      var t = (sh && sh[w]) || '';
-      if (t) {
-        t = tidyDef(t);
-        // 只做了逐字解释（“越：跨过；俎：……”），没有整词义，直接不用
-        if ((t.match(/：/g) || []).length >= 2 && t.indexOf('。') < 0) t = '';
-        if (t) { ODEF[w] = t; ODEF_DIRTY = true; saveOdef(); }
-      }
-      return t;
-    }).catch(function () { return ''; });
-  }
-
-  window.__onlineDef = onlineDef;
-
-  function messyDef(t) {
-    // 词典里多义项被冒号/分号串成一长串的，视为脏释义，交给在线分片重取
-    if (!t) return true;
-    var semi = (t.match(/[；;]/g) || []).length;
-    if (semi >= 3) return true;
-    if (t.indexOf('﹐') >= 0) return true;
-    if (t.length > 42 && semi >= 2) return true;
-    if (t.indexOf('：') > 0) return true;
-    // 只做了逐字解释（“超：跨过；俎：……”），没有整词义
-    if ((t.match(/：/g) || []).length >= 2 && !/[。]/.test(t.slice(1))) return true;
-    return false;
-  }
-  function meaningOf(w) {
-    if (AIDEF && AIDEF[w]) return AIDEF[w];
-    var m = MEAN && MEAN[w];
-    if (m && !messyDef(m)) return m;
-    return '';
-  }
-
   function loadData() {
     var version = '1';
     var bytes = 0;
@@ -1530,7 +1297,7 @@ function mdReport(data, rawQ) {
     }).then(function (cached) {
       if (cached) {
         initData(cached);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(loadOdef).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
       }
       showLoad('首次加载题库…（约 ' + (bytes ? (bytes / 1048576).toFixed(1) : '6') + 'MB，之后会缓存）', 0);
       var progress = function (got, total) {
@@ -1551,7 +1318,7 @@ function mdReport(data, rawQ) {
         showLoad('正在解析题库…', 100);
         initData(text);
         idbSet('words:' + version, text);
-        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(loadMean).then(loadAidef).then(loadOdef).then(restoreFavorites).then(function () { hideLoad(); });
+        return loadSupplement().then(loadPeopleIdx).then(loadLexicon).then(function () { hideLoad(); });
       });
     });
   }
@@ -1591,20 +1358,9 @@ function mdReport(data, rawQ) {
         removeFavorite(favWord);
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(FAVORITES.words).length }));
       }
-      // 收藏列表不等整库下载完：最多等 1.5 秒，拿不到就先返回（释义缺了也不影响列表）
-      var warm = ensureData().catch(function () {});
-      var quick = new Promise(function (res) { setTimeout(res, 1500); });
-      return Promise.race([warm, quick]).then(function () {
-        // 错题词是另一个脚本写进 localStorage 的，重新读一遍，免得拿到开页时的旧快照
-        try { var fresh = loadFavorites(); if (fresh && fresh.words) FAVORITES = fresh; } catch (e) {}
-        var favList = Object.keys(FAVORITES.words).map(function (k) {
-          var it = FAVORITES.words[k] || {};
-          var dd = meaningOf(k) || ODEF[k] || '';
-          return Object.assign({}, it, { word: k, def: dd });
-        });
-        favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
-        return jsonRes({ count: favList.length, words: favList });
-      });
+      var favList = Object.keys(FAVORITES.words).map(function (k) { return FAVORITES.words[k]; });
+      favList.sort(function (a, b) { return (b.added || 0) - (a.added || 0); });
+      return Promise.resolve(jsonRes({ count: favList.length, words: favList }));
     }
     if (p === '/api/history') {
       var method = String((init && init.method) || 'GET').toUpperCase();
@@ -1615,10 +1371,7 @@ function mdReport(data, rawQ) {
         saveHistory();
         return Promise.resolve(jsonRes({ ok: true, count: Object.keys(HISTORY.words).length }));
       }
-      var list = Object.keys(HISTORY.words).map(function (k) {
-        var it = HISTORY.words[k] || {};
-        return Object.assign({}, it, { word: k, def: it.def || meaningOf(k) });
-      });
+      var list = Object.keys(HISTORY.words).map(function (k) { return HISTORY.words[k]; });
       list.sort(function (a, b) { return (b.last || 0) - (a.last || 0); });
       return Promise.resolve(jsonRes({ count: list.length, words: list }));
     }
