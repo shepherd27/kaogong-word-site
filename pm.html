@@ -170,7 +170,7 @@ document.getElementById('b-gap').onclick=function(){
     el.style.opacity=dim?'.28':'';
   });
 };
-fetch('data/pd/graph.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
   G=j;G.nodes.forEach(function(n){N[n.id]=n});
   N.ROOT={id:'ROOT',name:'类比推理',count:99,parent:'',desc:'',_d:0};
   render();
