@@ -13,7 +13,7 @@
   var nativeSet = localStorage.setItem.bind(localStorage);
 
   var KEYS = ['wordFavoritesV1', 'weekuPairsV1', 'weekuExclV1', 'wordFavDelV1', 'weeku.srs.v1'];
-  var PREFIXES = ['review.done.', 'today.manual.', 'zlfx.drill.rec.v1', 'zlfx.quiz.rec.v1', 'flash.rec.'];
+  var PREFIXES = ['review.done.', 'today.manual.', 'zlfx.drill.rec.v1', 'zlfx.quiz.rec.v1', 'zlfx.ans.rec.v1', 'flash.rec.'];
 
   function tracked(k) {
     if (!k) return false;
