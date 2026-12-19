@@ -76,6 +76,22 @@ main{display:flex;height:calc(100% - 53px)}
 .node.dim{opacity:.28}
 .guide{stroke:#1b2431;stroke-width:1;stroke-dasharray:2 10;fill:none}
 .dh{fill:#4c5768;font-size:11.5px}
+#rank{position:absolute;left:12px;bottom:44px;width:300px;max-height:52vh;background:#0c131c;border:1px solid #223042;border-radius:12px;display:none;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.45);z-index:8}
+#rank.open{display:flex}
+#rank .rh{display:flex;align-items:baseline;gap:8px;padding:10px 12px 8px;border-bottom:1px solid #1c2836}
+#rank .rh b{font-size:12.5px;color:#cfd8e6;letter-spacing:.4px}
+#rank .rh span{font-size:11px;color:#6d7787;flex:1}
+#rank .rh a{color:#6d7787;text-decoration:none;font-size:14px;padding:0 2px}
+#rk-body{overflow:auto;padding:6px 8px 10px}
+.rr{display:flex;align-items:center;gap:7px;padding:4px 4px;border-radius:6px;cursor:pointer}
+.rr:hover{background:#131d28}
+.rr .rn{width:16px;font-size:10.5px;color:#55606f;text-align:right}
+.rr .rt{width:78px;font-size:12px;color:#c3cddb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rr .rb{flex:1;height:6px;background:#141d26;border-radius:3px;overflow:hidden}
+.rr .rb i{display:block;height:100%;background:#5b8cff;border-radius:3px;opacity:.75}
+.rr .rc{width:22px;font-size:11px;color:#7d8899;text-align:right}
+.rr .rp{width:30px;font-size:11px;color:#8ea6ff;text-align:right}
+.rr.top1 .rb i{background:#ffcf7a}
 @media(max-width:820px){#drawer.open{position:fixed;right:0;top:53px;bottom:0;width:100%;z-index:20;border-left:0}}
 </style></head><body>
 <div class="bar">
@@ -86,6 +102,7 @@ main{display:flex;height:calc(100% - 53px)}
   <a class="btn" id="b-all" href="javascript:;">展开全部</a>
   <a class="btn" id="b-2" href="javascript:;">只到二级</a>
   <a class="btn" id="b-fit" href="javascript:;">适应窗口</a>
+  <a class="btn" id="b-rank" href="javascript:;">集中率</a>
   <a class="btn" href="pd.html">去做题</a>
   <a class="btn" href="changshi.html">常识表</a>
 </div>
@@ -94,6 +111,7 @@ main{display:flex;height:calc(100% - 53px)}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　<span id="dver" style="color:#4c5768"></span></div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
+    <div id="rank"><div class="rh"><b>考点集中率</b><span id="rk-sub"></span><a id="rk-x" href="javascript:;">×</a></div><div id="rk-body"></div></div>
   </div>
   <aside id="drawer"></aside>
 </main>
@@ -108,13 +126,16 @@ function cw(s,f){f=f||14;var n=0;for(var i=0;i<s.length;i++){n+=s.charCodeAt(i)<
 function colorOf(n){var p=n;while(p.parentNode)p=p.parentNode;return COL[p.id]||'#5b8cff'}
 function kids(n){return (n.id==='ROOT'||!collapsed[n.id])?n.children:[]}
 function countAll(n){var s=0;n.children.forEach(function(c){s+=1+countAll(c)});return s}
+var TOTAL=100;
+function pctOf(n){return TOTAL?n.count/TOTAL:0}
 function tailOf(n){
   if(!n.count)return '空白';
-  return n.count+'题'+(n.children.length?(collapsed[n.id]?' ▸':' ▾'):'');
+  var p=Math.round(pctOf(n)*100);
+  return n.count+'题 '+(p>=1?p+'%':'<1%')+(n.children.length?(collapsed[n.id]?' ▸':' ▾'):'');
 }
 function boxW(n){
   var f=n.level==='1'?15:14;
-  var w=cw(n.name,f)+cw(tailOf(n),11)+56;
+  var w=cw(n.name,f)+cw(tailOf(n),11)+66;
   if(n.id==='ROOT') w=cw(n.name,16)+cw(tailOf(n),11)+40;
   return Math.max(n.level==='1'?104:82,w);
 }
@@ -150,6 +171,28 @@ function layout(){
 
 function pathOf(n){var a=[],p=n;while(p){a.unshift(p);p=p.parentNode}return a}
 
+function hex2rgb(h){h=(h||'#5b8cff').replace('#','');return parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)}
+function leavesRank(){
+  return D.nodes.filter(function(n){return (n.level==='3'||!n.children.length)&&n.count>0})
+    .sort(function(a,b){return b.count-a.count});
+}
+function buildRank(){
+  var ls=leavesRank(),tot=ls.reduce(function(a,b){return a+b.count},0);
+  var cum=0,top=0;
+  for(var i=0;i<ls.length;i++){if(cum+ls[i].count<=tot*0.5){cum+=ls[i].count;top=i+1}else break}
+  if(top===0&&ls.length){top=1;cum=ls[0].count}
+  document.getElementById('rk-sub').textContent='前 '+top+' 类占 '+Math.round(cum/(tot||1)*100)+'% · 共 '+ls.length+' 类 · '+tot+' 题';
+  var h='';
+  ls.forEach(function(n,i){
+    var w=Math.max(2,Math.round(n.count/ls[0].count*100));
+    h+='<div class="rr'+(i<3?' top1':'')+'" data-id="'+n.id+'"><span class="rn">'+(i+1)+'</span><span class="rt">'+n.name+'</span>'
+     +'<div class="rb"><i style="width:'+w+'%"></i></div><span class="rc">'+n.count+'</span><span class="rp">'+Math.round(pctOf(n)*100)+'%</span></div>';
+  });
+  document.getElementById('rk-body').innerHTML=h;
+  document.querySelectorAll('.rr').forEach(function(el){
+    el.onclick=function(){var n=idx[el.dataset.id];if(!n)return;selId=n.id;render();showDrawer(n)};
+  });
+}
 function render(){
   if(!D)return;
   LAY=layout();
@@ -194,7 +237,10 @@ function render(){
     grp.setAttribute('transform','translate('+o.x+','+o.y+')');
     var r=document.createElementNS(NS,'rect');
     r.setAttribute('x',-w/2);r.setAttribute('y',-h/2);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',n.id==='ROOT'?24:10);
-    r.setAttribute('fill',n.id==='ROOT'?'#16202e':'#141a22');
+    var ht=n.count/Math.max(1,TOTAL);
+    if(n.id==='ROOT'){r.setAttribute('fill','#16202e')}
+    else if(n.count===0){r.setAttribute('fill','#141a22')}
+    else{var rgb=hex2rgb(colorOf(n));r.setAttribute('fill','rgba('+rgb+','+(0.03+0.55*ht).toFixed(3)+')')}
     r.setAttribute('stroke',colorOf(n));r.setAttribute('stroke-opacity',n.count===0?'0.8':'0.6');
     r.setAttribute('stroke-width','1.4');
     if(n.count===0)r.setAttribute('stroke-dasharray','5 4');
@@ -203,10 +249,17 @@ function render(){
     bar.setAttribute('x',-w/2+1);bar.setAttribute('y',-h/2+7);bar.setAttribute('width',3);bar.setAttribute('height',h-14);
     bar.setAttribute('rx',2);bar.setAttribute('fill',colorOf(n));bar.setAttribute('opacity',n.count===0?'.35':'.9');
     grp.appendChild(bar);
+    if(n.count>0&&n.id!=='ROOT'){
+      var pb=document.createElementNS(NS,'rect');
+      var pw=(w-16)*Math.min(1,pctOf(n)+0.02);
+      pb.setAttribute('x',-w/2+8);pb.setAttribute('y',h/2-3.5);pb.setAttribute('width',pw);pb.setAttribute('height',2.5);
+      pb.setAttribute('rx',1.5);pb.setAttribute('fill',colorOf(n));pb.setAttribute('opacity','.85');
+      grp.appendChild(pb);
+    }
     var tx=document.createElementNS(NS,'text');tx.setAttribute('class','nm');
     tx.setAttribute('x',-w/2+12);tx.setAttribute('y',5);tx.textContent=n.name;grp.appendChild(tx);
     var ct=document.createElementNS(NS,'text');ct.setAttribute('class','ct');
-    ct.setAttribute('x',w/2-11);ct.setAttribute('text-anchor','end');ct.setAttribute('y',4.5);
+    ct.setAttribute('x',w/2-14);ct.setAttribute('text-anchor','end');ct.setAttribute('y',4.5);
     ct.textContent=tailOf(n);grp.appendChild(ct);
     if(n.children.length){
       var tz=document.createElementNS(NS,'rect');
@@ -355,6 +408,8 @@ svg.addEventListener('wheel',function(e){
   VB.w*=f;VB.h*=f;VB.x=px-(px-VB.x)*f;VB.y=py-(py-VB.y)*f;setVB(VB);
 },{passive:false});
 
+document.getElementById('b-rank').onclick=function(){document.getElementById('rank').classList.toggle('open')};
+document.getElementById('rk-x').onclick=function(e){e.stopPropagation();document.getElementById('rank').classList.remove('open')};
 document.getElementById('b-all').onclick=function(){collapsed={};selId=null;render()};
 document.getElementById('b-2').onclick=function(){collapsed={};D.nodes.forEach(function(n){if(n.level==='2'&&n.children.length)collapsed[n.id]=1});selId=null;render()};
 document.getElementById('b-fit').onclick=fitAll;
@@ -377,7 +432,7 @@ document.getElementById('q').addEventListener('input',function(e){
 });
 
 fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  D=j;build();statText();render();checkVer();
+  D=j;build();statText();render();TOTAL=(D.pool&&D.pool.length)||100;buildRank();checkVer();
 }).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
 window.addEventListener('resize',function(){if(LAY)centerOn(null)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render()}});
