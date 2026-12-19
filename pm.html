@@ -120,7 +120,7 @@ main{display:flex;height:calc(100% - 53px)}
   <aside id="drawer"></aside>
 </main>
 <script>
-var DATA_VER='pdg-20261219d',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
+var DATA_VER='pdg-20261219e',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
 var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1;
 var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
 var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
@@ -443,7 +443,7 @@ document.getElementById('q').addEventListener('input',function(e){
 });
 
 fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  D=j;build();statText();render();TOTAL=(D.pool&&D.pool.length)||100;buildRank();checkVer();
+  D=j;TOTAL=(D.pool&&D.pool.length)||100;build();statText();render();buildRank();checkVer();
 }).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
 window.addEventListener('resize',function(){if(LAY)centerOn(null)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render()}});

@@ -41,7 +41,7 @@ for n in d['nodes']:
     if n['tiku']<=0 and kids.get(n['id']) and n['id'] not in ('S','ROOT'):
         n['tiku']=sumup(n['id'])
 d['tikuTotal']=4062
-d['ver']='pdg-20261219d'
+d['ver']='pdg-20261219e'
 json.dump(d,io.open(P,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('bytes',os.path.getsize(P),'nodes',len(d['nodes']))
 print('tiku sum leaves', sum(M.values()))
