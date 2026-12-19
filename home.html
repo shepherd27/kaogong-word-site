@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>考公备考站 · 模块总览</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--warn:#d29922;--ok:#2ea043}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 70px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--sub);font-size:12.5px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+a.card{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 15px;transition:.14s}
+a.card:hover{border-color:var(--acc);transform:translateY(-1px)}
+a.card .t{font-size:15px;font-weight:700;color:var(--fg);display:flex;align-items:center;gap:7px}
+a.card .t em{font-style:normal;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:1px 7px;font-weight:400}
+a.card .d{color:var(--sub);font-size:12.5px;margin-top:6px;line-height:1.6}
+a.card .go{color:var(--acc);font-size:12px;margin-top:9px}
+.now{background:#131922;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-bottom:16px}
+.now .h{font-size:13px;color:var(--sub);margin-bottom:8px}
+.now ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}
+.now a{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(76,141,255,.4)}
+.foot{margin-top:20px;color:var(--sub);font-size:12px;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>考公备考站</h1>
+  <div class="sub">一张卡一个模块，点卡片直接进；每天先看上面的「今天做什么」。</div>
+
+  <div class="now">
+    <div class="h">今天做什么（建议顺序）</div>
+    <ul>
+      <li><b>资料分析 10 篇</b>：<a href="drill.html">drill.html</a> —— 对应 3 天小循环里的“专项两天”。</li>
+      <li><b>常识高危 12 题</b>：<a href="csb.html">csb.html</a> —— 只看 ≤50% 那一段的「词对 → 答案」。</li>
+      <li><b>图谱复盘</b>：<a href="pm.html">pm.html</a> —— 点「集中率」，按占比和正确率找薄弱类。</li>
+      <li><b>错题回看</b>：<a href="weeku.html">weeku.html</a> —— 只改错题，别刷新题。</li>
+    </ul>
+  </div>
+
+  <div class="grid">
+    <a class="card" href="pm.html">
+      <div class="t">类比推理 · 关系图谱 <em>519 题</em></div>
+      <div class="d">横向三列知识树，每类带积累卡与全部题目；顶部「集中率」可看题量分布与占比，支持“我的题量 / 粉笔题库”两套口径。</div>
+      <div class="go">进图谱 →</div>
+    </a>
+    <a class="card" href="csb.html">
+      <div class="t">常识 · 作答对照表 <em>26 题</em></div>
+      <div class="d">按正确率从低到高排，多数题带 ✎ 逐题手写辨析（错项错在哪）。新题入库后自动重排。</div>
+      <div class="go">进对照表 →</div>
+    </a>
+    <a class="card" href="drill.html">
+      <div class="t">资料分析 · 每日 10 篇 <em>每天更新</em></div>
+      <div class="d">10 篇材料、每篇 5 题，带答案与解析。适合当作每天的专项训练量。</div>
+      <div class="go">做今天的 10 篇 →</div>
+    </a>
+    <a class="card" href="index.html">
+      <div class="t">逻辑填空 · 词条检索</div>
+      <div class="d">输入词或近义词组，看词义速览、真题场景卡、搭配统计（12,303 题的语料）。</div>
+      <div class="go">去检索 →</div>
+    </a>
+    <a class="card" href="pd.html">
+      <div class="t">判断推理 · 做题</div>
+      <div class="d">题库练习页，可随机抽题、按考点练；错了会自动进错题收藏。</div>
+      <div class="go">去做题 →</div>
+    </a>
+    <a class="card" href="weeku.html">
+      <div class="t">错题收藏</div>
+      <div class="d">按日期分组查看错题词与辨析，复盘时只改这里面的题。</div>
+      <div class="go">看错题 →</div>
+    </a>
+    <a class="card" href="stats.html">
+      <div class="t">学习统计 · 打卡</div>
+      <div class="d">做题量、正确率、连续天数；用来判断这周是不是真的推进了。</div>
+      <div class="go">看统计 →</div>
+    </a>
+    <a class="card" href="changshi.html">
+      <div class="t">常识积累（知识点版）</div>
+      <div class="d">比答案表更厚一层的知识点说明，考前查漏用。</div>
+      <div class="go">进常识积累 →</div>
+    </a>
+  </div>
+
+  <div class="foot">
+    网址直接从根路径进：shepherd27.github.io/kaogong-word-site/ （即本页的上层入口 index.html，页顶也有同一条导航条）。<br>
+    页面有旧版本时按 Ctrl + F5 强制刷新；数据版本见各页底部。
+  </div>
+</div>
+</body>
+</html>
