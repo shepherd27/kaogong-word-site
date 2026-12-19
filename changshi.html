@@ -44,7 +44,16 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
  .c.n .nk{font-size:13px}
  .c.n .nd{font-size:12px}
 }
-</style></head><body>
+</style><style id="ux-polish">
+html{scroll-behavior:smooth}
+body{animation:uxin .26s ease both}
+@keyframes uxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mod,.card,.k,.tile{transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .18s,box-shadow .18s}
+button,a.btn,.chip{transition:border-color .16s,background .16s,color .16s,transform .12s}
+button:active,a.btn:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head><body>
 <div class="wrap">
   <div class="hd"><h1>类比里的常识 · 对照表</h1><span><a href="csb.html" style="color:#e0a34a">作答对照表</a><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
   <div class="sub" id="sub">读取中…</div>

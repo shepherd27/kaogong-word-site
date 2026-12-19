@@ -47,7 +47,16 @@ body{margin:0;background:#0e1116;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
 .wl{margin-top:8px}
 .wcard{border:1px solid #3a2a2a;background:#1a1214;border-radius:10px;padding:9px 11px;margin-bottom:8px;font-size:13.5px}
 @media(max-width:560px){.pair{font-size:18px}.wrap{padding:14px 12px 70px}}
-</style></head><body>
+</style><style id="ux-polish">
+html{scroll-behavior:smooth}
+body{animation:uxin .26s ease both}
+@keyframes uxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mod,.card,.k,.tile{transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .18s,box-shadow .18s}
+button,a.btn,.chip{transition:border-color .16s,background .16s,color .16s,transform .12s}
+button:active,a.btn:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head><body>
 <div class="wrap">
   <div class="hd"><h1>判断推理 · 类比推理</h1><span><a href="pm.html">关系图谱</a><a href="index.html" style="margin-left:12px">← 主页</a></span></div>
   <div class="tabs" id="tabs"></div>

@@ -24,6 +24,15 @@ a.card .go{color:var(--acc);font-size:12px;margin-top:9px}
 .now a{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(76,141,255,.4)}
 .foot{margin-top:20px;color:var(--sub);font-size:12px;line-height:1.9}
 </style>
+<style id="ux-polish">
+html{scroll-behavior:smooth}
+body{animation:uxin .26s ease both}
+@keyframes uxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mod,.card,.k,.tile{transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .18s,box-shadow .18s}
+button,a.btn,.chip{transition:border-color .16s,background .16s,color .16s,transform .12s}
+button:active,a.btn:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <div class="wrap">

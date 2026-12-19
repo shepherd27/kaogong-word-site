@@ -26,10 +26,19 @@ main{display:flex;height:calc(100% - 53px)}
 .legend .d{border-style:dashed;border-color:#6a7a95;background:transparent}
 #drawer{width:0;overflow:hidden;border-left:1px solid #1c2430;background:#0f141b;transition:width .18s ease;flex:0 0 auto}
 #drawer.open{width:434px;overflow-y:auto}
+#drawer.open>.dw{animation:dwin .24s cubic-bezier(.2,.7,.3,1) both}
+@keyframes dwin{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+#toast{position:absolute;left:50%;transform:translate(-50%,10px);bottom:22px;background:#1b232f;border:1px solid #2e3c50;border-radius:10px;padding:8px 12px;font-size:12.5px;color:#dfe4ec;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:30}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast a{color:#8ea6ff;margin-left:10px;text-decoration:none}
 .dw{padding:16px 18px 60px}
 .dw .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .dw h2{font-size:17px;margin:0;font-weight:600}
 .dw .x{border:0;background:transparent;color:#7d8899;font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
+.dw .x.bk{font-size:16px;margin-right:8px;color:#8ea6ff}
+.dw .x.bk:hover{color:#cfe0ff}
+.dw .top{display:flex;align-items:flex-start;gap:0}
+.dw .top h2{flex:1}
 .crumb{font-size:12px;color:#7d8899;margin:7px 0 12px;line-height:1.8}
 .crumb span{color:#5f6a7a}
 .crumb b{color:#a9b4c4;font-weight:500}
@@ -103,7 +112,16 @@ main{display:flex;height:calc(100% - 53px)}
 .dw .dnv{display:flex;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #222c38;font-size:12px;color:#7d8899}
 .dw .dnv a{color:#8ea6ff;text-decoration:none;border:1px solid #2a3a55;border-radius:7px;padding:3px 9px}
 .dw .dnv .pos{margin-left:auto;color:#55606f}
-</style></head><body>
+</style><style id="ux-polish">
+html{scroll-behavior:smooth}
+body{animation:uxin .26s ease both}
+@keyframes uxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.mod,.card,.k,.tile{transition:transform .18s cubic-bezier(.2,.7,.3,1),border-color .18s,box-shadow .18s}
+button,a.btn,.chip{transition:border-color .16s,background .16s,color .16s,transform .12s}
+button:active,a.btn:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head><body>
 <div class="bar">
   <h1>类比推理 · 关系图谱</h1>
   <span class="stat" id="stat">读取中…</span>
@@ -120,6 +138,7 @@ main{display:flex;height:calc(100% - 53px)}
   <div id="map">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　键盘 ↑↓ 换节点、←→ 父子、Enter 打开、空格折叠、/ 搜索　<span id="dver" style="color:#4c5768"></span></div>
+    <div id="toast"></div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
     <div id="rank"><div class="rh"><b>考点集中率</b><span id="rk-sub"></span><a id="rk-x" href="javascript:;">×</a></div>
     <div class="rmode"><a class="chip on" id="m-mine">我的题量</a><a class="chip" id="m-bank">粉笔题库</a><a class="chip" id="m-todo">只看待复习</a></div><div id="rk-body"></div></div>
@@ -130,6 +149,21 @@ main{display:flex;height:calc(100% - 53px)}
 var DATA_VER='pdg-20261219e',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
 var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1,RKFILT=false;
 var MS={};try{MS=JSON.parse(localStorage.getItem('pd_mastery')||'{}')}catch(e){MS={}}
+var VSTACK=[];
+function toast(msg,act){
+  var t=document.getElementById('toast');if(!t)return;
+  t.innerHTML=msg+(act?'<a href="javascript:;" id="tundo">'+act+'</a>':'');
+  t.classList.add('on');
+  var un=document.getElementById('tundo');
+  if(un)un.onclick=function(){t.classList.remove('on');if(window.__undo)window.__undo()};
+  clearTimeout(window.__tt);window.__tt=setTimeout(function(){t.classList.remove('on')},3800);
+}
+function pushView(id){VSTACK.push(id);if(VSTACK.length>12)VSTACK.shift()}
+function popView(){
+  var id=VSTACK.pop(),top=VSTACK[VSTACK.length-1];
+  if(top&&NODES[top]){selId=top;render();showDrawer(NODES[top],true);return true}
+  selId=null;drawer.classList.remove('open');render();setTimeout(function(){if(LAY)centerOn(null)},200);return false;
+}
 function isOk(id){return MS[id]===1}
 function setOk(id,v){if(v)MS[id]=1;else delete MS[id];try{localStorage.setItem('pd_mastery',JSON.stringify(MS))}catch(e){}}
 function okCount(){return Object.keys(MS).length}
@@ -314,6 +348,20 @@ function bbox(){
   return {x:x0-40,y:y0-78,w:x1-x0+80,h:y1-y0+128};
 }
 function setVB(b){VB=b;SC=(svg.clientWidth||1000)/b.w;svg.setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h)}
+var ANIM=null,ANIMN=0;
+function tweenVB(t,dur){
+  dur=dur||240;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches){setVB(t);return}
+  var s0={x:VB.x,y:VB.y,w:VB.w,h:VB.h},t0=performance.now(),my=++ANIMN;
+  if(ANIM)cancelAnimationFrame(ANIM);
+  function step(now){
+    if(my!==ANIMN)return;
+    var p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,3);
+    setVB({x:s0.x+(t.x-s0.x)*e,y:s0.y+(t.y-s0.y)*e,w:s0.w+(t.w-s0.w)*e,h:s0.h+(t.h-s0.h)*e});
+    if(p<1)ANIM=requestAnimationFrame(step);
+  }
+  ANIM=requestAnimationFrame(step);
+}
 function aspect(){var w=svg.clientWidth||1000,h=svg.clientHeight||700;return w/h||1.5}
 // 按宽度铺满（文字大小保持可读），纵向以目标节点居中
 function centerOn(o){
@@ -324,7 +372,7 @@ function centerOn(o){
   var x=(vw>=b.w)?b.x-8:b.x-(vw-b.w)/2;
   var y=(o?o.y:b.y+b.h/2)-vh/2;
   if(b.h>vh) y=Math.max(b.y+b.h-vh-10,Math.min(b.y-10,y));
-  setVB({x:x,y:y,w:vw,h:vh});
+  tweenVB({x:x,y:y,w:vw,h:vh},260);
 }
 function focusNode(o,s){
   s=s||0.95;
@@ -332,22 +380,23 @@ function focusNode(o,s){
   var vw=sw/s,vh=sh/s,b=bbox();
   var x=(vw>=b.w)?(b.x-(vw-b.w)/2):Math.max(b.x-24,Math.min(b.x+b.w-vw+24,o.x-vw/2));
   var y=(vh>=b.h)?(b.y-(vh-b.h)/2):Math.max(b.y-24,Math.min(b.y+b.h-vh+24,o.y-vh/2));
-  setVB({x:x,y:y,w:vw,h:vh});
+  tweenVB({x:x,y:y,w:vw,h:vh},300);
 }
 function fitAll(){
   var b=bbox(),ar=(svg.clientWidth||1000)/(svg.clientHeight||700),w=b.w,h=b.h;
   if(w/h>ar){h=w/ar}else{w=h*ar}
-  setVB({x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w:w,h:h});
+  tweenVB({x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w:w,h:h},320);
 }
 function onNode(n){
-  selId=n.id;render();showDrawer(n);
+  if(selId===n.id){return}
+  selId=n.id;render();showDrawer(n,true);pushView(n.id);
   var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o);
 }
 function toggle(n){collapsed[n.id]=collapsed[n.id]?0:1;render()}
-function showDrawer(n){
+function showDrawer(n,noPush){
   var p=pathOf(n).slice(1);
   var crumbTxt=p.map(function(x){return '<b>'+esc(x.name)+'</b>'}).join('<span> › </span>');
-  var h='<div class="dw"><div class="top"><h2>'+esc(n.name)+'</h2><button class="x" id="bx">×</button></div>';
+  var h='<div class="dw"><div class="top"><button class="x bk" id="bk" title="返回上一步">←</button><h2>'+esc(n.name)+'</h2><button class="x" id="bx">×</button></div>';
   h+='<div class="crumb">'+crumbTxt+'</div>';
   if(n.count===0)h+='<div class="k">题库里这一类还是空白 —— 考场上遇到，先按下面这句话判。</div>';
   h+='<div class="desc">'+esc(n.desc||'')+'</div>';
@@ -409,7 +458,14 @@ function showDrawer(n){
     };
   }
   var mok=document.getElementById('mok');
-  if(mok)mok.onclick=function(){setOk(n.id,!isOk(n.id));render();buildRank();showDrawer(n)};
+  if(mok)mok.onclick=function(){
+    var was=isOk(n.id);
+    setOk(n.id,!was);render();buildRank();showDrawer(n,true);
+    if(!was){window.__undo=function(){setOk(n.id,false);render();buildRank();showDrawer(n,true)};
+      toast('已把「'+esc(n.name)+'」标记为已掌握','撤销')}
+    else{window.__undo=function(){setOk(n.id,true);render();buildRank();showDrawer(n,true)};
+      toast('已撤销「'+esc(n.name)+'」的掌握标记','再标回')}
+  };
   var pv=document.getElementById('pv'),nx=document.getElementById('nx');
   if(pos>=0){
     var jump=function(k){var t=ord[(pos+k+ord.length)%ord.length];if(!t)return;var a=t.parentNode;while(a){if(collapsed[a.id])collapsed[a.id]=0;a=a.parentNode}selId=t.id;render();showDrawer(t);
@@ -417,7 +473,9 @@ function showDrawer(n){
     if(pv)pv.onclick=function(){jump(-1)};
     if(nx)nx.onclick=function(){jump(1)};
   }
-  document.getElementById('bx').onclick=function(){drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},220)};
+  var bk=document.getElementById('bk');
+  if(bk)bk.onclick=function(){if(!popView()){drawer.classList.remove('open');selId=null;render()}};
+  document.getElementById('bx').onclick=function(){VSTACK.length=0;drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},200)};
 }
 
 function checkVer(){
@@ -441,7 +499,7 @@ function statText(extra){
 var drag=false,lx=0,ly=0;
 map.addEventListener('pointerdown',function(e){
   if(e.target.closest&&e.target.closest('.node'))return;
-  drag=true;map.classList.add('drag');lx=e.clientX;ly=e.clientY;
+  drag=true;ANIMN++;map.classList.add('drag');lx=e.clientX;ly=e.clientY;
 });
 window.addEventListener('pointerup',function(){drag=false;map.classList.remove('drag')});
 window.addEventListener('pointermove',function(e){
@@ -453,7 +511,7 @@ svg.addEventListener('wheel',function(e){
   e.preventDefault();
   var rc=svg.getBoundingClientRect();
   var px=VB.x+(e.clientX-rc.left)/rc.width*VB.w, py=VB.y+(e.clientY-rc.top)/rc.height*VB.h;
-  var f=e.deltaY>0?1.13:0.885;
+  ANIMN++;var f=e.deltaY>0?1.13:0.885;
   VB.w*=f;VB.h*=f;VB.x=px-(px-VB.x)*f;VB.y=py-(py-VB.y)*f;setVB(VB);
 },{passive:false});
 
@@ -488,14 +546,15 @@ fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){re
 }).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
 window.addEventListener('resize',function(){if(LAY)centerOn(null)});
 document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render();return}
+  if(e.key==='Escape'){if(!popView()){drawer.classList.remove('open');selId=null;render()}return}
+  if(e.key==='Backspace'&&drawer.classList.contains('open')){e.preventDefault();if(!popView()){drawer.classList.remove('open');selId=null;render()}return}
   var inq=(e.target&&e.target.id==='q');
   if(inq&&e.key!=='Escape')return;
   if(!LAY)return;
   if(e.key==='/'&&!inq){e.preventDefault();document.getElementById('q').focus();return}
   var arr=LAY.nodes.map(function(o){return o.n}),cur=selId?arr.map(function(n){return n.id}).indexOf(selId):-1;
-  if(cur<0&&e.key!=='Enter'){cur=0;selId=arr[0].id;render();return}
-  var go=function(n){if(!n)return;selId=n.id;render();showDrawer(n);var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o)};
+  if(cur<0&&e.key!=='Enter'){cur=0;selId=arr[0].id;VSTACK.push(arr[0].id);render();showDrawer(arr[0],true);return}
+  var go=function(n){if(!n)return;if(selId===n.id)return;selId=n.id;render();showDrawer(n,true);pushView(n.id);var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o)};
   var n=arr[cur];
   if(e.key==='ArrowDown'){e.preventDefault();go(arr[Math.min(arr.length-1,cur+1)])}
   else if(e.key==='ArrowUp'){e.preventDefault();go(arr[Math.max(0,cur-1)])}
