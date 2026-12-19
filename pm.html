@@ -96,6 +96,13 @@ main{display:flex;height:calc(100% - 53px)}
 .rr .rp{width:30px;font-size:11px;color:#8ea6ff;text-align:right}
 .rr.top1 .rb i{background:#ffcf7a}
 @media(max-width:820px){#drawer.open{position:fixed;right:0;top:53px;bottom:0;width:100%;z-index:20;border-left:0}}
+.node.okd rect:not(.tz){stroke:#58c39a;stroke-opacity:.95}
+.node .okdot{fill:#58c39a}
+.dw .mbtn{display:inline-block;margin:10px 8px 0 0;font-size:12px;border:1px solid #2a3a55;border-radius:8px;padding:5px 10px;color:#9fb0c6;cursor:pointer;background:#131a24;user-select:none}
+.dw .mbtn.on{color:#7fe3b5;border-color:#2f5d4a;background:#12241d}
+.dw .dnv{display:flex;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #222c38;font-size:12px;color:#7d8899}
+.dw .dnv a{color:#8ea6ff;text-decoration:none;border:1px solid #2a3a55;border-radius:7px;padding:3px 9px}
+.dw .dnv .pos{margin-left:auto;color:#55606f}
 </style></head><body>
 <div class="bar">
   <h1>类比推理 · 关系图谱</h1>
@@ -112,16 +119,20 @@ main{display:flex;height:calc(100% - 53px)}
 <main>
   <div id="map">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　<span id="dver" style="color:#4c5768"></span></div>
+    <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　键盘 ↑↓ 换节点、←→ 父子、Enter 打开、空格折叠、/ 搜索　<span id="dver" style="color:#4c5768"></span></div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
     <div id="rank"><div class="rh"><b>考点集中率</b><span id="rk-sub"></span><a id="rk-x" href="javascript:;">×</a></div>
-    <div class="rmode"><a class="chip on" id="m-mine">我的题量</a><a class="chip" id="m-bank">粉笔题库</a></div><div id="rk-body"></div></div>
+    <div class="rmode"><a class="chip on" id="m-mine">我的题量</a><a class="chip" id="m-bank">粉笔题库</a><a class="chip" id="m-todo">只看待复习</a></div><div id="rk-body"></div></div>
   </div>
   <aside id="drawer"></aside>
 </main>
 <script>
 var DATA_VER='pdg-20261219e',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
-var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1;
+var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1,RKFILT=false;
+var MS={};try{MS=JSON.parse(localStorage.getItem('pd_mastery')||'{}')}catch(e){MS={}}
+function isOk(id){return MS[id]===1}
+function setOk(id,v){if(v)MS[id]=1;else delete MS[id];try{localStorage.setItem('pd_mastery',JSON.stringify(MS))}catch(e){}}
+function okCount(){return Object.keys(MS).length}
 var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
 var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
 
@@ -180,16 +191,23 @@ function layout(){
 function pathOf(n){var a=[],p=n;while(p){a.unshift(p);p=p.parentNode}return a}
 
 function hex2rgb(h){h=(h||'#5b8cff').replace('#','');return parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)}
+function navList(){
+  var out=[];(function walk(n){n.children.forEach(function(c){out.push(c);walk(c)})})(ROOT);return out;
+}
 function leavesRank(){
   return D.nodes.filter(function(n){return (n.level==='3'||!n.children.length)&&vOf(n)>0})
     .sort(function(a,b){return vOf(b)-vOf(a)});
 }
 function buildRank(){
-  var ls=leavesRank(),tot=ls.reduce(function(a,b){return a+vOf(b)},0);
+  var ls=leavesRank();
+  if(RKFILT)ls=ls.filter(function(n){return !isOk(n.id)});
+  var tot=ls.reduce(function(a,b){return a+vOf(b)},0);
   var cum=0,top=0;
   for(var i=0;i<ls.length;i++){if(cum+vOf(ls[i])<=tot*0.5){cum+=vOf(ls[i]);top=i+1}else break}
   if(top===0&&ls.length){top=1;cum=vOf(ls[0])}
-  document.getElementById('rk-sub').textContent='前 '+top+' 类占 '+Math.round(cum/(tot||1)*100)+'% · 共 '+ls.length+' 类 · '+(MODE==='bank'?'题库口径':'我的题量');
+  document.getElementById('rk-sub').textContent='前 '+top+' 类占 '+Math.round(cum/(tot||1)*100)+'% · 共 '+ls.length+' 类 · '+(MODE==='bank'?'题库口径':'我的题量')+(RKFILT?' · 只看待复习':'')+' · 已掌握 '+okCount();
+  var td=document.getElementById('m-todo');
+  if(td){td.textContent='待复习 '+(leavesRank().filter(function(n){return !isOk(n.id)}).length);td.className='chip'+(RKFILT?' on':'')}
   var h='';
   ls.forEach(function(n,i){
     var w=Math.max(2,Math.round(vOf(n)/vOf(ls[0])*100));
@@ -241,7 +259,7 @@ function render(){
   LAY.nodes.forEach(function(o){
     var n=o.n,w=boxW(n),h=boxH(n);
     var grp=document.createElementNS(NS,'g');
-    grp.setAttribute('class','node'+(n.level==='1'?' l1':'')+(n.count===0&&n.id!=='ROOT'?' gap':'')+(selId===n.id?' sel':'')+(hits[n.id]?' hit':(searching?' dim':'')));
+    grp.setAttribute('class','node'+(isOk(n.id)&&n.id!=='ROOT'?' okd':'')+(n.level==='1'?' l1':'')+(n.count===0&&n.id!=='ROOT'?' gap':'')+(selId===n.id?' sel':'')+(hits[n.id]?' hit':(searching?' dim':'')));
     grp.setAttribute('transform','translate('+o.x+','+o.y+')');
     var r=document.createElementNS(NS,'rect');
     r.setAttribute('x',-w/2);r.setAttribute('y',-h/2);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',n.id==='ROOT'?24:10);
@@ -263,6 +281,12 @@ function render(){
       pb.setAttribute('x',-w/2+8);pb.setAttribute('y',h/2-3.5);pb.setAttribute('width',pw);pb.setAttribute('height',2.5);
       pb.setAttribute('rx',1.5);pb.setAttribute('fill',colorOf(n));pb.setAttribute('opacity','.85');
       grp.appendChild(pb);
+    }
+    if(isOk(n.id)&&n.id!=='ROOT'){
+      var dt=document.createElementNS(NS,'circle');
+      dt.setAttribute('class','okdot');dt.setAttribute('r','3.2');
+      dt.setAttribute('cx',-w/2+6.5);dt.setAttribute('cy',-h/2+7.5);
+      grp.appendChild(dt);
     }
     var tx=document.createElementNS(NS,'text');tx.setAttribute('class','nm');
     tx.setAttribute('x',-w/2+12);tx.setAttribute('y',5);tx.textContent=n.name;grp.appendChild(tx);
@@ -365,7 +389,13 @@ function showDrawer(n){
       : (n.count>0?('题库里有 '+n.count+' 题，但这版数据没带上例题。点顶部「题库数据」后的刷新，或直接 Ctrl+F5 强刷一次。'):
     (n.tiku?('粉笔题库里这一类共 <b>'+n.tiku+'</b> 题，你还没做过，所以没有例题；做过一题就会自动挂上来。'):'题库里也没有这一类，补题时优先补这里。')))+'</div>';
   }
-  h+='<a class="go" href="pd.html">去做这一类题 →</a></div>';
+  var ord=navList(),pos=ord.map(function(x){return x.id}).indexOf(n.id);
+  h+='<div class="mbtns"><a class="mbtn'+(isOk(n.id)?' on':'')+'" id="mok">'+(isOk(n.id)?'✓ 已掌握（点撤销）':'标记这一类已掌握')+'</a></div>';
+  h+='<a class="go" href="pd.html">去做这一类题 →</a>';
+  if(pos>=0){
+    h+='<div class="dnv"><a href="javascript:;" id="pv">‹ 上一类</a><a href="javascript:;" id="nx">下一类 ›</a><span class="pos">'+esc(n.name)+' · 第 '+(pos+1)+' / '+ord.length+' 个节点</span></div>';
+  }
+  h+='</div>';
   drawer.innerHTML=h;drawer.classList.add('open');
   var oo=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];
   setTimeout(function(){if(oo)focusNode(oo,Math.max(SC,0.72))},230);
@@ -377,6 +407,15 @@ function showDrawer(n){
       drawer.querySelectorAll('.q').forEach(function(el){el.classList.toggle('hq',!exp&&(+el.dataset.i>=3))});
       mq.textContent=exp?('收起，只看前 3 道 ↑'):('展开其余 '+(s.length-3)+' 道 ↓');
     };
+  }
+  var mok=document.getElementById('mok');
+  if(mok)mok.onclick=function(){setOk(n.id,!isOk(n.id));render();buildRank();showDrawer(n)};
+  var pv=document.getElementById('pv'),nx=document.getElementById('nx');
+  if(pos>=0){
+    var jump=function(k){var t=ord[(pos+k+ord.length)%ord.length];if(!t)return;var a=t.parentNode;while(a){if(collapsed[a.id])collapsed[a.id]=0;a=a.parentNode}selId=t.id;render();showDrawer(t);
+      var o2=LAY.nodes.filter(function(q){return q.n.id===t.id})[0];if(o2)focusNode(o2)};
+    if(pv)pv.onclick=function(){jump(-1)};
+    if(nx)nx.onclick=function(){jump(1)};
   }
   document.getElementById('bx').onclick=function(){drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},220)};
 }
@@ -420,6 +459,7 @@ svg.addEventListener('wheel',function(e){
 
 document.getElementById('m-mine').onclick=function(){if(MODE==='mine')return;MODE='mine';document.getElementById('m-mine').classList.add('on');document.getElementById('m-bank').classList.remove('on');render();buildRank();statText()};
 document.getElementById('m-bank').onclick=function(){if(MODE==='bank')return;MODE='bank';document.getElementById('m-bank').classList.add('on');document.getElementById('m-mine').classList.remove('on');render();buildRank();statText()};
+document.getElementById('m-todo').onclick=function(){RKFILT=!RKFILT;buildRank()};
 document.getElementById('b-rank').onclick=function(){document.getElementById('rank').classList.toggle('open')};
 document.getElementById('rk-x').onclick=function(e){e.stopPropagation();document.getElementById('rank').classList.remove('open')};
 document.getElementById('b-all').onclick=function(){collapsed={};selId=null;render()};
@@ -447,5 +487,21 @@ fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){re
   D=j;TOTAL=(D.pool&&D.pool.length)||100;build();statText();render();buildRank();checkVer();
 }).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
 window.addEventListener('resize',function(){if(LAY)centerOn(null)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render()}});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render();return}
+  var inq=(e.target&&e.target.id==='q');
+  if(inq&&e.key!=='Escape')return;
+  if(!LAY)return;
+  if(e.key==='/'&&!inq){e.preventDefault();document.getElementById('q').focus();return}
+  var arr=LAY.nodes.map(function(o){return o.n}),cur=selId?arr.map(function(n){return n.id}).indexOf(selId):-1;
+  if(cur<0&&e.key!=='Enter'){cur=0;selId=arr[0].id;render();return}
+  var go=function(n){if(!n)return;selId=n.id;render();showDrawer(n);var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o)};
+  var n=arr[cur];
+  if(e.key==='ArrowDown'){e.preventDefault();go(arr[Math.min(arr.length-1,cur+1)])}
+  else if(e.key==='ArrowUp'){e.preventDefault();go(arr[Math.max(0,cur-1)])}
+  else if(e.key==='ArrowRight'){e.preventDefault();if(n.children&&n.children.length){if(collapsed[n.id]){collapsed[n.id]=0;render()}go(n.children[0])}}
+  else if(e.key==='ArrowLeft'){e.preventDefault();if(n.parentNode)go(n.parentNode)}
+  else if(e.key==='Enter'){e.preventDefault();go(n)}
+  else if(e.key===' '){e.preventDefault();if(n.children&&n.children.length){toggle(n);setTimeout(function(){var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o)},200)}}
+});
 </script></body></html>
