@@ -40,6 +40,7 @@ main{display:flex;height:calc(100% - 53px)}
 .chip.warn{border-color:#4a3d22;color:#d9b26b;background:#1b1710}
 .sec{font-size:12px;color:#7d8899;margin:18px 0 8px;letter-spacing:.4px}
 .q{border:1px solid #202a36;border-radius:10px;background:#111721;padding:11px 12px;margin-bottom:10px}
+.q .of{font-size:11px;color:#6b7584;margin-bottom:5px}
 .q .p{font-size:13.5px;color:#e6ecf5;margin-bottom:6px;line-height:1.7}
 .q .o{font-size:12.5px;color:#8b95a5;line-height:1.95}
 .q .o .a{color:#7ee0b3;font-weight:600}
@@ -50,14 +51,14 @@ main{display:flex;height:calc(100% - 53px)}
 .dw .go{display:inline-block;margin-top:12px;font-size:12.5px;color:#8ea6ff;text-decoration:none;border:1px solid #2a3a55;border-radius:8px;padding:6px 11px}
 .node{cursor:pointer}
 .node rect{transition:fill .12s}
-.node:hover rect{fill:#192231}
+.node:hover rect:not(.tz){fill:#192231}
 .node text{pointer-events:none;user-select:none}
 .node .nm{fill:#eef2f8;font-size:14px}
 .node.l1 .nm{font-size:15px;font-weight:600}
 .node.gap .nm{fill:#7b8695}
 .node .ct{fill:#6e7a8b;font-size:11px}
-.node.sel rect{fill:#1b2740}
-.node.hit rect{stroke:#ffcf7a;stroke-width:2.2;fill:#221d13}
+.node.sel rect:not(.tz){fill:#1b2740}
+.node.hit rect:not(.tz){stroke:#ffcf7a;stroke-width:2.2;fill:#221d13}
 .node.dim{opacity:.28}
 .guide{stroke:#1b2431;stroke-width:1;stroke-dasharray:2 10;fill:none}
 .dh{fill:#4c5768;font-size:11.5px}
@@ -77,14 +78,14 @@ main{display:flex;height:calc(100% - 53px)}
 <main>
   <div id="map">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="tip">点<b>节点</b>展开 / 收起下一层　点<b>叶子</b>看例题　拖拽平移、滚轮缩放</div>
+    <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放</div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
   </div>
   <aside id="drawer"></aside>
 </main>
 <script>
 var D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
-var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700};
+var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1;
 var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
 var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
 
@@ -193,6 +194,13 @@ function render(){
     var ct=document.createElementNS(NS,'text');ct.setAttribute('class','ct');
     ct.setAttribute('x',w/2-11);ct.setAttribute('text-anchor','end');ct.setAttribute('y',4.5);
     ct.textContent=tailOf(n);grp.appendChild(ct);
+    if(n.children.length){
+      var tz=document.createElementNS(NS,'rect');
+      tz.setAttribute('x',w/2-30);tz.setAttribute('y',-h/2);tz.setAttribute('width',30);tz.setAttribute('height',h);
+      tz.setAttribute('class','tz');tz.setAttribute('fill','none');tz.setAttribute('fill-opacity','0');tz.setAttribute('style','cursor:pointer');
+      tz.addEventListener('click',function(ev){ev.stopPropagation();toggle(n)});
+      grp.appendChild(tz);
+    }
     grp.addEventListener('click',function(ev){ev.stopPropagation();onNode(n)});
     g.appendChild(grp);
   });
@@ -206,7 +214,7 @@ function bbox(){
     x0=Math.min(x0,o.x-w);y0=Math.min(y0,o.y-h);x1=Math.max(x1,o.x+w);y1=Math.max(y1,o.y+h)});
   return {x:x0-40,y:y0-78,w:x1-x0+80,h:y1-y0+128};
 }
-function setVB(b){VB=b;svg.setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h)}
+function setVB(b){VB=b;SC=(svg.clientWidth||1000)/b.w;svg.setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h)}
 function aspect(){var w=svg.clientWidth||1000,h=svg.clientHeight||700;return w/h||1.5}
 // 按宽度铺满（文字大小保持可读），纵向以目标节点居中
 function centerOn(o){
@@ -231,11 +239,10 @@ function fitAll(){
   setVB({x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w:w,h:h});
 }
 function onNode(n){
-  if(n.id!=='ROOT'&&n.children.length){collapsed[n.id]=collapsed[n.id]?0:1;selId=n.id;render();showDrawer(n);
-    var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o);return}
   selId=n.id;render();showDrawer(n);
-  var o2=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o2)focusNode(o2);
+  var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o);
 }
+function toggle(n){collapsed[n.id]=collapsed[n.id]?0:1;render()}
 function showDrawer(n){
   var p=pathOf(n).slice(1);
   var crumbTxt=p.map(function(x){return '<b>'+esc(x.name)+'</b>'}).join('<span> › </span>');
@@ -249,9 +256,9 @@ function showDrawer(n){
   h+='</div>';
   var s=n.samples||[];
   if(s.length){
-    h+='<div class="sec">典型题 · 题库里就是这么判的</div>';
+    h+='<div class="sec">'+(n.children.length?'本支代表性题 · 取自下级细分':'典型题 · 题库里就是这么判的')+'</div>';
     s.forEach(function(q){
-      h+='<div class="q"><div class="p">'+esc(q.pair)+'</div><div class="o">';
+      h+='<div class="q">'+(q.of?'<div class="of">'+esc(q.of)+'</div>':'')+'<div class="p">'+esc(q.pair)+'</div><div class="o">';
       (q.opts||[]).forEach(function(o){
         var lab=String(o).slice(0,1);
         h+='<div'+(String(q.ans||'').indexOf(lab)===0?' class="a"':'')+'>'+esc(o)+'</div>';
@@ -267,6 +274,8 @@ function showDrawer(n){
   }
   h+='<a class="go" href="pd.html">去做这一类题 →</a></div>';
   drawer.innerHTML=h;drawer.classList.add('open');
+  var oo=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];
+  setTimeout(function(){if(oo)focusNode(oo,Math.max(SC,0.72))},230);
   document.getElementById('bx').onclick=function(){drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},220)};
 }
 
