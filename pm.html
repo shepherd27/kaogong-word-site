@@ -329,6 +329,7 @@ function showDrawer(n){
   h+='<div class="desc">'+esc(n.desc||'')+'</div>';
   h+='<div class="meta"><span class="chip">题库 '+n.count+' 题</span>';
   if(n.gap)h+='<span class="chip warn">'+esc(n.gap)+'</span>';
+  if(n.id==='L5j')h+='<a class="chip live" href="csb.html" target="_blank">这本最易错 · 打开作答对照表 →</a>';
   if(n.children.length)h+='<span class="chip">'+(collapsed[n.id]?'已收起':'已展开')+' · '+n.children.length+' 支</span>';
   h+='</div>';
   if(n.acc&&n.acc.rules&&n.acc.rules.length&&n.count>0){
