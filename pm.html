@@ -81,6 +81,9 @@ main{display:flex;height:calc(100% - 53px)}
 #rank .rh{display:flex;align-items:baseline;gap:8px;padding:10px 12px 8px;border-bottom:1px solid #1c2836}
 #rank .rh b{font-size:12.5px;color:#cfd8e6;letter-spacing:.4px}
 #rank .rh span{font-size:11px;color:#6d7787;flex:1}
+#rank .rmode{display:flex;gap:6px;padding:0 12px 8px}
+#rank .chip{font-size:11.5px;color:#7d8899;border:1px solid #253241;border-radius:999px;padding:2px 9px;text-decoration:none}
+#rank .chip.on{color:#cfd8e6;border-color:#3b4d66;background:#16202e}
 #rank .rh a{color:#6d7787;text-decoration:none;font-size:14px;padding:0 2px}
 #rk-body{overflow:auto;padding:6px 8px 10px}
 .rr{display:flex;align-items:center;gap:7px;padding:4px 4px;border-radius:6px;cursor:pointer}
@@ -111,12 +114,13 @@ main{display:flex;height:calc(100% - 53px)}
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
     <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　<span id="dver" style="color:#4c5768"></span></div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
-    <div id="rank"><div class="rh"><b>考点集中率</b><span id="rk-sub"></span><a id="rk-x" href="javascript:;">×</a></div><div id="rk-body"></div></div>
+    <div id="rank"><div class="rh"><b>考点集中率</b><span id="rk-sub"></span><a id="rk-x" href="javascript:;">×</a></div>
+    <div class="rmode"><a class="chip on" id="m-mine">我的题量</a><a class="chip" id="m-bank">粉笔题库</a></div><div id="rk-body"></div></div>
   </div>
   <aside id="drawer"></aside>
 </main>
 <script>
-var DATA_VER='pdg-20261219c',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
+var DATA_VER='pdg-20261219d',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
 var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1;
 var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
 var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
@@ -126,12 +130,16 @@ function cw(s,f){f=f||14;var n=0;for(var i=0;i<s.length;i++){n+=s.charCodeAt(i)<
 function colorOf(n){var p=n;while(p.parentNode)p=p.parentNode;return COL[p.id]||'#5b8cff'}
 function kids(n){return (n.id==='ROOT'||!collapsed[n.id])?n.children:[]}
 function countAll(n){var s=0;n.children.forEach(function(c){s+=1+countAll(c)});return s}
-var TOTAL=100;
-function pctOf(n){return TOTAL?n.count/TOTAL:0}
+var TOTAL=100,MODE='mine';
+function bt(){return (D&&D.tikuTotal)||4062}
+function vOf(n){if(MODE==='bank'){if(n.id===ROOT.id)return bt();return (n.tiku>0?n.tiku:n.count)||0}return n.count||0}
+function pctOf(n){var t=MODE==='bank'?bt():TOTAL;return t?(vOf(n)/t):0}
+function vmax(){var m=1;D.nodes.forEach(function(n){if(n.id!=='ROOT')m=Math.max(m,vOf(n))});return m}
 function tailOf(n){
-  if(!n.count)return '空白';
+  var v=vOf(n);
+  if(!v)return n.tiku?('库'+n.tiku):'空白';
   var p=Math.round(pctOf(n)*100);
-  return n.count+'题 '+(p>=1?p+'%':'<1%')+(n.children.length?(collapsed[n.id]?' ▸':' ▾'):'');
+  return v+'题 '+(p>=1?p+'%':'<1%')+(n.children.length?(collapsed[n.id]?' ▸':' ▾'):'');
 }
 function boxW(n){
   var f=n.level==='1'?15:14;
@@ -173,20 +181,20 @@ function pathOf(n){var a=[],p=n;while(p){a.unshift(p);p=p.parentNode}return a}
 
 function hex2rgb(h){h=(h||'#5b8cff').replace('#','');return parseInt(h.substr(0,2),16)+','+parseInt(h.substr(2,2),16)+','+parseInt(h.substr(4,2),16)}
 function leavesRank(){
-  return D.nodes.filter(function(n){return (n.level==='3'||!n.children.length)&&n.count>0})
-    .sort(function(a,b){return b.count-a.count});
+  return D.nodes.filter(function(n){return (n.level==='3'||!n.children.length)&&vOf(n)>0})
+    .sort(function(a,b){return vOf(b)-vOf(a)});
 }
 function buildRank(){
-  var ls=leavesRank(),tot=ls.reduce(function(a,b){return a+b.count},0);
+  var ls=leavesRank(),tot=ls.reduce(function(a,b){return a+vOf(b)},0);
   var cum=0,top=0;
-  for(var i=0;i<ls.length;i++){if(cum+ls[i].count<=tot*0.5){cum+=ls[i].count;top=i+1}else break}
-  if(top===0&&ls.length){top=1;cum=ls[0].count}
-  document.getElementById('rk-sub').textContent='前 '+top+' 类占 '+Math.round(cum/(tot||1)*100)+'% · 共 '+ls.length+' 类 · '+tot+' 题';
+  for(var i=0;i<ls.length;i++){if(cum+vOf(ls[i])<=tot*0.5){cum+=vOf(ls[i]);top=i+1}else break}
+  if(top===0&&ls.length){top=1;cum=vOf(ls[0])}
+  document.getElementById('rk-sub').textContent='前 '+top+' 类占 '+Math.round(cum/(tot||1)*100)+'% · 共 '+ls.length+' 类 · '+(MODE==='bank'?'题库口径':'我的题量');
   var h='';
   ls.forEach(function(n,i){
-    var w=Math.max(2,Math.round(n.count/ls[0].count*100));
+    var w=Math.max(2,Math.round(vOf(n)/vOf(ls[0])*100));
     h+='<div class="rr'+(i<3?' top1':'')+'" data-id="'+n.id+'"><span class="rn">'+(i+1)+'</span><span class="rt">'+n.name+'</span>'
-     +'<div class="rb"><i style="width:'+w+'%"></i></div><span class="rc">'+n.count+'</span><span class="rp">'+Math.round(pctOf(n)*100)+'%</span></div>';
+     +'<div class="rb"><i style="width:'+w+'%"></i></div><span class="rc">'+vOf(n)+'</span><span class="rp">'+Math.round(pctOf(n)*100)+'%</span></div>';
   });
   document.getElementById('rk-body').innerHTML=h;
   document.querySelectorAll('.rr').forEach(function(el){
@@ -237,9 +245,9 @@ function render(){
     grp.setAttribute('transform','translate('+o.x+','+o.y+')');
     var r=document.createElementNS(NS,'rect');
     r.setAttribute('x',-w/2);r.setAttribute('y',-h/2);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',n.id==='ROOT'?24:10);
-    var ht=n.count/Math.max(1,TOTAL);
+    var ht=vOf(n)/vmax();
     if(n.id==='ROOT'){r.setAttribute('fill','#16202e')}
-    else if(n.count===0){r.setAttribute('fill','#141a22')}
+    else if(vOf(n)===0){r.setAttribute('fill','#141a22')}
     else{var rgb=hex2rgb(colorOf(n));r.setAttribute('fill','rgba('+rgb+','+(0.03+0.55*ht).toFixed(3)+')')}
     r.setAttribute('stroke',colorOf(n));r.setAttribute('stroke-opacity',n.count===0?'0.8':'0.6');
     r.setAttribute('stroke-width','1.4');
@@ -249,9 +257,9 @@ function render(){
     bar.setAttribute('x',-w/2+1);bar.setAttribute('y',-h/2+7);bar.setAttribute('width',3);bar.setAttribute('height',h-14);
     bar.setAttribute('rx',2);bar.setAttribute('fill',colorOf(n));bar.setAttribute('opacity',n.count===0?'.35':'.9');
     grp.appendChild(bar);
-    if(n.count>0&&n.id!=='ROOT'){
+    if(vOf(n)>0&&n.id!=='ROOT'){
       var pb=document.createElementNS(NS,'rect');
-      var pw=(w-16)*Math.min(1,pctOf(n)+0.02);
+      var pw=(w-16)*Math.min(1,vOf(n)/vmax()+0.02);
       pb.setAttribute('x',-w/2+8);pb.setAttribute('y',h/2-3.5);pb.setAttribute('width',pw);pb.setAttribute('height',2.5);
       pb.setAttribute('rx',1.5);pb.setAttribute('fill',colorOf(n));pb.setAttribute('opacity','.85');
       grp.appendChild(pb);
@@ -353,7 +361,8 @@ function showDrawer(n){
   }else{
     h+='<div class="empty">'+(n.children.length
       ? '这一层是概括，例题在下级：'+esc(n.children.map(function(c){return c.name}).join(' / '))+'。点图上对应节点看题。'
-      : (n.count>0?('题库里有 '+n.count+' 题，但这版数据没带上例题。点顶部「题库数据」后的刷新，或直接 Ctrl+F5 强刷一次。'):'这一类题库里还没有题，补题时优先补这里。'))+'</div>';
+      : (n.count>0?('题库里有 '+n.count+' 题，但这版数据没带上例题。点顶部「题库数据」后的刷新，或直接 Ctrl+F5 强刷一次。'):
+    (n.tiku?('粉笔题库里这一类共 <b>'+n.tiku+'</b> 题，你还没做过，所以没有例题；做过一题就会自动挂上来。'):'题库里也没有这一类，补题时优先补这里。')))+'</div>';
   }
   h+='<a class="go" href="pd.html">去做这一类题 →</a></div>';
   drawer.innerHTML=h;drawer.classList.add('open');
@@ -383,8 +392,8 @@ function checkVer(){
   }
 }
 function statText(extra){
-  var n=D.nodes.length,cov=D.nodes.filter(function(x){return x.count>0}).length;
-  var html='题库 <b>'+(D.pool?D.pool.length:100)+'</b> 题 · <b>'+n+'</b> 个关系节点 · 已覆盖 <b>'+cov+'</b> · 空白 <b>'+(n-cov)+'</b>';
+  var n=D.nodes.filter(function(x){return x.id!=='ROOT'}).length,cov=D.nodes.filter(function(x){return x.count>0&&x.id!=='ROOT'}).length;
+  var html='我做 <b>'+(D.pool?D.pool.length:100)+'</b> 题 · 粉笔题库 <b>'+bt()+'</b> 题 · <b>'+n+'</b> 节点 · 有题 <b>'+cov+'</b> · 空白 <b>'+(n-cov)+'</b>';
   if(extra)html+=' · <b style="color:#ffcf7a">'+extra+'</b>';
   document.getElementById('stat').innerHTML=html;
 }
@@ -408,6 +417,8 @@ svg.addEventListener('wheel',function(e){
   VB.w*=f;VB.h*=f;VB.x=px-(px-VB.x)*f;VB.y=py-(py-VB.y)*f;setVB(VB);
 },{passive:false});
 
+document.getElementById('m-mine').onclick=function(){if(MODE==='mine')return;MODE='mine';document.getElementById('m-mine').classList.add('on');document.getElementById('m-bank').classList.remove('on');render();buildRank();statText()};
+document.getElementById('m-bank').onclick=function(){if(MODE==='bank')return;MODE='bank';document.getElementById('m-bank').classList.add('on');document.getElementById('m-mine').classList.remove('on');render();buildRank();statText()};
 document.getElementById('b-rank').onclick=function(){document.getElementById('rank').classList.toggle('open')};
 document.getElementById('rk-x').onclick=function(e){e.stopPropagation();document.getElementById('rank').classList.remove('open')};
 document.getElementById('b-all').onclick=function(){collapsed={};selId=null;render()};

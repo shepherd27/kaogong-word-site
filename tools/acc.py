@@ -43,6 +43,6 @@ for n in d['nodes']:
     r=RULES.get(n['id'])
     if not r and not own: continue
     n['acc']={'rules':r or [],'words':own[:14],'total':len(own)}
-d['ver']='pdg-20261219c'
+d['ver']='pdg-20261219d'
 json.dump(d,io.open(P,'w',encoding='utf-8'),ensure_ascii=False,separators=(',',':'))
 print('bytes',os.path.getsize(P),'ver',d['ver'])
