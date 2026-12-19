@@ -1,179 +1,325 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>类比推理 · 关系图谱</title>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1015"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.hd{position:sticky;top:0;z-index:30;background:rgba(13,16,21,.94);backdrop-filter:blur(8px);border-bottom:1px solid #1c232e}
-.hdin{max-width:1180px;margin:0 auto;padding:12px 16px 10px}
-.t1{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
-.t1 h1{font-size:19px;margin:0;font-weight:600}
-.t1 a{color:#8ea6ff;font-size:13px;text-decoration:none}
-.sub{font-size:12.5px;color:#8b95a5;margin-top:3px}
-.ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px;align-items:center}
-.btn{font-size:12.5px;border:1px solid #2a3542;background:#141a22;color:#a9b4c4;border-radius:8px;padding:5px 10px;cursor:pointer}
-.btn.on{background:#1a2740;border-color:#3f68bd;color:#cfdcff}
-.map{position:relative;max-width:1180px;margin:0 auto;padding:18px 16px 30px;overflow-x:auto}
-.canvas{position:relative;margin:0 auto}
-svg.wire{position:absolute;left:0;top:0;pointer-events:none}
-.node{position:absolute;height:44px;display:flex;align-items:center;gap:7px;border-radius:10px;
-  background:#141a22;border:1px solid #232c38;padding:0 10px;cursor:pointer;z-index:2;
-  transition:background .12s,border-color .12s,opacity .12s}
-.node:hover{background:#182030}
-.node.root{height:54px;background:#101822;border-color:#2d3a4e;font-weight:600;cursor:default}
-.node .nm{font-size:14.5px;font-weight:600;color:#e8edf5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.node .nm.l3{font-weight:500;font-size:14px;color:#dbe2ec}
-.node .cnt{font-size:11.5px;border-radius:5px;padding:0 5px;line-height:16px;background:#16233c;color:#9fb8ff;border:1px solid #2c3c63;flex:none}
-.node .cnt.low{background:#241d10;color:#e0b46a;border-color:#4a3a1e}
-.node .cnt.zero{background:#171b21;color:#6f7987;border-color:#282f39}
-.node.zero{opacity:.62}
-.node .tg{font-size:13px;color:#6d7a8b;flex:none;width:14px;text-align:center}
-.node.sel{background:#1b2740;border-color:#4a78cc}
-.bar1{position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px}
-.leafb{position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:10px 0 0 10px}
-.hint{font-size:12px;color:#7d8899;margin-top:10px}
-.drawer{position:fixed;right:0;top:0;bottom:0;width:392px;max-width:92vw;background:#11161d;border-left:1px solid #232c38;
-  transform:translateX(102%);transition:transform .22s;z-index:60;display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(0,0,0,.4)}
-.drawer.open{transform:none}
-.dh{padding:14px 16px 10px;border-bottom:1px solid #1e2632;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.dh .x{font-size:20px;color:#7d8899;cursor:pointer;line-height:1;padding:0 4px}
-.dh h2{margin:0;font-size:16.5px}
-.db{padding:14px 16px 40px;overflow:auto}
-.desc{font-size:14px;color:#c2cbd8;background:#151b23;border:1px solid #222a35;border-radius:10px;padding:10px 12px}
-.sm{margin-top:12px;border-top:1px dashed #2a3340;padding-top:10px}
-.sm .p{font-weight:600;color:#eaf0f8;font-size:15px}
-.sm .l{color:#9fb8ff;font-size:13.5px;margin-top:5px;line-height:1.9}
-.sm .t{color:#9aa4b2;font-size:13.5px;margin-top:5px}
-.sm .k{font-size:12px;color:#7d8899;margin-top:4px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.tab{font-size:12.5px;border:1px solid #2a3542;border-radius:7px;padding:3px 8px;color:#a9b4c4;cursor:pointer}
-.leg{font-size:12px;color:#7d8899;max-width:1180px;margin:0 auto;padding:0 16px 26px}
-@media(max-width:720px){.node .nm{font-size:13.5px}.drawer{width:100%}}
+html,body{height:100%}
+body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #1c2430;flex-wrap:wrap;background:#0d1015;position:relative;z-index:5}
+h1{font-size:16px;margin:0;font-weight:600;white-space:nowrap}
+.stat{font-size:12px;color:#7d8899;white-space:nowrap}
+.stat b{color:#a9b4c4;font-weight:600}
+.grow{flex:1}
+.btn{font-size:12.5px;border:1px solid #2a3542;background:#141a22;color:#a9b4c4;border-radius:8px;padding:6px 11px;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block}
+.btn:hover{border-color:#3a4a5e;color:#cfdcff}
+#q{width:196px;background:#11161d;border:1px solid #26313d;color:#dfe4ec;border-radius:8px;padding:7px 10px;font-size:13px;outline:none}
+#q:focus{border-color:#3f68bd}
+main{display:flex;height:calc(100% - 53px)}
+#map{flex:1;position:relative;min-width:0;overflow:hidden;cursor:grab}
+#map.drag{cursor:grabbing}
+#map svg{width:100%;height:100%;display:block;touch-action:none}
+.tip{position:absolute;left:14px;bottom:12px;font-size:12px;color:#5f6a7a;pointer-events:none;line-height:1.7}
+.tip b{color:#8ea6ff;font-weight:500}
+.legend{position:absolute;right:14px;bottom:12px;font-size:11.5px;color:#6b7584;text-align:right;line-height:1.85;pointer-events:none}
+.legend i{display:inline-block;width:18px;height:9px;border-radius:3px;vertical-align:-1px;margin-right:5px;border:1px solid #5b8cff;background:rgba(91,140,255,.12)}
+.legend .d{border-style:dashed;border-color:#6a7a95;background:transparent}
+#drawer{width:0;overflow:hidden;border-left:1px solid #1c2430;background:#0f141b;transition:width .18s ease;flex:0 0 auto}
+#drawer.open{width:434px;overflow-y:auto}
+.dw{padding:16px 18px 60px}
+.dw .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.dw h2{font-size:17px;margin:0;font-weight:600}
+.dw .x{border:0;background:transparent;color:#7d8899;font-size:18px;cursor:pointer;padding:0 2px;line-height:1}
+.crumb{font-size:12px;color:#7d8899;margin:7px 0 12px;line-height:1.8}
+.crumb span{color:#5f6a7a}
+.crumb b{color:#a9b4c4;font-weight:500}
+.dw .k{font-size:13px;color:#ffcf7a;background:#1c1a12;border:1px solid #3a3220;border-radius:8px;padding:8px 11px;margin-bottom:10px;line-height:1.65}
+.dw .desc{font-size:13.5px;color:#b6c0ce;line-height:1.85;margin:0 0 12px}
+.dw .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.chip{font-size:11.5px;border:1px solid #26313d;border-radius:6px;padding:3px 8px;color:#8b95a5}
+.chip.warn{border-color:#4a3d22;color:#d9b26b;background:#1b1710}
+.sec{font-size:12px;color:#7d8899;margin:18px 0 8px;letter-spacing:.4px}
+.q{border:1px solid #202a36;border-radius:10px;background:#111721;padding:11px 12px;margin-bottom:10px}
+.q .p{font-size:13.5px;color:#e6ecf5;margin-bottom:6px;line-height:1.7}
+.q .o{font-size:12.5px;color:#8b95a5;line-height:1.95}
+.q .o .a{color:#7ee0b3;font-weight:600}
+.q .j{font-size:12.5px;color:#9fb3c8;margin-top:8px;line-height:1.8}
+.q .t{font-size:12.5px;color:#c98d8d;margin-top:4px;line-height:1.8}
+.q b{font-weight:600;color:#7d8899}
+.empty{font-size:12.5px;color:#6b7584;line-height:1.85;border:1px dashed #2a3542;border-radius:10px;padding:11px 12px}
+.dw .go{display:inline-block;margin-top:12px;font-size:12.5px;color:#8ea6ff;text-decoration:none;border:1px solid #2a3a55;border-radius:8px;padding:6px 11px}
+.node{cursor:pointer}
+.node rect{transition:fill .12s}
+.node:hover rect{fill:#192231}
+.node text{pointer-events:none;user-select:none}
+.node .nm{fill:#eef2f8;font-size:14px}
+.node.l1 .nm{font-size:15px;font-weight:600}
+.node.gap .nm{fill:#7b8695}
+.node .ct{fill:#6e7a8b;font-size:11px}
+.node.sel rect{fill:#1b2740}
+.node.hit rect{stroke:#ffcf7a;stroke-width:2.2;fill:#221d13}
+.node.dim{opacity:.28}
+.guide{stroke:#1b2431;stroke-width:1;stroke-dasharray:2 10;fill:none}
+.dh{fill:#4c5768;font-size:11.5px}
+@media(max-width:820px){#drawer.open{position:fixed;right:0;top:53px;bottom:0;width:100%;z-index:20;border-left:0}}
 </style></head><body>
-<div class="hd"><div class="hdin">
-  <div class="t1"><h1>类比推理 · 关系图谱</h1><span><a href="pd.html">做题 →</a>&nbsp;&nbsp;<a href="changshi.html">常识积累</a>&nbsp;&nbsp;<a href="index.html">主页</a></span></div>
-  <div class="sub" id="sub">读取中…</div>
-  <div class="ctrl">
-    <span class="btn" id="b-exp">全部展开</span>
-    <span class="btn" id="b-col">全部收起</span>
-    <span class="btn" id="b-gap">只看没练到的</span>
-    <span style="font-size:12px;color:#7d8899">点方块折/开分支，点末级看判据和例题</span>
-  </div>
-</div></div>
-<div class="map"><div class="canvas" id="cv"><svg class="wire" id="wire"></svg></div></div>
-<div class="leg">题量色标：<span style="color:#9fb8ff">≥3 常考</span>　<span style="color:#e0b46a">1–2 偶发</span>　<span style="color:#6f7987">0 未练</span>；灰虚线框是标准分类里有、手上题库还没出现的关系，补题优先补它们。</div>
-<div class="drawer" id="dw">
-  <div class="dh"><div><h2 id="dt">—</h2><div class="sub" id="ds"></div></div><span class="x" id="dx">×</span></div>
-  <div class="db" id="db"></div>
+<div class="bar">
+  <h1>类比推理 · 关系图谱</h1>
+  <span class="stat" id="stat">读取中…</span>
+  <div class="grow"></div>
+  <input id="q" placeholder="搜关系名 / 判法 / 题目关键词">
+  <a class="btn" id="b-all" href="javascript:;">展开全部</a>
+  <a class="btn" id="b-2" href="javascript:;">只到二级</a>
+  <a class="btn" id="b-fit" href="javascript:;">适应窗口</a>
+  <a class="btn" href="pd.html">去做题</a>
+  <a class="btn" href="changshi.html">常识表</a>
 </div>
+<main>
+  <div id="map">
+    <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="tip">点<b>节点</b>展开 / 收起下一层　点<b>叶子</b>看例题　拖拽平移、滚轮缩放</div>
+    <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
+  </div>
+  <aside id="drawer"></aside>
+</main>
 <script>
-var G=null,N={},COL={'L':'#5b8cff','Y':'#35c08a','G':'#e0a34a','S':'#a97cf0'},
-ROWH=50,X=[10,232,472,706],W=[168,190,182,176],inited=false;
-var collapsed={},selId=null,gapOnly=false;
+var D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
+var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700};
+var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
+var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
+
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function kids(id){if(id==='ROOT')return G.nodes.filter(function(n){return !n.parent});return G.nodes.filter(function(n){return n.parent===id})}
-function branchOf(id){var p=N[id];while(p&&p.parent)p=N[p.parent];return p?p.id:'L'}
-function clsCnt(c){return c>=3?'':(c>=1?' low':' zero')}
-function isLeaf(n){return !kids(n.id).length}
-function hidden(n){ // 祖先折叠
-  var p=N[n.parent];while(p){if(collapsed[p.id])return true;p=N[p.parent];}return false;
+function cw(s,f){f=f||14;var n=0;for(var i=0;i<s.length;i++){n+=s.charCodeAt(i)<128?0.56:1}return n*f}
+function colorOf(n){var p=n;while(p.parentNode)p=p.parentNode;return COL[p.id]||'#5b8cff'}
+function kids(n){return (n.id==='ROOT'||!collapsed[n.id])?n.children:[]}
+function countAll(n){var s=0;n.children.forEach(function(c){s+=1+countAll(c)});return s}
+function tailOf(n){
+  if(!n.count)return '空白';
+  return n.count+'题'+(n.children.length?(collapsed[n.id]?' ▸':' ▾'):'');
 }
-var rows=0;
-function layout(n,d){
-  n._d=d;
-  var ks=collapsed[n.id]?[]:kids(n.id);
-  n._kids=ks;
-  if(!ks.length){n._y=rows*ROWH+ROWH/2;rows++;}
-  else{ks.forEach(function(k){layout(k,d+1);});n._y=(ks[0]._y+ks[ks.length-1]._y)/2;}
+function boxW(n){
+  var f=n.level==='1'?15:14;
+  var w=cw(n.name,f)+cw(tailOf(n),11)+56;
+  if(n.id==='ROOT') w=cw(n.name,16)+cw(tailOf(n),11)+40;
+  return Math.max(n.level==='1'?104:82,w);
 }
+function boxH(n){return n.id==='ROOT'?46:(n.level==='1'?40:34)}
+
+function build(){
+  ROOT={id:'ROOT',name:'类比推理',count:0,level:'0',children:[],parentNode:null,desc:'两词之间到底是什么关系——先逻辑，再言语，再看语法与字形。'};
+  D.nodes.forEach(function(n){n.children=[];NODES[n.id]=n});
+  D.nodes.forEach(function(n){n.parentNode=n.parent?NODES[n.parent]:ROOT;(n.parent?NODES[n.parent].children:ROOT.children).push(n)});
+  ROOT.count=D.pool?D.pool.length:100;
+  collapsed={};
+  D.nodes.forEach(function(n){if(n.level==='2'&&n.children.length)collapsed[n.id]=1});
+}
+
+// 横向树：层级横坐标，叶子按行排，父节点居中
+function layout(){
+  var ys={},dep={},order=[],maxw=[];
+  function walk(n,d){dep[n.id]=d;order.push(n);maxw[d]=Math.max(maxw[d]||0,boxW(n));kids(n).forEach(function(c){walk(c,d+1)})}
+  walk(ROOT,0);
+  function slots(n){var k=kids(n);if(!k.length)return 1;var s=0;k.forEach(function(c){s+=slots(c)});return s}
+  function placeY(n,y0){
+    var k=kids(n);
+    if(!k.length){ys[n.id]=y0*RH+RH/2;return y0+1}
+    var cur=y0,f=null,l=null;
+    k.forEach(function(c){var h=slots(c);placeY(c,cur);if(f===null)f=ys[c.id];l=ys[c.id];cur+=h});
+    ys[n.id]=(f+l)/2;return cur;
+  }
+  placeY(ROOT,0);
+  var cx=[0];
+  for(var d=1;d<maxw.length;d++){cx[d]=cx[d-1]+maxw[d-1]/2+GAP+maxw[d]/2}
+  return {nodes:order.map(function(n){return {n:n,x:cx[dep[n.id]],y:ys[n.id],d:dep[n.id]}}),ys:ys,cx:cx,maxw:maxw};
+}
+
+function pathOf(n){var a=[],p=n;while(p){a.unshift(p);p=p.parentNode}return a}
+
 function render(){
-  var cv=document.getElementById('cv');
-  if(!inited){inited=true;var q=(location.search.match(/open=([A-Z0-9]+)/i)||[])[1];var f=(location.search.match(/fold=([A-Z0-9,]+)/i)||[])[1];if(f)f.split(',').forEach(function(x){if(N[x])collapsed[x]=true;});var key=q&&(N[q]?q:(N[q.toUpperCase()]?q.toUpperCase():null));if(key)setTimeout(function(){openDrawer(key)},60);}
-  rows=0;layout(N.ROOT,0);
-  var H=rows*ROWH+16;
-  cv.style.height=H+'px';cv.style.width='900px';
-  var html='';var paths=[];
-  Object.keys(N).forEach(function(id){
-    var n=N[id];
-    if(id!=='ROOT'&&hidden(n))return;
-    var c=COL[branchOf(id)],w=W[n._d]||170;
-    var nm=n.name, kidsN=kids(n.id).length;
-    var tag=kidsN?('<span class="tg">'+(collapsed[n.id]?'＋':'－')+'</span>'):'';
-    var root=(id==='ROOT');
-    html+='<div class="node'+(root?' root':'')+((n.count===0&&!root)?' zero':'')+(selId===id?' sel':'')
-      +'" data-id="'+id+'" style="left:'+X[n._d]+'px;top:'+(n._y-22)+'px;width:'+w+'px">'
-      +(root?'':'<span class="leafb" style="background:'+c+'"></span>')
-      +'<span class="nm'+(n._d>=3?' l3':'')+'">'+esc(nm)+'</span>'
-      +(root?'<span class="cnt">'+G.pool.length+' 题</span>':('<span class="cnt'+clsCnt(n.count)+'">'+n.count+'</span>'))
-      +tag+'</div>';
-    // 连线
-    (n._kids||[]).forEach(function(k){
-      var y1=n._y,y2=k._y,x1=X[n._d]+w,x2=X[k._d];
-      var mx=(x1+x2)/2;
-      paths.push('<path d="M'+x1+' '+y1+' C'+mx+' '+y1+' '+mx+' '+y2+' '+x2+' '+y2+'" stroke="'+c+'" stroke-width="1.6" fill="none" opacity=".55"/>');
+  if(!D)return;
+  LAY=layout();
+  var idx={};LAY.nodes.forEach(function(o){idx[o.n.id]=o});
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var g=document.createElementNS(NS,'g');svg.appendChild(g);
+
+  // 层级竖导引
+  LAY.cx.forEach(function(x,d){
+    var p=document.createElementNS(NS,'path');
+    p.setAttribute('class','guide');p.setAttribute('d','M'+x+' '+(minY()-26)+' V'+(maxY()+26));
+    g.appendChild(p);
+  });
+  var labels=['大类','二级关系','三级细分',''];
+  LAY.cx.forEach(function(x,d){
+    if(!labels[d])return;
+    var t=document.createElementNS(NS,'text');t.setAttribute('class','dh');
+    t.setAttribute('x',x);t.setAttribute('y',minY()-34);t.setAttribute('text-anchor','middle');
+    t.textContent=labels[d];g.appendChild(t);
+  });
+
+  // 连线
+  var selPath={};if(selId){var cur=idx[selId];while(cur){selPath[cur.n.id]=1;cur=idx[cur.n.parentNode?cur.n.parentNode.id:'']}}
+  LAY.nodes.forEach(function(o){
+    var p=o.n.parentNode;if(!p||o.n.id==='ROOT')return;
+    var P=idx[p.id];if(!P)return;
+    var x1=P.x+boxW(P.n)/2,y1=P.y,x2=o.x-boxW(o.n)/2,y2=o.y,dx=(x2-x1)*0.55;
+    var d='M'+x1+' '+y1+' C'+(x1+dx)+' '+y1+' '+(x2-dx)+' '+y2+' '+x2+' '+y2;
+    var pa=document.createElementNS(NS,'path');
+    pa.setAttribute('d',d);pa.setAttribute('fill','none');
+    var onPath=selPath[o.n.id]&&selPath[o.n.parentNode.id];
+    pa.setAttribute('stroke',colorOf(o.n));pa.setAttribute('stroke-opacity',onPath?'.95':(searching&&!hits[o.n.id]?'.12':'.32'));
+    pa.setAttribute('stroke-width',onPath?2.6:(o.n.level==='1'?'2.2':'1.5'));
+    g.appendChild(pa);
+  });
+
+  // 节点
+  LAY.nodes.forEach(function(o){
+    var n=o.n,w=boxW(n),h=boxH(n);
+    var grp=document.createElementNS(NS,'g');
+    grp.setAttribute('class','node'+(n.level==='1'?' l1':'')+(n.count===0&&n.id!=='ROOT'?' gap':'')+(selId===n.id?' sel':'')+(hits[n.id]?' hit':(searching?' dim':'')));
+    grp.setAttribute('transform','translate('+o.x+','+o.y+')');
+    var r=document.createElementNS(NS,'rect');
+    r.setAttribute('x',-w/2);r.setAttribute('y',-h/2);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('rx',n.id==='ROOT'?24:10);
+    r.setAttribute('fill',n.id==='ROOT'?'#16202e':'#141a22');
+    r.setAttribute('stroke',colorOf(n));r.setAttribute('stroke-opacity',n.count===0?'0.8':'0.6');
+    r.setAttribute('stroke-width','1.4');
+    if(n.count===0)r.setAttribute('stroke-dasharray','5 4');
+    grp.appendChild(r);
+    var bar=document.createElementNS(NS,'rect');
+    bar.setAttribute('x',-w/2+1);bar.setAttribute('y',-h/2+7);bar.setAttribute('width',3);bar.setAttribute('height',h-14);
+    bar.setAttribute('rx',2);bar.setAttribute('fill',colorOf(n));bar.setAttribute('opacity',n.count===0?'.35':'.9');
+    grp.appendChild(bar);
+    var tx=document.createElementNS(NS,'text');tx.setAttribute('class','nm');
+    tx.setAttribute('x',-w/2+12);tx.setAttribute('y',5);tx.textContent=n.name;grp.appendChild(tx);
+    var ct=document.createElementNS(NS,'text');ct.setAttribute('class','ct');
+    ct.setAttribute('x',w/2-11);ct.setAttribute('text-anchor','end');ct.setAttribute('y',4.5);
+    ct.textContent=tailOf(n);grp.appendChild(ct);
+    grp.addEventListener('click',function(ev){ev.stopPropagation();onNode(n)});
+    g.appendChild(grp);
+  });
+  centerOn(selId&&idx[selId]?idx[selId]:idx[ROOT.id]);
+}
+function minY(){var m=1e9;LAY.nodes.forEach(function(o){m=Math.min(m,o.y-boxH(o.n)/2)});return m}
+function maxY(){var m=-1e9;LAY.nodes.forEach(function(o){m=Math.max(m,o.y+boxH(o.n)/2)});return m}
+function bbox(){
+  var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  LAY.nodes.forEach(function(o){var w=boxW(o.n)/2,h=boxH(o.n)/2;
+    x0=Math.min(x0,o.x-w);y0=Math.min(y0,o.y-h);x1=Math.max(x1,o.x+w);y1=Math.max(y1,o.y+h)});
+  return {x:x0-40,y:y0-78,w:x1-x0+80,h:y1-y0+128};
+}
+function setVB(b){VB=b;svg.setAttribute('viewBox',b.x+' '+b.y+' '+b.w+' '+b.h)}
+function aspect(){var w=svg.clientWidth||1000,h=svg.clientHeight||700;return w/h||1.5}
+// 按宽度铺满（文字大小保持可读），纵向以目标节点居中
+function centerOn(o){
+  var b=bbox();
+  var sw=svg.clientWidth||1000, sh=svg.clientHeight||700;
+  var s=Math.min(sw/b.w,sh/b.h); s=Math.max(0.62,Math.min(1.15,s));
+  var vw=sw/s, vh=sh/s;
+  var x=(vw>=b.w)?b.x-8:b.x-(vw-b.w)/2;
+  var y=(o?o.y:b.y+b.h/2)-vh/2;
+  if(b.h>vh) y=Math.max(b.y+b.h-vh-10,Math.min(b.y-10,y));
+  setVB({x:x,y:y,w:vw,h:vh});
+}
+function focusNode(o,s){
+  s=s||0.95;
+  var sw=svg.clientWidth||1000,sh=svg.clientHeight||700;
+  var vw=sw/s,vh=sh/s;
+  setVB({x:o.x-vw/2,y:o.y-vh/2,w:vw,h:vh});
+}
+function fitAll(){
+  var b=bbox(),ar=(svg.clientWidth||1000)/(svg.clientHeight||700),w=b.w,h=b.h;
+  if(w/h>ar){h=w/ar}else{w=h*ar}
+  setVB({x:b.x-(w-b.w)/2,y:b.y-(h-b.h)/2,w:w,h:h});
+}
+function onNode(n){
+  if(n.id!=='ROOT'&&n.children.length){collapsed[n.id]=collapsed[n.id]?0:1;selId=n.id;render();showDrawer(n);
+    var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o);return}
+  selId=n.id;render();showDrawer(n);
+  var o2=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o2)focusNode(o2);
+}
+function showDrawer(n){
+  var p=pathOf(n).slice(1);
+  var crumbTxt=p.map(function(x){return '<b>'+esc(x.name)+'</b>'}).join('<span> › </span>');
+  var h='<div class="dw"><div class="top"><h2>'+esc(n.name)+'</h2><button class="x" id="bx">×</button></div>';
+  h+='<div class="crumb">'+crumbTxt+'</div>';
+  if(n.count===0)h+='<div class="k">题库里这一类还是空白 —— 考场上遇到，先按下面这句话判。</div>';
+  h+='<div class="desc">'+esc(n.desc||'')+'</div>';
+  h+='<div class="meta"><span class="chip">题库 '+n.count+' 题</span>';
+  if(n.gap)h+='<span class="chip warn">'+esc(n.gap)+'</span>';
+  if(n.children.length)h+='<span class="chip">'+(collapsed[n.id]?'已收起':'已展开')+' · '+n.children.length+' 支</span>';
+  h+='</div>';
+  var s=n.samples||[];
+  if(s.length){
+    h+='<div class="sec">典型题 · 题库里就是这么判的</div>';
+    s.forEach(function(q){
+      h+='<div class="q"><div class="p">'+esc(q.pair)+'</div><div class="o">';
+      (q.opts||[]).forEach(function(o){
+        var lab=String(o).slice(0,1);
+        h+='<div'+(String(q.ans||'').indexOf(lab)===0?' class="a"':'')+'>'+esc(o)+'</div>';
+      });
+      h+='</div><div class="j"><b>怎么判：</b>'+esc(q.judge||'')+'</div>';
+      if(q.trap)h+='<div class="t"><b>易错：</b>'+esc(q.trap)+'</div>';
+      h+='</div>';
     });
-  });
-  cv.innerHTML='<svg class="wire" width="900" height="'+H+'">'+paths.join('')+'</svg>'+html;
-  bind();
-  if(selId&&N[selId]&&!document.getElementById('dw').classList.contains('open')){} 
-  if(!window.__sc){window.__sc=1;var rt=N.ROOT._y;window.scrollTo(0,Math.max(0,rt-window.innerHeight*0.45));}
-  var nodes=G.nodes.filter(function(n){return isLeaf(n)});
-  document.getElementById('sub').textContent='4 大类 · '+nodes.length+' 个末级关系 · '+G.pool.length+' 题全部归位；点末级看判据与例题。';
-}
-function bind(){
-  document.querySelectorAll('.node').forEach(function(el){
-    el.onclick=function(){
-      var id=el.getAttribute('data-id');
-      if(id==='ROOT')return;
-      var n=N[id];
-      if(kids(id).length){collapsed[id]=!collapsed[id];selId=id;render();openDrawer(id);
-        var back=document.querySelector('.node[data-id="'+id+'"]');if(back)back.scrollIntoView({block:'center'});return;}
-      selId=id;render();openDrawer(id);
-    };
-  });
-}
-function openDrawer(id){
-  var n=N[id],b=branchOf(id);
-  document.getElementById('dt').textContent=n.name;
-  document.getElementById('ds').textContent='题库 '+n.count+' 题'+(n.gap?' · '+n.gap:'');
-  var h='<div class="desc" style="border-left:3px solid '+COL[b]+'">'+esc(n.desc)+'</div>';
-  var ks=kids(id);
-  if(ks.length){
-    h+='<div class="tabs">'+ks.map(function(k){return '<span class="tab" data-go="'+k.id+'">'+esc(k.name)+' '+k.count+'</span>'}).join('')+'</div>';
+  }else{
+    h+='<div class="empty">'+(n.children.length
+      ? '这一层是概括，例题在下级：'+esc(n.children.map(function(c){return c.name}).join(' / '))+'。点图上对应节点看题。'
+      : '这一类还没挑出典型题，补题时优先补这里。')+'</div>';
   }
-  if(n.samples&&n.samples.length){
-    n.samples.forEach(function(s,i){
-      h+='<div class="sm"><div class="k">典型题 '+(i+1)+'</div><div class="p">'+esc(s.pair)+'</div>'
-        +'<div class="l">'+esc(s.opts.join('　'))+'</div>'
-        +'<div class="l" style="color:#7ee0b3">正确：'+esc(s.ans)+'</div>'
-        +'<div class="t">怎么判：'+esc(s.judge)+'</div>'
-        +'<div class="t">易错：'+esc(s.trap)+'</div></div>';
-    });
-  }else if(isLeaf(n)){
-    h+='<div class="sm" style="color:#6f7987;font-size:13.5px">这一类题库里还没有题，先按上面的判据认；遇到同类题先按判据套。</div>';
-  }
-  document.getElementById('db').innerHTML=h;
-  document.querySelectorAll('.tab').forEach(function(t){
-    t.onclick=function(){var g=t.getAttribute('data-go');if(kids(g).length){collapsed[g]=false;render();}openDrawer(g);};
-  });
-  document.getElementById('dw').classList.add('open');
+  h+='<a class="go" href="pd.html">去做这一类题 →</a></div>';
+  drawer.innerHTML=h;drawer.classList.add('open');
+  document.getElementById('bx').onclick=function(){drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},220)};
 }
-document.getElementById('dx').onclick=function(){document.getElementById('dw').classList.remove('open');};
-document.getElementById('b-exp').onclick=function(){collapsed={};render();};
-document.getElementById('b-col').onclick=function(){G.nodes.forEach(function(n){if(kids(n.id).length)collapsed[n.id]=true;});render();};
-document.getElementById('b-gap').onclick=function(){
-  gapOnly=!gapOnly;this.classList.toggle('on',gapOnly);
-  document.querySelectorAll('.node').forEach(function(el){
-    var id=el.getAttribute('data-id');if(id==='ROOT')return;
-    var n=N[id];var dim=gapOnly&&n.count!==0&&isLeaf(n);
-    el.style.opacity=dim?'.28':'';
+
+function statText(extra){
+  var n=D.nodes.length,cov=D.nodes.filter(function(x){return x.count>0}).length;
+  var html='题库 <b>'+(D.pool?D.pool.length:100)+'</b> 题 · <b>'+n+'</b> 个关系节点 · 已覆盖 <b>'+cov+'</b> · 空白 <b>'+(n-cov)+'</b>';
+  if(extra)html+=' · <b style="color:#ffcf7a">'+extra+'</b>';
+  document.getElementById('stat').innerHTML=html;
+}
+
+var drag=false,lx=0,ly=0;
+map.addEventListener('pointerdown',function(e){
+  if(e.target.closest&&e.target.closest('.node'))return;
+  drag=true;map.classList.add('drag');lx=e.clientX;ly=e.clientY;
+});
+window.addEventListener('pointerup',function(){drag=false;map.classList.remove('drag')});
+window.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var k=VB.w/(svg.clientWidth||1000);
+  VB.x-=(e.clientX-lx)*k;VB.y-=(e.clientY-ly)*k;lx=e.clientX;ly=e.clientY;setVB(VB);
+});
+svg.addEventListener('wheel',function(e){
+  e.preventDefault();
+  var rc=svg.getBoundingClientRect();
+  var px=VB.x+(e.clientX-rc.left)/rc.width*VB.w, py=VB.y+(e.clientY-rc.top)/rc.height*VB.h;
+  var f=e.deltaY>0?1.13:0.885;
+  VB.w*=f;VB.h*=f;VB.x=px-(px-VB.x)*f;VB.y=py-(py-VB.y)*f;setVB(VB);
+},{passive:false});
+
+document.getElementById('b-all').onclick=function(){collapsed={};selId=null;render()};
+document.getElementById('b-2').onclick=function(){collapsed={};D.nodes.forEach(function(n){if(n.level==='2'&&n.children.length)collapsed[n.id]=1});selId=null;render()};
+document.getElementById('b-fit').onclick=fitAll;
+document.getElementById('q').addEventListener('input',function(e){
+  var v=e.target.value.trim();hits={};searching=!!v;
+  if(!v){statText();render();return}
+  var low=v.toLowerCase();
+  D.nodes.forEach(function(n){
+    var hay=(n.name+' '+(n.desc||'')+' '+(n.samples||[]).map(function(s){return [s.pair,s.judge,s.trap,(s.opts||[]).join(' ')].join(' ')}).join(' ')).toLowerCase();
+    if(hay.indexOf(low)>=0){
+      hits[n.id]=1;
+      var p=n.parentNode;while(p){if(collapsed[p.id])collapsed[p.id]=0;p=p.parentNode}
+    }
   });
-};
-fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  G=j;G.nodes.forEach(function(n){N[n.id]=n});
-  N.ROOT={id:'ROOT',name:'类比推理',count:99,parent:'',desc:'',_d:0};
+  var k=Object.keys(hits).length;
+  statText(k?('命中 '+k+' 个节点'):'没搜到，换个词试试');
   render();
-}).catch(function(e){document.getElementById('cv').textContent='加载失败：'+e.message});
-window.addEventListener('resize',function(){if(G)render();});
+  if(k){var first=D.nodes.filter(function(n){return hits[n.id]})[0];
+    var o=LAY.nodes.filter(function(q){return q.n.id===first.id})[0];if(o)focusNode(o);}
+});
+
+fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  D=j;build();statText();render();
+}).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
+window.addEventListener('resize',function(){if(LAY)centerOn(null)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render()}});
 </script></body></html>
