@@ -117,11 +117,24 @@ for it in pool:
         p=nodes[p]['parent']
 for k,v in cnt.items(): nodes[k]['count']=v
 
-# 给每个二级节点挑典型题（题量少的优先展示）
+# 每个节点挂本类全部题；中间层再从下级各取 1-2 道做代表
+def sm(it, of=None):
+    d={'pair':it['pair'],'opts':[o['l']+'.'+o['t'] for o in it['opts']],'ans':it['ans'],
+       'judge':it['judge'],'trap':it['trap'],'rate':it.get('rate',''),'src':it.get('src','')[:60]}
+    if of: d['of']=of
+    return d
+kids={}
+for n in NODES: kids.setdefault(n['parent'],[]).append(n['id'])
 for n in nodes.values():
-    if n['level']!='3': continue
     own=[it for it in pool if it['node']==n['id']]
-    n['samples']=[{'pair':it['pair'],'opts':[o['l']+'.'+o['t'] for o in it['opts']],'ans':it['ans'],'judge':it['judge'],'trap':it['trap']} for it in own[:2]]
+    if n['level']=='3':
+        n['samples']=[sm(it) for it in own]
+    elif n['level']=='2':
+        ss=[sm(it) for it in own[:2]]
+        for k in kids.get(n['id'],[]):
+            sub=[it for it in pool if it['node']==k][:1]
+            ss+= [sm(it,kids and k) for it in sub]
+        n['samples']=ss
 
 json.dump({'ver':'pdg-20261218','poolVer':'pd-20261218','nodes':[nodes[n['id']] for n in NODES],'pool':pool},
           open('data/pd/graph.json','w'),ensure_ascii=False)
