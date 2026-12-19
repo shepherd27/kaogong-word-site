@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{max-width:980px;margin:0 auto;padding:16px 16px 60px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 60px}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .hd h1{font-size:19px;margin:0;font-weight:600}
 .hd span a{color:#8ea6ff;font-size:13px;text-decoration:none;margin-left:14px}
@@ -17,14 +17,21 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
 .g .ic{width:6px;height:18px;border-radius:3px;display:inline-block}
 .g em{font-size:12px;color:#7d8899;font-weight:400;font-style:normal}
 .tb{border:1px solid #232c38;border-radius:12px;overflow:hidden;background:#11161d}
-.row{display:grid;grid-template-columns:1.15fr 1fr 1.25fr;gap:0}
+.row{display:grid;grid-template-columns:0.82fr 0.72fr 2fr;gap:0}
+.row .c.n{padding-top:10px;padding-bottom:10px}
 .row+.row{border-top:1px solid #1d2530}
 .row.head{background:#151b24;font-size:12.5px;color:#8b95a5}
 .c{padding:9px 12px;min-width:0}
-.c.l{color:#dfe4ec;font-size:14.5px}
+.c.l{color:#eef2f8;font-size:15px;font-weight:500}
 .c.r{color:#7ee0b3;font-size:14.5px;font-weight:600}
-.c.n{color:#8f9aab;font-size:13px}
-.row.hide .c.r,.row.hide .c.n{color:transparent;background:#1a2130;cursor:pointer}
+.c.n .nk{color:#ffcf7a;font-size:13.5px;font-weight:600;line-height:1.5;margin-bottom:3px}
+.c.n .nk::before{content:'\1F4A1  '}
+.c.n .nt{color:#a9b3c2;font-size:13px;line-height:1.6}
+.c.n .nd{color:#77818f;font-size:12.5px;line-height:1.65;margin-top:5px;padding-left:8px;border-left:2px solid #23303f}
+.row.hide .c.r,.row.hide .c.n{background:#1a2130;cursor:pointer}
+.row.hide .c.r,.row.hide .c.r .wr{color:transparent}
+.row.hide .c.n .nk,.row.hide .c.n .nt,.row.hide .c.n .nd{display:none}
+.row.hide .c.n{min-height:46px}
 .row.hide .c.r::before{content:'点开看答案';color:#5b6675;font-size:12.5px;font-weight:400}
 .row.hide .wr{visibility:hidden}
 .wr{display:block;font-size:12px;color:#6b7584;text-decoration:line-through;font-weight:400;margin-top:2px}
@@ -34,7 +41,8 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
  .row.head{display:none}
  .c{padding:8px 12px}
  .c.r::before{content:"→ ";color:#55606f}
- .c.n{color:#7d8899;font-size:12px}
+ .c.n .nk{font-size:13px}
+ .c.n .nd{font-size:12px}
 }
 </style></head><body>
 <div class="wrap">
@@ -42,7 +50,7 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
   <div class="sub" id="sub">读取中…</div>
   <div class="bar" id="bar"></div>
   <div id="view"></div>
-  <div class="legend">绿色＝正确项；灰色划线＝题目里故意设的错配，扫一眼就知道坑在哪。开「遮答案」自测：右边先盖住，想好再点。</div>
+  <div class="legend">绿色＝正确项；灰色划线＝题目里故意设的错配。第三列：<b style="color:#ffcf7a">💡黄字是一句记忆钩子</b>，先背它；第二行是定位；灰字是来历和为什么会错。开「遮答案」自测：右边先盖住，想好再点行。</div>
 </div>
 <script>
 var D=null,F='all',hide=false;
@@ -51,7 +59,9 @@ function rowsHtml(rows){
   return rows.map(function(r){
     return '<div class="row'+(hide?' hide':'')+'"><div class="c l">'+esc(r.l)+'</div>'
       +'<div class="c r">'+esc(r.r)+(r.w?'<span class="wr">'+esc(r.w)+'</span>':'')+'</div>'
-      +'<div class="c n">'+esc(r.n||'')+'</div></div>';
+      +'<div class="c n">'+(r.k?'<div class="nk">'+esc(r.k)+'</div>':'')
+      +'<div class="nt">'+esc(r.n||'')+'</div>'
+      +(r.d?'<div class="nd">'+esc(r.d)+'</div>':'')+'</div></div>';
   }).join('');
 }
 function render(){
@@ -60,7 +70,7 @@ function render(){
     if(F!=='all'&&F!==String(i))return;
     h+='<div class="g"><span class="ic" style="background:'+g.icon+'"></span>'+esc(g.g)+'<em>'+g.rows.length+' 条</em></div>'
       +'<div class="tb">'
-      +'<div class="row head"><div class="c">题目里出现的</div><div class="c">正确对应</div><div class="c">怎么记 / 坑在哪</div></div>'
+      +'<div class="row head"><div class="c">题目里出现的</div><div class="c">正确对应</div><div class="c">怎么记 · 坑在哪（黄字先背，灰字看完就懂）</div></div>'
       +rowsHtml(g.rows)+'</div>';
   });
   document.getElementById('view').innerHTML=h;
