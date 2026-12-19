@@ -78,13 +78,13 @@ main{display:flex;height:calc(100% - 53px)}
 <main>
   <div id="map">
     <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
-    <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放</div>
+    <div class="tip">点<b>节点名字</b>看定义和例题　点右边的 <b>▸</b> 展开下一层　拖拽平移、滚轮缩放　<span id="dver" style="color:#4c5768"></span></div>
     <div class="legend"><div><i></i>题库里有题</div><div><i class="d"></i>空白，待补</div></div>
   </div>
   <aside id="drawer"></aside>
 </main>
 <script>
-var D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
+var DATA_VER='pdg-20261219',D=null,NODES={},ROOT=null,COL={L:'#5b8cff',Y:'#a97cf0',G:'#7ee0b3',S:'#e0a34a'};
 var collapsed={},selId=null,hits={},searching=false,LAY=null,VB={x:0,y:0,w:1000,h:700},SC=1;
 var svg=document.getElementById('svg'),map=document.getElementById('map'),drawer=document.getElementById('drawer');
 var NS='http://www.w3.org/2000/svg',RH=45,GAP=64;
@@ -270,7 +270,7 @@ function showDrawer(n){
   }else{
     h+='<div class="empty">'+(n.children.length
       ? '这一层是概括，例题在下级：'+esc(n.children.map(function(c){return c.name}).join(' / '))+'。点图上对应节点看题。'
-      : '这一类还没挑出典型题，补题时优先补这里。')+'</div>';
+      : (n.count>0?('题库里有 '+n.count+' 题，但这版数据没带上例题。点顶部「题库数据」后的刷新，或直接 Ctrl+F5 强刷一次。'):'这一类题库里还没有题，补题时优先补这里。'))+'</div>';
   }
   h+='<a class="go" href="pd.html">去做这一类题 →</a></div>';
   drawer.innerHTML=h;drawer.classList.add('open');
@@ -279,6 +279,17 @@ function showDrawer(n){
   document.getElementById('bx').onclick=function(){drawer.classList.remove('open');selId=null;render();setTimeout(function(){if(LAY)centerOn(null)},220)};
 }
 
+function checkVer(){
+  var el=document.getElementById('dver');
+  if(el)el.textContent='题库数据 '+D.ver;
+  if(D.ver!==DATA_VER){
+    document.getElementById('stat').innerHTML='<b style="color:#ffcf7a">题库数据是旧缓存（'+D.ver+'）</b> <a href="javascript:;" id="hard" style="color:#8ea6ff">点我刷新</a>';
+    document.getElementById('hard').onclick=function(){
+      var go=function(){location.reload()};
+      if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go).catch(go)}else go();
+    };
+  }
+}
 function statText(extra){
   var n=D.nodes.length,cov=D.nodes.filter(function(x){return x.count>0}).length;
   var html='题库 <b>'+(D.pool?D.pool.length:100)+'</b> 题 · <b>'+n+'</b> 个关系节点 · 已覆盖 <b>'+cov+'</b> · 空白 <b>'+(n-cov)+'</b>';
@@ -327,7 +338,7 @@ document.getElementById('q').addEventListener('input',function(e){
 });
 
 fetch('data/pd/graph.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
-  D=j;build();statText();render();
+  D=j;build();statText();render();checkVer();
 }).catch(function(e){document.getElementById('stat').textContent='加载失败：'+e.message});
 window.addEventListener('resize',function(){if(LAY)centerOn(null)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'){drawer.classList.remove('open');selId=null;render()}});
