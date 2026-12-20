@@ -154,7 +154,7 @@ button:active,a.btn:active{transform:scale(.985)}
   <a class="mod" href="cuoti.html?t=zl">
     <span class="idx">2</span>
     <div class="mt">资料分析错题本</div>
-    <div class="mv">12<small>道 · 3 天</small></div>
+    <div class="mv" id="mzlv">12<small>道 · 3 天</small></div>
     <div class="ms">粉笔资料卷做错的题单独归档 · 按日期分组 · 带考点与解析</div>
   </a>
   <a class="mod" href="quiz.html?subj=zl">
@@ -177,7 +177,7 @@ button:active,a.btn:active{transform:scale(.985)}
   <a class="mod" href="cuoti.html?t=lb">
     <span class="idx">5</span>
     <div class="mt">类比推理错题本</div>
-    <div class="mv">0<small>道 · 暂无</small></div>
+    <div class="mv" id="mlbv">0<small>道 · 暂无</small></div>
     <div class="ms">粉笔类比卷做错的题单独归档 · 现在是空的（近期是背题模式或全对）</div>
   </a>
 </div>
@@ -498,4 +498,15 @@ function tipShow(i){
 })();
 </script>
 <script src="sync.js?v=20261218b"></script>
+<script>
+(function(){
+  function g(m,id){
+    fetch('data/cuoti/'+m+'/index.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){
+      var el=document.getElementById(id); if(!j||!el) return;
+      el.innerHTML=(j.total||0)+'<small>道 · '+(j.days?j.days.length:0)+' 天</small>';
+    }).catch(function(){});
+  }
+  g('zl','mzlv'); g('lb','mlbv');
+})();
+</script>
 </body></html>
