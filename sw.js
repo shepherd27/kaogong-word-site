@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v23-202612202132';
+const VER='kg-v24-202612202248';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./home.html','./cuoti.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
@@ -24,6 +24,14 @@ self.addEventListener('fetch',e=>{
     return;
   }
   if(/\/data\//.test(url.pathname)){
+    // 带版本号的数据（?v=...）内容永久不变 → 先查缓存，避免每次开页重复下载
+    if(url.search.indexOf('v=')>=0){
+      e.respondWith(caches.match(req).then(hit=>{
+        if(hit)return hit;
+        return fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;});
+      }));
+      return;
+    }
     e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
       .catch(()=>caches.match(req,{ignoreSearch:true})));
     return;
