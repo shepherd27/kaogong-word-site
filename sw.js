@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v25-202612202305';
+const VER='kg-v26-202612210627';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./home.html','./cuoti.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
@@ -44,7 +44,8 @@ self.addEventListener('fetch',e=>{
     }));
     return;
   }
-  e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
+  // 静态资源按精确 URL 匹配（带 ?v= 的新脚本能立刻换新，不会被旧缓存粘住）
+  e.respondWith(caches.match(req).then(hit=>{
     if(hit)return hit;
     return fetch(req).then(r=>{if(r&&r.status===200){const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});}return r;})
       .catch(()=>hit);

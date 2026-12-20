@@ -228,6 +228,6 @@ fetch('data/pd/cs.json?v='+Date.now()).then(function(r){return r.json()}).then(f
   document.getElementById('note').textContent='提醒：这批题的正确率来自粉笔全站答题数据，低于 50% 的 '+j.high+' 题建议只看“词对 → 答案”两列做闪记，别去记选项顺序。';
 }).catch(function(e){document.getElementById('note').textContent='数据加载失败：'+e.message});
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202305').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612210627').catch(function(){});});}</script>
 </body>
 </html>
