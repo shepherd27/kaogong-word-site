@@ -1,10 +1,10 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v22-202612200623';
+const VER='kg-v23-202612202132';
 const CORE=[
- './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
+ './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./home.html','./cuoti.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
  './manifest.webmanifest','./icon.svg',
- './data/zlfx/daily/index.json','./data/zlfx/pool/pool.json','./data/weeku/index.json','./data/weeku/err.json','./data/pd/pool.json'
+ './data/zlfx/daily/index.json','./data/zlfx/pool/pool.json','./data/weeku/index.json','./data/cuoti/zl/index.json','./data/cuoti/lb/index.json','./data/weeku/err.json','./data/pd/pool.json'
 ];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VER).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));

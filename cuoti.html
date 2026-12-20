@@ -1,0 +1,131 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>错题本 · 资料分析 / 类比推理</title>
+<style>
+:root{--fsz:1;--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 18px 80px}
+a{color:var(--acc);text-decoration:none}
+a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.top .back{font-size:12px;color:var(--sub)}
+.sub{color:var(--sub);font-size:12px;margin:6px 0 16px}
+.mods{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.mods a{border:1px solid var(--line);border-radius:14px;padding:3px 12px;color:var(--sub);background:#141a22;font-size:12.5px}
+.mods a.on{border-color:var(--acc);color:#fff;background:#24406e}
+.sum{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--sub)}
+.sum b{color:var(--fg);font-weight:600}
+.day{margin:22px 0 4px}
+.dhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.dhead .dt{font-size:15px;font-weight:700}
+.dhead .dm{font-size:11.5px;color:var(--sub);margin-left:auto}
+.pcard{background:var(--panel);border:1px solid var(--line);border-left:3px solid #33405a;border-radius:10px;padding:13px 15px 12px;margin:10px 0}
+.pcard:hover{border-left-color:var(--acc)}
+.pmeta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--sub);margin-bottom:9px}
+.tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11px}
+.tag.n{color:#f7aa30;font-weight:700}
+.tag.k{color:#c9d1db}
+.tag.y{color:var(--warn);border-color:#4a3a17}
+.stem{font-size:13.5px;line-height:1.95;color:#dde3ea;margin:0 0 10px}
+.mat{background:#12171e;border:1px solid #212833;border-radius:9px;padding:9px 11px;margin:0 0 10px;font-size:12.5px;line-height:1.8;color:#c9d1db}
+.mat summary{cursor:pointer;color:var(--sub);font-size:11.5px}
+.mat .mt{margin-top:6px;white-space:pre-wrap}
+.opts{display:grid;gap:6px;margin:0 0 10px}
+.opt{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--sub)}
+.opt.c{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.opt.m{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.12)}
+.opt .lb{opacity:.65;margin-right:5px;font-weight:700}
+.ans{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:13px;margin:0 0 8px}
+.ans .v{font-weight:700}
+.ans .v.ok{color:#8ee6a4}
+.ans .v.bad{color:#ffb0aa}
+.note{font-size:12.5px;color:#c9d1db;border-left:2px solid var(--purple);padding-left:9px;line-height:1.85}
+.note .lb{color:var(--purple);font-size:11px;margin-right:4px}
+.empty{color:var(--sub);text-align:center;padding:36px 10px;line-height:1.9}
+.empty b{color:var(--fg)}
+</style><link rel="manifest" href="manifest.webmanifest"></head>
+<body><div class="wrap">
+<div class="top"><h1 id="h1">错题本 · 资料分析</h1><a class="back" href="home.html">← 模块总览</a></div>
+<p class="sub" id="sub">按题型独立归档：资料分析 / 类比推理各自一套，按日期分组，带考点与解析。</p>
+<div class="mods">
+  <a href="weeku.html">① 逻辑填空错题</a>
+  <a href="cuoti.html?t=zl" data-k="zl">② 资料分析错题</a>
+  <a href="cuoti.html?t=lb" data-k="lb">③ 类比推理错题</a>
+</div>
+<div class="sum" id="sum"><span>读取中…</span></div>
+<div id="list"></div>
+</div>
+
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202132').catch(function(){});});}</script>
+<script src="ui-zoom.js?v=202612142530"></script>
+<script>
+var Q = new URLSearchParams(location.search);
+var T = (Q.get('t')||'zl').toLowerCase(); if(T!=='lb') T='zl';
+var META = {
+  zl:{name:'资料分析', desc:'粉笔资料分析卷里做错的题，按日期归档；每题带考点（题型）、全站正确率与用时。'},
+  lb:{name:'类比推理', desc:'粉笔类比推理卷里做错的题，按日期归档；每题带关系考点与解析。'}
+};
+document.getElementById('h1').textContent = '错题本 · ' + META[T].name;
+document.getElementById('sub').textContent = META[T].desc;
+Array.prototype.forEach.call(document.querySelectorAll('.mods a'), function(a){
+  if(a.getAttribute('data-k')===T) a.classList.add('on');
+});
+var sum=document.getElementById('sum'), list=document.getElementById('list');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fget(u,n){
+  n=n||2;
+  return fetch(u,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .catch(function(e){ if(n>0){ return new Promise(function(res){setTimeout(res,1200);}).then(function(){return fget(u,n-1);}); } throw e; });
+}
+function secTxt(s){ if(!s) return ''; return s<60? (s+'秒') : (Math.floor(s/60)+'分'+(s%60)+'秒'); }
+function card(it){
+  var opts = (it.opts||[]).map(function(o){
+    var cls = o.l===it.ans? 'c' : (o.l===it.mine? 'm' : '');
+    return '<div class="opt '+cls+'"><span class="lb">'+esc(o.l)+'</span>'+esc(o.t)+'</div>';
+  }).join('');
+  var kps = (it.kp||[]).map(function(k){return '<span class="tag k">'+esc(k)+'</span>';}).join('');
+  var meta = '<span class="tag n">第'+esc(it.no||'')+'题</span>'+kps
+    +(it.rate?'<span>全站正确率 '+esc(it.rate)+'</span>':'')
+    +(it.sec?'<span>用时 '+secTxt(it.sec)+'</span>':'');
+  var mat = it.mat? '<details class="mat"><summary>材料（点开看）</summary><div class="mt">'+esc(it.mat)+'</div></details>' : '';
+  var ana = it.ana? '<div class="note"><span class="lb">解析</span>'+esc(it.ana)+'</div>' : '';
+  var src = it.src? '<div class="tag" style="margin-top:8px">'+esc(it.src)+'</div>' : '';
+  return '<div class="pcard"><div class="pmeta">'+meta+'</div>'
+    + mat
+    + '<div class="stem">'+esc(it.stem)+'</div>'
+    + '<div class="opts">'+opts+'</div>'
+    + '<div class="ans"><span>你选 <span class="v bad">'+esc(it.mine||'—')+'</span></span><span>正确 <span class="v ok">'+esc(it.ans||'—')+'</span></span></div>'
+    + ana + src
+    + '<div style="margin-top:8px;font-size:11.5px"><a href="https://spa.fenbi.com/ti/exam/solution/'+esc(it.ex||'')+'?routecs=syzc&examcatid=1000006" target="_blank" rel="noopener">粉笔原题（含材料图）→</a></div>'
+    + '</div>';
+}
+fget('data/cuoti/'+T+'/index.json',3).then(function(idx){
+  if(!idx || !idx.days || !idx.days.length){
+    sum.innerHTML = '<span>累计 <b>0</b> 天 · <b>0</b> 道错题</span>';
+    list.innerHTML = '<div class="empty">这个模块还没有错题记录。<br>'
+      + (T==='lb'
+        ? '你最近的粉笔类比推理卷基本是<b>背题模式</b>（看了答案没作答），最近的两次作答卷也是全对，所以没有可归档的错题。<br>下次在粉笔里正常作答、做错了，第二天会自动进这里。'
+        : '等下一份作答过的资料分析卷做错题，就会进这里。')
+      + '</div>';
+    return;
+  }
+  var today = new Date(), ymd = today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2);
+  var todayN = (idx.days.filter(function(x){return x.d===ymd;})[0]||{}).n||0;
+  sum.innerHTML = '<span>累计 <b>'+idx.days.length+'</b> 天 · <b>'+idx.total+'</b> 道错题</span><span>·</span><span>今日新增 <b>'+todayN+'</b> 道</span><span>·</span><span>数据版本 '+esc(idx.ver||'')+'</span>';
+  return Promise.all(idx.days.map(function(d){ return fget('data/cuoti/'+T+'/'+d.d+'.json',2).catch(function(){return null;}); }))
+  .then(function(days){
+    days = days.filter(function(d){return d && d.items && d.items.length;});
+    list.innerHTML = days.map(function(d){
+      return '<div class="day"><div class="dhead"><span class="dt">'+esc(d.date)+'</span><span class="dm">'+d.items.length+' 道</span></div>'
+        + d.items.map(card).join('') + '</div>';
+    }).join('') || '<div class="empty">暂无错题</div>';
+  });
+}).catch(function(e){
+  sum.innerHTML = '<span style="color:#ff8b8b">数据加载失败：'+esc(e.message||e)+'</span>';
+});
+</script>
+</body></html>

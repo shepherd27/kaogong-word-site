@@ -22,7 +22,11 @@ a.card .go{color:var(--acc);font-size:12px;margin-top:9px}
 .now .h{font-size:13px;color:var(--sub);margin-bottom:8px}
 .now ul{margin:0;padding-left:18px;font-size:13px;line-height:1.9}
 .now a{color:var(--acc);text-decoration:none;border-bottom:1px dashed rgba(76,141,255,.4)}
-.foot{margin-top:20px;color:var(--sub);font-size:12px;line-height:1.9}
+.sec{margin:24px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px}
+.sec .n{font-size:17px;font-weight:800}
+.sec .tagx{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--sub)}
+.sec .d{font-size:12px;color:var(--sub);margin-left:auto}
+.foot{margin-top:26px;color:var(--sub);font-size:12px;line-height:1.9}
 </style>
 <style id="ux-polish">
 html{scroll-behavior:smooth}
@@ -37,53 +41,57 @@ button:active,a.btn:active{transform:scale(.985)}
 <body>
 <div class="wrap">
   <h1>考公备考站</h1>
-  <div class="sub">一张卡一个模块，点卡片直接进；每天先看上面的「今天做什么」。</div>
+  <div class="sub">按题型分模块：资料分析一块、类比推理一块、逻辑填空一块，各自独立进；每天先看上面的「今天做什么」。</div>
 
   <div class="now">
     <div class="h">今天做什么（建议顺序）</div>
     <ul>
-      <li><b>资料分析 10 篇</b>：<a href="drill.html">drill.html</a> —— 对应 3 天小循环里的“专项两天”。</li>
-      <li><b>常识高危 12 题</b>：<a href="csb.html">csb.html</a> —— 只看 ≤50% 那一段的「词对 → 答案」。</li>
-      <li><b>图谱复盘</b>：<a href="pm.html">pm.html</a> —— 点「集中率」，按占比和正确率找薄弱类。</li>
-      <li><b>错题回看</b>：<a href="weeku.html">weeku.html</a> —— 只改错题，别刷新题。</li>
+      <li><b>资料分析 10 篇</b>：<a href="drill.html">drill.html</a> —— 对应 3 天小循环里的“专项两天”，交卷后错题进 1/3/7/15/30 天复习队列。</li>
+      <li><b>类比推理图谱复盘</b>：<a href="pm.html">pm.html</a> —— 点「集中率」，按占比和正确率找薄弱类。</li>
+      <li><b>逻辑填空词条检索 + 错题本</b>：<a href="search.html">search.html</a> / <a href="weeku.html">weeku.html</a>。</li>
     </ul>
   </div>
 
+  <div class="sec"><span class="n">① 资料分析</span><span class="tagx">每天 10 篇 · 5 题/篇</span><span class="d">做题 → 判题 → 错题进复习队列</span></div>
+  <div class="grid">
+    <a class="card" href="drill.html">
+      <div class="t">每日 10 篇 <em>每天更新</em></div>
+      <div class="d">10 篇材料、每篇 5 题，带答案与解析；交卷给题型/速度分析，错题按 1/3/7/15/30 天回访。</div>
+      <div class="go">做今天的 10 篇 →</div>
+    </a>
+    <a class="card" href="cuoti.html?t=zl">
+      <div class="t">资料分析错题本 <em>独立模块</em></div>
+      <div class="d">粉笔资料分析卷里做错的题单独归档，按日期分组，带考点（题型）、全站正确率、用时和解析，可展开看材料。</div>
+      <div class="go">看资料错题 →</div>
+    </a>
+    <a class="card" href="quiz.html?subj=zl">
+      <div class="t">只抽资料分析</div>
+      <div class="d">从每日 10 篇的历史材料里随机组卷，只出资料分析题，不再和逻辑填空混着抽。</div>
+      <div class="go">组一套资料卷 →</div>
+    </a>
+  </div>
+
+  <div class="sec"><span class="n">② 类比推理</span><span class="tagx">519 题 · 常识并在本模块</span><span class="d">先判关系 → 图谱复盘</span></div>
   <div class="grid">
     <a class="card" href="pm.html">
-      <div class="t">类比推理 · 关系图谱 <em>519 题</em></div>
-      <div class="d">横向三列知识树，每类带积累卡与全部题目；顶部「集中率」可看题量分布与占比，支持“我的题量 / 粉笔题库”两套口径。</div>
+      <div class="t">关系图谱 <em>519 题</em></div>
+      <div class="d">横向三列知识树，每类带积累卡与全部题目；顶部「集中率」看题量分布与占比。</div>
       <div class="go">进图谱 →</div>
+    </a>
+    <a class="card" href="cuoti.html?t=lb">
+      <div class="t">类比推理错题本 <em>独立模块</em></div>
+      <div class="d">粉笔类比推理卷里做错的题单独归档，带关系考点与解析。现在是空的（最近的卷是背题模式或全对）。</div>
+      <div class="go">看类比错题 →</div>
     </a>
     <a class="card" href="csb.html">
       <div class="t">常识 · 作答对照表 <em>26 题</em></div>
-      <div class="d">按正确率从低到高排，多数题带 ✎ 逐题手写辨析（错项错在哪）。新题入库后自动重排。</div>
+      <div class="d">按正确率从低到高排，多数题带 ✎ 逐题手写辨析（错项错在哪）。</div>
       <div class="go">进对照表 →</div>
     </a>
-    <a class="card" href="drill.html">
-      <div class="t">资料分析 · 每日 10 篇 <em>每天更新</em></div>
-      <div class="d">10 篇材料、每篇 5 题，带答案与解析。适合当作每天的专项训练量。</div>
-      <div class="go">做今天的 10 篇 →</div>
-    </a>
-    <a class="card" href="index.html">
-      <div class="t">逻辑填空 · 词条检索</div>
-      <div class="d">输入词或近义词组，看词义速览、真题场景卡、搭配统计（12,303 题的语料）。</div>
-      <div class="go">去检索 →</div>
-    </a>
     <a class="card" href="pd.html">
-      <div class="t">判断推理 · 做题</div>
-      <div class="d">题库练习页，可随机抽题、按考点练；错了会自动进错题收藏。</div>
+      <div class="t">做题 · 判断推理</div>
+      <div class="d">题库练习页，可随机抽题、按考点练；错了自动进错题收藏。</div>
       <div class="go">去做题 →</div>
-    </a>
-    <a class="card" href="weeku.html">
-      <div class="t">错题收藏</div>
-      <div class="d">按日期分组查看错题词与辨析，复盘时只改这里面的题。</div>
-      <div class="go">看错题 →</div>
-    </a>
-    <a class="card" href="stats.html">
-      <div class="t">学习统计 · 打卡</div>
-      <div class="d">做题量、正确率、连续天数；用来判断这周是不是真的推进了。</div>
-      <div class="go">看统计 →</div>
     </a>
     <a class="card" href="changshi.html">
       <div class="t">常识积累（知识点版）</div>
@@ -92,8 +100,51 @@ button:active,a.btn:active{transform:scale(.985)}
     </a>
   </div>
 
+  <div class="sec"><span class="n">③ 逻辑填空（言语理解）</span><span class="tagx">词条检索 · 错题词辨析</span><span class="d">查词 → 改错题</span></div>
+  <div class="grid">
+    <a class="card" href="search.html">
+      <div class="t">词条检索 <em>人民网语料</em></div>
+      <div class="d">输入词或近义词组，看词义速览、真题场景卡、搭配统计；语料每早重建分片。</div>
+      <div class="go">去检索 →</div>
+    </a>
+    <a class="card" href="weeku.html">
+      <div class="t">逻辑填空错题收藏 <em>独立模块</em></div>
+      <div class="d">把「选错的实词 / 成语」和正确项配成一对，按日期归档，点词直接查词条。</div>
+      <div class="go">看错题辨析 →</div>
+    </a>
+    <a class="card" href="quiz.html?subj=lf">
+      <div class="t">只抽逻辑填空</div>
+      <div class="d">只从错题词题库里抽，不和资料分析混练。</div>
+      <div class="go">组一套填空卷 →</div>
+    </a>
+  </div>
+
+  <div class="sec"><span class="n">④ 统计与工具</span></div>
+  <div class="grid">
+    <a class="card" href="today.html">
+      <div class="t">今日清单</div>
+      <div class="d">当天该做的题、到期错题卡，一页看完。</div>
+      <div class="go">看今日清单 →</div>
+    </a>
+    <a class="card" href="stats.html">
+      <div class="t">学习统计 · 打卡</div>
+      <div class="d">做题量、正确率、连续天数；用来判断这周是不是真的推进了。</div>
+      <div class="go">看统计 →</div>
+    </a>
+    <a class="card" href="toolbox.html">
+      <div class="t">工具箱</div>
+      <div class="d">小工具集合：计时、换算、速查。</div>
+      <div class="go">开工具箱 →</div>
+    </a>
+    <a class="card" href="index.html">
+      <div class="t">工作台首页</div>
+      <div class="d">今日题量、正确率、待复习错题，一眼看进度。</div>
+      <div class="go">回工作台 →</div>
+    </a>
+  </div>
+
   <div class="foot">
-    网址直接从根路径进：shepherd27.github.io/kaogong-word-site/ （即本页的上层入口 index.html，页顶也有同一条导航条）。<br>
+    网址：shepherd27.github.io/kaogong-word-site/home.html<br>
     页面有旧版本时按 Ctrl + F5 强制刷新；数据版本见各页底部。
   </div>
 </div>

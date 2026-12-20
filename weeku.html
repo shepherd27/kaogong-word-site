@@ -89,18 +89,22 @@ h1{font-size:calc(20px * var(--fsz,1));margin:0}
 .mlb{font-size:calc(10.5px * var(--fsz,1));color:var(--sub);margin-right:-2px}
 .mwhy{font-size:calc(12px * var(--fsz,1));color:#c9d1db;line-height:1.8;margin-top:5px}
 .mwhy .lb{color:var(--purple);font-size:calc(10.5px * var(--fsz,1));margin-right:4px}
+.mods{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.mods a{border:1px solid var(--line);border-radius:14px;padding:3px 12px;color:var(--sub);background:#141a22;font-size:calc(12.5px * var(--fsz,1))}
+.mods a.on{border-color:var(--acc);color:#fff;background:#24406e}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1116">
 </head><body><div class="wrap">
 <div class="top"><h1>错题收藏 · 逻辑填空</h1><a class="back" href="index.html">← 主页</a></div>
 <p class="sub">每天把粉笔逻辑填空错题里「选错的实词 / 成语」和正确项配成一对，按日期归档；点词直接查词条。</p>
 
+<div class="mods"><a class="on" href="weeku.html">① 逻辑填空错题</a><a href="cuoti.html?t=zl">② 资料分析错题</a><a href="cuoti.html?t=lb">③ 类比推理错题</a></div>
 <div class="sum" id="sum"><span>读取中…</span></div>
 <div class="fbar" id="fbar"></div>
 <div id="list"></div>
 </div>
 
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612200623').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202132').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <script src="ui-zoom.js?v=202612142530"></script>
 <script src="anno-zoom.js?v=202612153000"></script>

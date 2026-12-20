@@ -84,6 +84,10 @@ h2{font-size:calc(13px * var(--fsz,1));color:var(--sub);font-weight:600;letter-s
 .modnav a.mhome{color:#fff;background:#24406e;border-color:#4c8dff;font-weight:600}
 .mod .mlinks a{display:inline-block;margin:9px 6px 0 0;font-size:calc(11.5px * var(--fsz,1));color:#4c8dff;text-decoration:none;border:1px solid #2b3a52;padding:3px 9px;border-radius:999px;background:#16233a}
 .mod .mlinks a:hover{border-color:var(--acc);background:#1d2d47}
+.sec{margin:22px 0 10px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:7px}
+.sec .n{font-size:16px;font-weight:800}
+.sec .tagx{font-size:11px;border:1px solid var(--line);border-radius:10px;padding:1px 8px;color:var(--sub)}
+.sec .d{font-size:12px;color:var(--sub);margin-left:auto}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0e1116">
 <style id="ux-polish">
@@ -96,7 +100,7 @@ button:active,a.btn:active{transform:scale(.985)}
 @media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body><div class="wrap">
-<div class="modnav"><a class="mhome" href="home.html">模块总览</a><a href="pm.html">类比图谱</a><a href="csb.html">常识对照表</a><a href="search.html">词条检索</a><a href="drill.html">资料10篇</a><a href="weeku.html">错题</a><a href="stats.html">统计</a></div>
+<div class="modnav"><a class="mhome" href="home.html">模块总览</a><a href="drill.html">资料10篇</a><a href="cuoti.html?t=zl">资料错题</a><a href="pm.html">类比图谱</a><a href="cuoti.html?t=lb">类比错题</a><a href="search.html">词条检索</a><a href="weeku.html">填空错题</a><a href="stats.html">统计</a></div>
 
 
 <div class="hd"><h1>备考工作台</h1><span class="hdd" id="hdd">—</span></div>
@@ -139,38 +143,65 @@ button:active,a.btn:active{transform:scale(.985)}
 </div>
 
 <h2>模块</h2>
+<div class="sec"><span class="n">① 资料分析</span><span class="tagx">每天 10 篇 · 5 题/篇</span><span class="d">做题 → 判题 → 错题进复习队列</span></div>
+<div class="mods">
+  <a class="mod" href="drill.html">
+    <span class="idx">1</span>
+    <div class="mt">每日 10 篇</div>
+    <div class="mv" id="m3v">—<small>题已判</small></div>
+    <div class="ms" id="m3s">资料分析 · 只判题型 + 六段解析</div>
+  </a>
+  <a class="mod" href="cuoti.html?t=zl">
+    <span class="idx">2</span>
+    <div class="mt">资料分析错题本</div>
+    <div class="mv">12<small>道 · 3 天</small></div>
+    <div class="ms">粉笔资料卷做错的题单独归档 · 按日期分组 · 带考点与解析</div>
+  </a>
+  <a class="mod" href="quiz.html?subj=zl">
+    <span class="idx">3</span>
+    <div class="mt">只抽资料分析</div>
+    <div class="mv" id="m4v">—<small>题可抽</small></div>
+    <div class="ms" id="m4s">资料 + 填空分题组卷</div>
+  </a>
+</div>
+
+<div class="sec"><span class="n">② 类比推理</span><span class="tagx">519 题 · 常识并在本模块</span><span class="d">先判关系 → 图谱复盘</span></div>
+<div class="mods">
+  <div class="mod">
+    <span class="idx">4</span>
+    <div class="mt">类比推理 · 关系图谱</div>
+    <div class="mv">519<small>题类比 · 常识在本模块内</small></div>
+    <div class="ms">先判关系 → 关系图谱复盘；常识对应是其中一类，单独有作答对照表</div>
+    <div class="mlinks"><a href="pm.html">关系图谱 →</a><a href="csb.html">常识对照表 →</a><a href="changshi.html">常识积累 →</a><a href="pd.html">做题 →</a></div>
+  </div>
+  <a class="mod" href="cuoti.html?t=lb">
+    <span class="idx">5</span>
+    <div class="mt">类比推理错题本</div>
+    <div class="mv">0<small>道 · 暂无</small></div>
+    <div class="ms">粉笔类比卷做错的题单独归档 · 现在是空的（近期是背题模式或全对）</div>
+  </a>
+</div>
+
+<div class="sec"><span class="n">③ 逻辑填空（言语）</span><span class="tagx">词条检索 · 错题词辨析</span><span class="d">查词 → 改错题</span></div>
 <div class="mods">
   <a class="mod" href="search.html">
-    <span class="idx">①</span>
+    <span class="idx">6</span>
     <div class="mt">词条检索</div>
     <div class="mv" id="m1v">—<small>词条</small></div>
     <div class="ms">人民网语料每日早上更新 · 深链 <b>#w=词</b></div>
   </a>
   <a class="mod" href="weeku.html">
-    <span class="idx">②</span>
-    <div class="mt">错题收藏</div>
+    <span class="idx">7</span>
+    <div class="mt">逻辑填空错题收藏</div>
     <div class="mv" id="m2v">—<small>组辨析</small></div>
     <div class="ms" id="m2s">按日期归档 · 按题型筛选</div>
   </a>
-  <a class="mod" href="drill.html">
-    <span class="idx">③</span>
-    <div class="mt">每日 10 篇</div>
-    <div class="mv" id="m3v">—<small>题已判</small></div>
-    <div class="ms" id="m3s">资料分析 · 只判题型 + 六段解析</div>
+  <a class="mod" href="quiz.html?subj=lf">
+    <span class="idx">8</span>
+    <div class="mt">只抽逻辑填空</div>
+    <div class="mv">错题词<small>组卷</small></div>
+    <div class="ms">只从错题词题库抽，不和资料分析混练</div>
   </a>
-  <a class="mod" href="quiz.html">
-    <span class="idx">④</span>
-    <div class="mt">随机抽题</div>
-    <div class="mv" id="m4v">—<small>题</small></div>
-    <div class="ms" id="m4s">资料分析 + 逻辑填空混练</div>
-  </a>
-  <div class="mod">
-    <span class="idx">⑤</span>
-    <div class="mt">类比推理</div>
-    <div class="mv">519<small>题类比 · 常识在本模块内</small></div>
-    <div class="ms">先判关系 → 关系图谱复盘；常识对应是其中一类，单独有作答对照表</div>
-    <div class="mlinks"><a href="pm.html">关系图谱 →</a><a href="csb.html">常识对照表 →</a><a href="changshi.html">常识积累 →</a><a href="pd.html">做题 →</a></div>
-  </div>
 </div>
 
 <div class="foot" id="foot">错题每晚 19:00 后更新进站；人民网语料每早重建分片。收藏与词库支持云同步（完整统计页「云同步」）。</div>
@@ -420,7 +451,7 @@ function fget(u,asText){
   }).catch(()=>{});
 })();
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612200623').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202132').catch(function(){});});}</script>
 <script>
 var TIPS=[
  {k:'题型',x:'“占/比重/占比”只有一个时点→现期比重，一次除法就够，别去算增速。'},
