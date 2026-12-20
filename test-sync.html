@@ -30,4 +30,5 @@ setTimeout(function(){
     + '\nREMOTE=' + JSON.stringify(Object.keys(REMOTE.words))
     + '\nDEL=' + JSON.stringify(JSON.parse(localStorage.getItem('wordFavDelV1')||'{}'));
 }, 1200);
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202305').catch(function(){});});}</script>
+</body></html>

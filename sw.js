@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v1 */
-const VER='kg-v24-202612202248';
+const VER='kg-v25-202612202305';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./home.html','./cuoti.html','./quiz.html','./pd.html','./pm.html','./changshi.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
@@ -19,8 +19,12 @@ self.addEventListener('fetch',e=>{
   if(url.origin!==location.origin)return;
   const isHtml=req.mode==='navigate'||/\.html?($|\?)/.test(url.pathname);
   if(isHtml){
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
-      .catch(()=>caches.match(req,{ignoreSearch:true}).then(r=>r||caches.match('./index.html',{ignoreSearch:true}))));
+    // 页面：先出缓存（秒开），后台静默更新；下次打开即是新版本
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
+      const net=fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;});
+      if(hit){net.catch(()=>{});return hit;}
+      return net.catch(()=>caches.match('./index.html',{ignoreSearch:true}));
+    }));
     return;
   }
   if(/\/data\//.test(url.pathname)){
@@ -32,8 +36,12 @@ self.addEventListener('fetch',e=>{
       }));
       return;
     }
-    e.respondWith(fetch(req).then(r=>{const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});return r;})
-      .catch(()=>caches.match(req,{ignoreSearch:true})));
+    // 普通数据：先出缓存，后台更新（stale-while-revalidate）
+    e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
+      const net=fetch(req).then(r=>{if(r&&r.status===200){const cp=r.clone();caches.open(VER).then(c=>c.put(req,cp)).catch(()=>{});}return r;});
+      if(hit){net.catch(()=>{});return hit;}
+      return net;
+    }));
     return;
   }
   e.respondWith(caches.match(req,{ignoreSearch:true}).then(hit=>{
