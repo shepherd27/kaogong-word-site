@@ -607,4 +607,5 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='Enter'){e.preventDefault();go(n)}
   else if(e.key===' '){e.preventDefault();if(n.children&&n.children.length){toggle(n);setTimeout(function(){var o=LAY.nodes.filter(function(q){return q.n.id===n.id})[0];if(o)focusNode(o)},200)}}
 });
-</script></body></html>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612202248').catch(function(){});});}</script>
+</body></html>
