@@ -35,6 +35,7 @@ body{margin:0;background:#0d1015;color:#dfe4ec;font:15px/1.7 -apple-system,"Ping
 .row.hide .c.r::before{content:'点开看答案';color:#5b6675;font-size:12.5px;font-weight:400}
 .row.hide .wr{visibility:hidden}
 .wr{display:block;font-size:12px;color:#6b7584;text-decoration:line-through;font-weight:400;margin-top:2px}
+.src{display:inline-block;font-size:11px;color:#8fa7d6;border:1px solid #2c3f60;background:#16202f;border-radius:5px;padding:0 5px;margin-right:6px;vertical-align:1px;font-weight:400}
 .legend{font-size:12px;color:#7d8899;margin-top:8px}
 @media(max-width:640px){
  .row{grid-template-columns:1fr}
@@ -67,7 +68,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function rowsHtml(rows){
   return rows.map(function(r){
     return '<div class="row'+(hide?' hide':'')+'"><div class="c l">'+esc(r.l)+'</div>'
-      +'<div class="c r">'+esc(r.r)+(r.w?'<span class="wr">'+esc(r.w)+'</span>':'')+'</div>'
+      +'<div class="c r">'+(r.s==='k'?'<span class="src">通用</span>':'')+esc(r.r)+(r.w?'<span class="wr">'+esc(r.w)+'</span>':'')+'</div>'
       +'<div class="c n">'+(r.k?'<div class="nk">'+esc(r.k)+'</div>':'')
       +'<div class="nt">'+esc(r.n||'')+'</div>'
       +(r.d?'<div class="nd">'+esc(r.d)+'</div>':'')+'</div></div>';
@@ -89,7 +90,7 @@ function render(){
 }
 function bar(){
   var n=D.groups.reduce(function(a,g){return a+g.rows.length},0);
-  document.getElementById('sub').textContent=D.groups.length+' 组 · '+n+' 条对应关系，全部来自你做过的类比题。';
+  document.getElementById('sub').textContent=D.groups.length+' 组 · '+n+' 条对应关系：题库池 519 道类比题里涉及的 + 常见诗句典故人物常识底表（标「通用」）。';
   var h='<span class="btn'+(F==='all'?' on':'')+'" data-f="all">全部</span>';
   D.groups.forEach(function(g,i){h+='<span class="btn'+(F===String(i)?' on':'')+'" data-f="'+i+'"><span style="display:inline-block;width:7px;height:7px;border-radius:2px;background:'+g.icon+';margin-right:5px;vertical-align:1px"></span>'+esc(g.g)+'</span>'});
   h+='<span class="btn'+(hide?' on':'')+'" id="b-hide">遮答案自测</span>';
@@ -99,5 +100,5 @@ function bar(){
 }
 fetch('data/pd/changshi.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;bar();render();})
 .catch(function(e){document.getElementById('view').textContent='加载失败：'+e.message});
-</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612221951').catch(function(){});});}</script>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222030').catch(function(){});});}</script>
 </body></html>

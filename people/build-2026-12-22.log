@@ -1,0 +1,15 @@
+[   4s] docs 2000 words 7923
+[   8s] docs 4000 words 8113
+[  12s] docs 6000 words 8204
+[  16s] docs 8000 words 8241
+[  20s] docs 10000 words 8268
+[  22s] docs 12000 words 8290
+[  27s] docs 14000 words 8303
+[  31s] docs 16000 words 8311
+[  34s] docs 18000 words 8322
+[  39s] docs 20000 words 8336
+[  42s] docs 22000 words 8341
+[  45s] docs 24000 words 8344
+[  49s] docs scanned 24997 hit words 8347
+[  54s] shards written total 3205KB max 64KB
+[  54s] words with corpus 8347 entries 24325 missing idx 0

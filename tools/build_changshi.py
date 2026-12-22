@@ -10,6 +10,7 @@ POOL = os.path.join(ROOT, "data/pd/pool.json")
 
 GROUPS = [("常识", "#e0a34a"), ("成语词义", "#e0674a"), ("历史", "#a97cf0"), ("诗句", "#5b8cff")]
 OLD2NEW = {
+    "常识": "常识", "成语词义": "成语词义", "历史": "历史", "诗句": "诗句",
     "地名与风物": "常识", "建筑、生活与其他": "常识",
     "名画与作者": "历史", "文学与人物": "历史",
     "成语与历史人物": "成语词义",
@@ -111,6 +112,15 @@ NEW = [
 ]
 
 
+BASE = []
+try:
+    from base_poem_story import BASE_POEM, BASE_STORY
+    from base_people_sci import BASE_PEOPLE, BASE_SCI
+    BASE = BASE_POEM + BASE_STORY + BASE_PEOPLE + BASE_SCI
+except Exception as e:  # 底表缺失不影响题库部分
+    print("BASE 导入失败：", e)
+
+
 def load():
     old = json.load(open(CS))
     return old
@@ -140,11 +150,23 @@ def main():
             item["w"] = w
         buckets[nb].append(item)
         added += 1
+    base_added = 0
+    for row in BASE:
+        nb, l, r, k, n = row[:5]
+        d = row[5] if len(row) > 5 else ""
+        key = re.sub(r"\s", "", l)
+        if key in seen:
+            continue
+        seen.add(key)
+        item = {"l": l, "r": r, "k": k, "n": n, "d": d, "s": "k"}
+        buckets[nb].append(item)
+        base_added += 1
+        added += 1
     groups = [{"g": g, "icon": ic, "rows": buckets[g]} for g, ic in GROUPS if buckets[g]]
-    out = {"ver": "cs-20261222", "fromPool": 519, "groups": groups,
+    out = {"ver": "cs-20261222b", "fromPool": 519, "groups": groups,
            "count": sum(len(x["rows"]) for x in groups)}
     json.dump(out, open(CS, "w"), ensure_ascii=False)
-    print("新增 %d 条，共 %d 条" % (added, out["count"]))
+    print("题库新增 %d 条，通用底表新增 %d 条，共 %d 条" % (added - base_added, base_added, out["count"]))
     for g in groups:
         print(" -", g["g"], len(g["rows"]))
 
