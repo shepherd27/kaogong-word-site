@@ -140,7 +140,7 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 </head>
 <body>
 <script src="srs.js?v=202612182000"></script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222030').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222150').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <h1>资料分析 · 每日 10 篇</h1>
@@ -399,17 +399,33 @@ function fetchDaily(){
       return fetch('data/zlfx/daily/'+f+'?t='+nowTs()).then(function(r){return r.json();});
     });
 }
+function loadTypeDB(n){
+  n=n||0;
+  return new Promise(function(res,rej){
+    var ac=(typeof AbortController!=='undefined')?new AbortController():null;
+    var to=setTimeout(function(){if(ac)ac.abort();},9000);
+    fetch('data/zlfx/typeid.json?t='+nowTs(),{cache:'no-store',signal:ac?ac.signal:undefined}).then(function(r){
+      clearTimeout(to);if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
+    }).then(function(j){clearTimeout(to);res(j);}).catch(function(e){
+      clearTimeout(to);
+      if(n<2){setTimeout(function(){loadTypeDB(n+1).then(res,rej);},1200);}else rej(e);
+    });
+  });
+}
 function openType(){
   var t=document.getElementById('v-train');
   var v=document.getElementById('v-list');
   v.style.display='none';t.style.display='block';
   if(!TYPE_DB){
-    t.innerHTML='<div class="card mini">正在加载题型识别材料…</div>';
-    return fetch('data/zlfx/typeid.json?t='+nowTs()).then(function(r){return r.json();}).then(function(j){
-      TYPE_DB=j;DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;openPaper(TYPE_DB.papers[0].id);
-    }).catch(function(e){t.innerHTML='<div class="card">题型识别材料加载失败：'+e.message+'</div>';});
+    t.innerHTML='<div class="card mini">正在加载题型识别题库…</div>';
+    return loadTypeDB().then(function(j){
+      TYPE_DB=j;DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;renderTypeList();
+    }).catch(function(e){
+      t.innerHTML='<div class="card">题型识别题库加载失败（'+(e&&e.message?e.message:e)+'）<div class="mini" style="margin-top:6px">检查网络后点重试，或换个标签再回来。</div><button class="btn sm" id="tp-retry" style="margin-top:8px">重试</button></div>';
+      var b=document.getElementById('tp-retry');if(b)b.onclick=function(){TYPE_DB=null;openType();};
+    });
   }
-  DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;openPaper(TYPE_DB.papers[0].id);
+  DAILY=DAILY||DB;DB=TYPE_DB;TMODE=true;renderTypeList();
 }
 var TYPE_DB=null;
 
@@ -642,7 +658,84 @@ function bindPager(no){
     };
   }
 }
+
+/* ---------------- 题型识别：只判题型，不给材料数据 ---------------- */
+function renderTypeList(){
+  var t=document.getElementById('v-train');t.style.display='block';
+  document.getElementById('v-list').style.display='none';
+  DB=TYPE_DB;TMODE=true;
+  var tot=TYPE_DB.papers.reduce(function(a,p){return a+p.qs.length;},0);
+  var h='<div class="card mini" style="margin-bottom:10px">'+tot+' 道题干，只判题型、不算数。'+TIPS.replace(/^<div class="card mini" style="margin-bottom:10px">|<\/div>$/g,'')+'</div>';
+  TYPE_DB.papers.forEach(function(p){
+    h+='<div class="card" style="margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">'
+      +'<div><b>'+escx(p.src)+'</b><div class="mini" style="margin-top:4px">'+p.qs.length+' 题 · 4 个题型选项</div></div>'
+      +'<button class="btn sm" data-tp="'+p.id+'">开始判题型</button></div></div>';
+  });
+  h+='<div class="row" style="margin-top:6px;justify-content:flex-start"><button class="btn sm" id="tpback">← 回今日 10 篇</button></div>';
+  t.innerHTML=h;
+  t.querySelectorAll('[data-tp]').forEach(function(b){b.onclick=function(){openTypeOnly(b.getAttribute('data-tp'));};});
+  var bb=document.getElementById('tpback');
+  if(bb)bb.onclick=function(){t.style.display='none';DB=DAILY;TMODE=false;document.getElementById('v-list').style.display='block';renderList();};
+  window.scrollTo(0,0);
+}
+
+var TIPS='<div class="card mini" style="margin-bottom:10px">只看题干问法，不看材料里的数字。问「是／为多少」→ 现期量；问「上年／基期是多少」→ 基期量；问「增长／减少多少」→ 增长量；问「增长／下降百分之几」→ 增长率；问「比重、占比、比率比上年升/降几个百分点」→ 两期比重；问「平均每、人均、单位面积」→ 平均数；问「比重是多少」→ 现期比重。选完立刻看识别关键词，别去算。</div>';
+function openTypeOnly(pid){
+  PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
+  CUR={pid:pid,ans:{},picks:{}};
+  var saved=load(curKey(),{});
+  if(saved.pid===pid)CUR.ans=saved.ans||{};
+  document.getElementById('v-list').style.display='none';
+  var t=document.getElementById('v-train');t.style.display='block';
+  var qh=PAPER.qs.map(function(q){
+    return '<div class="q" id="q'+q.no+'" data-no="'+q.no+'">'
+      +'<h4>第 '+q.no+' 题<span class="mini" style="margin-left:8px">判题型</span></h4>'
+      +'<div class="stem">'+q.stem+'</div>'
+      +'<div class="cats">'+q.opts.map(function(o){return '<button class="cat" data-c="'+escx(o.t)+'">'+o.l+'. '+escx(o.t)+'</button>';}).join('')+'</div>'
+      +'<div class="fb" style="display:none"></div></div>';
+  }).join('');
+  t.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:10px">'
+    +'<button class="btn sm" id="backbtn">← 返回列表</button>'
+    +'<div class="mini">题型识别 · '+(PAPER.src||'')+'　'+PAPER.qs.length+' 题　只判题型，不用算</div></div>'
+    +TIPS
+    +'<div class="qs" id="qwrap">'+qh+'</div>';
+  document.getElementById('backbtn').onclick=function(){ renderTypeList(); };
+  PAPER.qs.forEach(function(q){
+    var el=document.getElementById('q'+q.no);
+    el.querySelectorAll('.cat').forEach(function(b){
+      b.onclick=function(){pickCatType(q,el,b.getAttribute('data-c'));};
+    });
+    var st=CUR.ans[q.no];
+    if(st&&st.chosen){fbType(q,el,st);}
+  });
+  window.scrollTo(0,0);bindFs();
+}
+function pickCatType(q,el,c){
+  var st=CUR.ans[q.no]||{};if(st.chosen)return;
+  var sec=Math.min(600,Math.round((nowTs()-(qStart[q.no]||nowTs()))/1000));
+  st.guess=c;st.chosen=c;st.sec=sec<1?1:sec;
+  st.right=(c===q.type);st.hit='none';
+  CUR.ans[q.no]=st;save(curKey(),CUR);
+  var tr=load(TREC_KEY,[]);tr.push({ts:nowTs(),no:q.no,chosen:c,right:st.right,hit:'none',sec:st.sec});save(TREC_KEY,tr.slice(-600));
+  fbType(q,el,st);
+}
+function fbType(q,el,st){
+  var ok=st.right;
+  el.querySelectorAll('.cat').forEach(function(b){
+    var c=b.getAttribute('data-c');b.classList.remove('on','right','wrong');b.disabled=true;
+    if(c===q.type)b.classList.add('right');
+    if(c===st.chosen){b.classList.add('on');if(!ok)b.classList.add('wrong');}
+  });
+  var why=(!ok&&q.why&&q.why[st.chosen])?q.why[st.chosen]:'';
+  var fb=el.querySelector('.fb');fb.style.display='block';
+  fb.innerHTML='<div><b>正确题型</b> '+q.type+(ok?'　✔ 判对了':'　✘ 你判了「'+(st.chosen||'—')+'」')+'</div>'
+    +(why?('<div><b>为什么不是它</b> '+st.chosen+'：'+why+'</div>'):'')
+    +(q.tip?('<div><b>识别关键词</b> '+q.tip+'</div>'):'')
+    +'<div><b>用时</b> '+fmt(st.sec)+'</div>';
+}
 function openPaper(pid){
+  var p0=DB.papers.filter(function(p){return p.id===pid;})[0];
+  if(p0&&p0.mode==='type'){return openTypeOnly(pid);}
   PAPER=DB.papers.filter(function(p){return p.id===pid;})[0];
   CUR={pid:pid,ans:{},picks:{}};
   var saved=load(curKey(),{});
