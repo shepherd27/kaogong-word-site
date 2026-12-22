@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>类比里的常识 · 对照表</title>
+<title>类比里的常识 · 四类对照表（常识/成语/历史/诗句）</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0e1116"><link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}
@@ -55,11 +55,11 @@ button:active,a.btn:active{transform:scale(.985)}
 </style>
 </head><body>
 <div class="wrap">
-  <div class="hd"><h1>类比里的常识 · 对照表</h1><span><a href="csb.html" style="color:#e0a34a">作答对照表</a><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
+  <div class="hd"><h1>类比里的常识 · 四类对照表</h1><span><a href="csb.html" style="color:#e0a34a">作答对照表</a><a href="pm.html">图谱</a><a href="pd.html">做题</a><a href="index.html">主页</a></span></div>
   <div class="sub" id="sub">读取中…</div>
   <div class="bar" id="bar"></div>
   <div id="view"></div>
-  <div class="legend">绿色＝正确项；灰色划线＝题目里故意设的错配。第三列：<b style="color:#ffcf7a">💡黄字是一句记忆钩子</b>，先背它；第二行是定位；灰字是来历和为什么会错。开「遮答案」自测：右边先盖住，想好再点行。</div>
+  <div class="legend">全表按 <b>常识 / 成语词义 / 历史 / 诗句</b> 四类归档，词对全部取自题库池 519 道题。<br>绿色＝正确项；灰色划线＝题目里故意设的错配。第三列：<b style="color:#ffcf7a">💡黄字是一句记忆钩子</b>，先背它；第二行是定位；灰字是来历和为什么会错。开「遮答案」自测：右边先盖住，想好再点行。</div>
 </div>
 <script>
 var D=null,F='all',hide=false;
@@ -99,5 +99,5 @@ function bar(){
 }
 fetch('data/pd/changshi.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;bar();render();})
 .catch(function(e){document.getElementById('view').textContent='加载失败：'+e.message});
-</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612210627').catch(function(){});});}</script>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612221951').catch(function(){});});}</script>
 </body></html>
