@@ -140,7 +140,7 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 </head>
 <body>
 <script src="srs.js?v=202612182000"></script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222150').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222215').catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <div class="wrap">
 <h1>资料分析 · 每日 10 篇</h1>
@@ -180,7 +180,7 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 <script>
 var CATS=['简单计算','增长量','增长率','比重','平均数','倍数比值','综合分析'];
 var REC_KEY='zlfx.drill.rec.v1', TOK_KEY='zlfx.gh.token';
-function curKey(){return (PAPER&&PAPER.mode==='type')?'zlfx.type.cur.v1':'zlfx.drill.cur.v1';}
+function curKey(){return (PAPER&&PAPER.mode==='type')?'zlfx.type.cur.v2':'zlfx.drill.cur.v1';}
 var REPO='shepherd27/kaogong-word-site', CPATH='data/zlfx/drill.json';
 var APIURL='https://api.github.com/repos/'+REPO+'/contents/'+CPATH;
 
@@ -846,7 +846,7 @@ function pickHit(q,pk){
   if(got>=(q.s||[]).length)return 'full';
   return got?'part':'miss';
 }
-var TREC_KEY='zlfx.type.rec.v1';
+var TREC_KEY='zlfx.type.rec.v2';
 function showFB(q,el,st){
   var tgt=(PAPER.mode==='type')?q.type:(q.typeFine||primaryType(q.type));
   var ok=(st.right!==undefined)?st.right:(PAPER.mode==='type'?(st.chosen===q.type):(st.guess===tgt));
