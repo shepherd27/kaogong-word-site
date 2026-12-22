@@ -73,12 +73,23 @@ def canon(t):
 def main():
     pool = json.load(open(POOL))
     items = []
+    dropped = 0
     for p in pool["papers"]:
         for q in p["qs"]:
             t = canon(q.get("type") or "")
-            if not t:
+            if not t or t in ("统计表", "文字资料"):
+                dropped += 1
                 continue
-            items.append({"stem": q["stem"].strip(), "type": t,
+            s = q["stem"].strip()
+            # 只保留「看题干问法就能定题型」的题，避免材料年份不可见时判出矛盾
+            if t.startswith("基期") or t.startswith("间隔"):
+                if not re.search(r"上年|去年|基期|同期|隔|相比|比.{0,6}年", s):
+                    dropped += 1
+                    continue
+            if t == "两期比重" and not re.search(r"上年|同期|相比|升|降|提高|下降|变化|百分点", s):
+                dropped += 1
+                continue
+            items.append({"stem": s, "type": t,
                           "src": " · ".join([x for x in [" ".join(q.get("kp") or []) if isinstance(q.get("kp"),list) else (q.get("kp") or ""), p.get("src") or ""] if x])})
     random.seed(20261222)
     qs = []
@@ -106,11 +117,11 @@ def main():
     for k in range(0, len(qs), 20):
         chunk = qs[k:k + 20]
         papers.append({"id": "tp%d" % (k // 20 + 1), "kind": "只判题型", "text": "",
-                       "mode": "type", "src": "第 %d–%d 题 · 资料分析题库池" % (k + 1, k + len(chunk)),
+                       "mode": "type", "src": "第 %d–%d 题 · 题库池（题干可判）" % (k + 1, k + len(chunk)),
                        "qs": chunk})
     out = {"date": "pool", "mode": "type", "sents": [], "papers": papers}
     json.dump(out, open(OUT, "w"), ensure_ascii=False)
-    print("题型 %d 道，分 %d 组" % (len(qs), len(papers)))
+    print("可判题型 %d 道，分 %d 组（剔除 %d 道题干不足以定题型的）" % (len(qs), len(papers), dropped))
     print("类型分布：", {t: sum(1 for q in qs if q["type"] == t) for t in TIP})
 
 
