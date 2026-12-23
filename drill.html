@@ -8,6 +8,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:#0e1116;color:#e6e9ee;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px}
 .wrap{max-width:1180px;margin:0 auto;padding:16px 14px 60px}
+.hrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hrow .upd{margin-left:auto;font-size:12px;white-space:nowrap}
+.upd.busy{opacity:.7}
 h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tab{padding:9px 16px;border-radius:10px;background:#151a21;border:1px solid #2b3440;cursor:pointer;font-size:15px}
@@ -140,10 +143,10 @@ h1{font-size:20px;margin:6px 0 12px;letter-spacing:.5px}
 </head>
 <body>
 <script src="srs.js?v=202612182000"></script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222215').catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612230800',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 <script src="sync.js?v=20261218b"></script>
 <div class="wrap">
-<h1>资料分析 · 每日 10 篇</h1>
+<div class="hrow"><h1>资料分析 · 每日 10 篇</h1><button class="btn sm upd" id="hardup" title="清掉旧缓存，重新载入最新页面">↻ 强制更新</button></div>
 <div class="tabs">
   <div class="tab on" data-v="list">今日 10 篇</div>
   <div class="tab" data-v="rec">训练记录</div>
@@ -1226,6 +1229,21 @@ fetchDaily().then(function(j){
   if(location.hash==='#rev'||location.hash==='#srs')openReview();
   else if(location.hash==='#type'){TMODE=false;openType();}})
   .catch(function(e){document.getElementById('v-list').innerHTML='<div class="card">题库加载失败：'+e.message+'</div>';});
+</script>
+
+<script>
+(function(){
+  var b=document.getElementById('hardup');
+  if(!b)return;
+  b.addEventListener('click',function(){
+    b.disabled=true;b.classList.add('busy');var t0=b.textContent;b.textContent='正在清理…';
+    var ps=[];
+    try{ if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister().catch(function(){});}));}));} }catch(e){}
+    try{ if(window.caches&&caches.keys){ps.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k).catch(function(){});}));}));} }catch(e){}
+    Promise.all(ps).then(function(){ location.replace(location.pathname+'?fresh='+Date.now()+(location.hash||'')); })
+    .catch(function(){ b.disabled=false;b.classList.remove('busy');b.textContent=t0; location.reload(true); });
+  });
+})();
 </script>
 </body>
 </html>

@@ -100,5 +100,5 @@ function bar(){
 }
 fetch('data/pd/changshi.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){D=j;bar();render();})
 .catch(function(e){document.getElementById('view').textContent='加载失败：'+e.message});
-</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612222215').catch(function(){});});}</script>
+</script><script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612230800',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 </body></html>
