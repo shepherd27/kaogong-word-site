@@ -137,7 +137,10 @@ def main():
             if key in seen:
                 continue
             seen.add(key)
-            buckets[nb].append({k: r[k] for k in ("l", "r", "w", "k", "n", "d") if r.get(k)})
+            item = {k: r[k] for k in ("l", "r", "w", "k", "n", "d") if r.get(k)}
+            if r.get("s"):
+                item["s"] = r["s"]
+            buckets[nb].append(item)
     added = 0
     for row in NEW:
         nb, l, r, w, k, n, d = row
@@ -162,11 +165,43 @@ def main():
         buckets[nb].append(item)
         base_added += 1
         added += 1
+    # 类比错题里「对应关系-纯常识」的题，抽知识条并进对照表（标记 s=q，来源带日期）
+    cc_added = 0
+    try:
+        from cs_cuoti_notes import NOTES as CC_NOTES
+    except Exception as e:
+        CC_NOTES = {}
+        print("错题常识 NOTES 导入失败：", e)
+    cc_files = sorted(f for f in os.listdir(os.path.join(ROOT, "data/cuoti/lb"))
+                      if f.endswith(".json") and f != "index.json")
+    for fn in cc_files:
+        day = json.load(open(os.path.join(ROOT, "data/cuoti/lb", fn)))
+        for it in day.get("items") or []:
+            kp = it.get("kp") or []
+            kp = " ".join(kp) if isinstance(kp, list) else str(kp)
+            if "纯常识" not in kp:
+                continue
+            rows = CC_NOTES.get(it.get("id"))
+            if not rows:
+                print("  待写常识条：%s 第%s题（%s）" % (it.get("id"), it.get("no"), (it.get("stem") or "")[:26]))
+                continue
+            for nb, l, r, w, k, n, d in rows:
+                key = re.sub(r"\s", "", l)
+                if key in seen:
+                    continue
+                seen.add(key)
+                item = {"l": l, "r": r, "k": k, "n": n, "d": d, "s": "q", "d0": day.get("date") or ""}
+                if w:
+                    item["w"] = w
+                buckets[nb].append(item)
+                cc_added += 1
     groups = [{"g": g, "icon": ic, "rows": buckets[g]} for g, ic in GROUPS if buckets[g]]
-    out = {"ver": "cs-20261222b", "fromPool": 519, "groups": groups,
+    import time
+    out = {"ver": "cs-" + time.strftime("%Y%m%d%H%M"), "fromPool": 519, "groups": groups,
            "count": sum(len(x["rows"]) for x in groups)}
     json.dump(out, open(CS, "w"), ensure_ascii=False)
-    print("题库新增 %d 条，通用底表新增 %d 条，共 %d 条" % (added - base_added, base_added, out["count"]))
+    print("题库新增 %d 条，通用底表新增 %d 条，错题常识新增 %d 条，共 %d 条"
+          % (added - base_added, base_added, cc_added, out["count"]))
     for g in groups:
         print(" -", g["g"], len(g["rows"]))
 
