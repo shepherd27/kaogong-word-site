@@ -58,7 +58,7 @@ h1{font-size:19px;margin:0;letter-spacing:.5px}
 }
 </style></head>
 <body>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612232035',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612232052',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 <div class="wrap">
   <div class="hrow"><h1>资料分析 · 题型识别</h1><button class="upd" id="hardup" title="清掉旧缓存，重新载入最新页面">↻ 强制更新</button></div>
   <div class="mini" id="sub">左边材料原文，右边问题与题型选项；只判题型，不用算。</div>
@@ -140,12 +140,13 @@ function questionView(){
     +'<div class="bar" style="margin-top:10px"><i style="width:'+Math.round((ST.i+1)/total*100)+'%"></i></div></div>';
   var noMat=!(q.matimg||q.mat);
   var matHtml='';
-  if(q.matimg){
-    matHtml='<div class="mattop"><span class="lb">材料原文</span><a href="'+esc(q.matimg)+'" target="_blank" rel="noopener">查看原图</a></div>'
-      +'<div class="matbox"><img src="'+esc(q.matimg)+'" alt="材料原文"></div>';
-  }else if(q.mat){
-    matHtml='<div class="mattop"><span class="lb">材料原文</span></div>'
-      +'<div class="matbox"><div class="mattext">'+escText(q.mat)+'</div></div>';
+  if(q.mat||q.matimg){
+    matHtml='<div class="mattop"><span class="lb">材料原文</span>'
+      +(q.matimg?'<a href="'+esc(q.matimg)+'" target="_blank" rel="noopener">查看原图</a>':'')+'</div>'
+      +'<div class="matbox">'
+      +(q.mat?'<div class="mattext">'+escText(q.mat)+'</div>':'')
+      +(q.matimg?'<img src="'+esc(q.matimg)+'" alt="材料图表"'+(q.mat?' style="margin-top:10px"':'')+'>':'')
+      +'</div>';
   }else{
     matHtml='<div class="mattop"><span class="lb">本题没有材料，直接看题干</span></div>';
   }
