@@ -100,7 +100,7 @@ button:active,a.btn:active{transform:scale(.985)}
 @media (prefers-reduced-motion: reduce){body,.det.show{animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head><body><div class="wrap">
-<div class="modnav"><a class="mhome" href="home.html">模块总览</a><a href="drill.html">资料10篇</a><a href="cuoti.html?t=zl">资料错题</a><a href="pm.html">类比图谱</a><a href="cuoti.html?t=lb">类比错题</a><a href="search.html">词条检索</a><a href="weeku.html">填空错题</a><a href="stats.html">统计</a></div>
+<div class="modnav"><a class="mhome" href="home.html">模块总览</a><a href="drill.html">题型识别</a><a href="cuoti.html?t=zl">资料错题</a><a href="pm.html">类比图谱</a><a href="cuoti.html?t=lb">类比错题</a><a href="search.html">词条检索</a><a href="weeku.html">填空错题</a><a href="stats.html">统计</a></div>
 
 
 <div class="hd"><h1>备考工作台</h1><span class="hdd" id="hdd">—</span></div>
@@ -143,13 +143,13 @@ button:active,a.btn:active{transform:scale(.985)}
 </div>
 
 <h2>模块</h2>
-<div class="sec"><span class="n">① 资料分析</span><span class="tagx">每天 10 篇 · 5 题/篇</span><span class="d">做题 → 判题 → 错题进复习队列</span></div>
+<div class="sec"><span class="n">① 资料分析</span><span class="tagx">只判题型 · 左右分栏</span><span class="d">看题干问法 → 点题型 → 看识别关键词</span></div>
 <div class="mods">
   <a class="mod" href="drill.html">
     <span class="idx">1</span>
-    <div class="mt">每日 10 篇</div>
-    <div class="mv" id="m3v">—<small>题已判</small></div>
-    <div class="ms" id="m3s">资料分析 · 只判题型 + 六段解析</div>
+    <div class="mt">题型识别</div>
+    <div class="mv" id="m3v">—<small>道题干</small></div>
+    <div class="ms" id="m3s">资料分析 · 只看题干判题型 · 左右分栏</div>
   </a>
   <a class="mod" href="cuoti.html?t=zl">
     <span class="idx">2</span>
@@ -426,22 +426,18 @@ function fget(u,asText){
     });
   }).catch(()=>{});
 
-  /* ------- 资料分析今日进度 ------- */
-  fget('data/zlfx/daily/index.json').then(dx=>{
-    const files=(dx&&dx.files)||[]; if(!files.length) return;
-    window.__ZL=files.length;
-    const last=files[files.length-1].replace('.json','');
-    const recs=load('zlfx.ans.rec.v1',[]).filter(r=>r.date===last);
-    const n=recs.length, left=Math.max(0,50-n), okA=recs.filter(r=>r.correct).length;
-    rows.push({id:'zl-'+last, href:'drill.html',
-      title:'资料分析 · '+(last===DAY?'今日 10 篇':'最近一组 10 篇')+'（'+last.slice(5)+'）',
-      meta:n?('已答 '+n+' / 50 题 · 对 '+okA+'（'+Math.round(okA/n*100)+'%）'+(left?('，还剩 '+left+' 题'):'，已做完')):'50 题没动，先做 5 题热手',
-      pill:'<span class="pill '+(n?'due':'p')+'">'+n+'/50'+(n?' · 对 '+okA:'')+'</span>'});
-    document.getElementById('m3v').innerHTML=n+'<small>题已答 · 今日 50</small>';
-    document.getElementById('m3s').textContent=files.length+' 组已入库 · 剩 '+left+' 题';
-    const tp=window.__WK?window.__WK.totalPairs:0;
-    document.getElementById('m4v').innerHTML=(files.length*10+tp)+'<small>题可抽</small>';
-    document.getElementById('m4s').textContent='资料分析 '+files.length*10+' · 逻辑填空 '+tp;
+  /* ------- 资料分析 · 题型识别进度 ------- */
+  fget('data/zlfx/typeid.json').then(dt=>{
+    const tot=(dt.papers||[]).reduce((a,p)=>a+(p.qs||[]).length,0);
+    if(!tot) return;
+    const recs=load('zlfx.type.rec.v2',[]);
+    const n=recs.length, okA=recs.filter(r=>r.right).length;
+    rows.push({id:'zl-type', href:'drill.html',
+      title:'资料分析 · 题型识别（'+tot+' 道题干）',
+      meta:n?('已判 '+n+' 次 · 判对 '+okA+'（'+Math.round(okA/n*100)+'%）'+(tot>n?('，还剩 '+(tot-n)+' 道没判'):'，全部判过')):(tot+' 道题干没动，先判 20 道热手'),
+      pill:'<span class="pill '+(n?'due':'p')+'">'+n+'/'+tot+'</span>'});
+    document.getElementById('m3v').innerHTML=tot+'<small>道题干</small>';
+    document.getElementById('m3s').textContent='只判题型 · 已判 '+n+' 次 · 判对 '+okA;
     paintRv();
   }).catch(()=>{});
 
