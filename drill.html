@@ -121,7 +121,7 @@ function questionView(){
   p.qs.forEach(function(x){var s=ST.ans[x.no];if(s&&s.chosen){ansN++;if(s.right)okN++;}});
   var h='<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between">'
     +'<button class="btn" id="back">← 返回</button>'
-    +'<div class="mini">第 '+(ST.i+1)+' / '+total+' 题　已判 '+ansN+'　对 '+okN+'</div></div>'
+    +'<div class="mini" id="cnt">第 '+(ST.i+1)+' / '+total+' 题　已判 '+ansN+'　对 '+okN+'</div></div>'
     +'<div class="bar" style="margin-top:10px"><i style="width:'+Math.round((ST.i+1)/total*100)+'%"></i></div></div>';
   h+='<div class="card"><div class="qcard">'
     +'<div class="qleft"><div class="no">题干 · 第 '+q.no+' 题</div><div class="stem">'+q.stem+'</div></div>'
@@ -158,6 +158,13 @@ function pick(q,c,btn){
   showFb(q,ST.ans[q.no]);
 }
 
+function cntHtml(){
+  var p=DB.papers.filter(function(x){return x.id===ST.pid;})[0];if(!p)return '';
+  var total=p.qs.length,ansN=0,okN=0;
+  p.qs.forEach(function(x){var s2=ST.ans[x.no];if(s2&&s2.chosen){ansN++;if(s2.right)okN++;}});
+  var c=$('cnt');if(c)c.textContent='第 '+(ST.i+1)+' / '+total+' 题　已判 '+ansN+'　对 '+okN;
+  return '';
+}
 function showFb(q,st){
   var ok=st.right;
   $('view').querySelectorAll('.opt').forEach(function(b){
@@ -172,6 +179,7 @@ function showFb(q,st){
     +((!ok&&q.why&&q.why[st.chosen])?'<div><b>为什么不是它</b> '+esc(st.chosen)+'：'+esc(q.why[st.chosen])+'</div>':'')
     +(q.tip?'<div><b>识别关键词</b> '+esc(q.tip)+'</div>':'')
     +'<div><b>用时</b> '+fmt(st.sec)+'</div>'
+    +cntHtml()
     +(st.chosen?'<div class="mini" style="margin-top:8px">点「下一题」继续，选完不能再改。</div>':'');
 }
 
