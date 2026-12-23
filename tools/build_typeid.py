@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
-# 从 data/zlfx/pool/pool.json 生成「题型识别」题库：只有题干 + 4 个题型选项，不含材料与数据。
-import json, os, re, random
+# 从题库池 + 每日 10 篇生成「题型识别」题库：只有题干 + 4 个题型选项，不含材料与数据。
+import json, os, re, random, glob
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 POOL = os.path.join(ROOT, "data/zlfx/pool/pool.json")
+DAILY_DIR = os.path.join(ROOT, "data/zlfx/daily")
 OUT = os.path.join(ROOT, "data/zlfx/typeid.json")
 
 TIP = {
@@ -62,35 +63,77 @@ GROUPS = [
  ["直接找数", "简单加减计算", "排序类"],
  ["综合分析"],
 ]
-CANON = {"一般增长率计算（含拉动增长率）": "一般增长率计算"}
+CANON = {"一般增长率计算（含拉动增长率）": "一般增长率计算", "简单计算": "简单加减计算"}
 
 
 def canon(t):
+    """题型字段可能是「A · B」这种多标签，取第一个能识别的；材料类型（统计表等）不算题型。"""
+    t = (t or "").strip()
+    if not t:
+        return None
     t = CANON.get(t, t)
-    return t if t in TIP else None
+    if t in TIP:
+        return t
+    for seg in re.split(r"[、·/+]+", t):
+        seg = seg.strip()
+        if not seg:
+            continue
+        seg = CANON.get(seg, seg)
+        if seg in TIP:
+            return seg
+    return None
+
+
+def raw_pairs():
+    """返回 (题干, 题型原文, 来源) —— 题库池与每日 10 篇一起进。"""
+    out = []
+    pool = json.load(open(POOL))
+    for p in pool["papers"]:
+        for q in p["qs"]:
+            kp = q.get("kp")
+            kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
+            out.append((q.get("stem") or "", q.get("type") or "",
+                        " · ".join([x for x in [kp, p.get("src") or ""] if x]), "题库池"))
+    for f in sorted(glob.glob(os.path.join(DAILY_DIR, "2*.json"))):
+        if os.path.basename(f) == "index.json":
+            continue
+        d = json.load(open(f))
+        for p in d.get("papers") or []:
+            for q in p.get("qs") or []:
+                kp = q.get("kp")
+                kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
+                out.append((q.get("stem") or "", q.get("type") or "",
+                            " · ".join([x for x in [kp, q.get("src") or p.get("src") or ""] if x]), "每日10篇"))
+    return out
 
 
 def main():
-    pool = json.load(open(POOL))
     items = []
     dropped = 0
-    for p in pool["papers"]:
-        for q in p["qs"]:
-            t = canon(q.get("type") or "")
-            if not t or t in ("统计表", "文字资料"):
+    seen = set()
+    for stem, t0, src, from_ in raw_pairs():
+        t = canon(t0)
+        if not t or t in ("统计表", "文字资料", "综合资料"):
+            dropped += 1
+            continue
+        s = (stem or "").strip()
+        if not s:
+            dropped += 1
+            continue
+        key = re.sub(r"\s+|\u3000", "", s)
+        if key in seen:
+            dropped += 1
+            continue
+        # 只保留「看题干问法就能定题型」的题，避免材料年份不可见时判出矛盾
+        if t.startswith("基期") or t.startswith("间隔"):
+            if not re.search(r"上年|去年|基期|同期|隔|相比|比.{0,6}年", s):
                 dropped += 1
                 continue
-            s = q["stem"].strip()
-            # 只保留「看题干问法就能定题型」的题，避免材料年份不可见时判出矛盾
-            if t.startswith("基期") or t.startswith("间隔"):
-                if not re.search(r"上年|去年|基期|同期|隔|相比|比.{0,6}年", s):
-                    dropped += 1
-                    continue
-            if t == "两期比重" and not re.search(r"上年|同期|相比|升|降|提高|下降|变化|百分点", s):
-                dropped += 1
-                continue
-            items.append({"stem": s, "type": t,
-                          "src": " · ".join([x for x in [" ".join(q.get("kp") or []) if isinstance(q.get("kp"),list) else (q.get("kp") or ""), p.get("src") or ""] if x])})
+        if t == "两期比重" and not re.search(r"上年|同期|相比|升|降|提高|下降|变化|百分点", s):
+            dropped += 1
+            continue
+        seen.add(key)
+        items.append({"stem": s, "type": t, "src": src, "from": from_})
     random.seed(20261222)
     qs = []
     for i, it in enumerate(items, 1):
@@ -117,11 +160,13 @@ def main():
     for k in range(0, len(qs), 20):
         chunk = qs[k:k + 20]
         papers.append({"id": "tp%d" % (k // 20 + 1), "kind": "只判题型", "text": "",
-                       "mode": "type", "src": "第 %d–%d 题 · 题库池（题干可判）" % (k + 1, k + len(chunk)),
+                       "mode": "type", "src": "第 %d–%d 题 · 题库池＋每日 10 篇（题干可判）" % (k + 1, k + len(chunk)),
                        "qs": chunk})
     out = {"date": "pool", "mode": "type", "sents": [], "papers": papers}
     json.dump(out, open(OUT, "w"), ensure_ascii=False)
-    print("可判题型 %d 道，分 %d 组（剔除 %d 道题干不足以定题型的）" % (len(qs), len(papers), dropped))
+    print("可判题型 %d 道，分 %d 组（剔除 %d 道：材料类型/无题型/重复/题干不足以定题型）" % (len(qs), len(papers), dropped))
+    print("来源分布：", {"题库池": sum(1 for i in items if i["from"] == "题库池"),
+                        "每日10篇": sum(1 for i in items if i["from"] == "每日10篇")})
     print("类型分布：", {t: sum(1 for q in qs if q["type"] == t) for t in TIP})
 
 
