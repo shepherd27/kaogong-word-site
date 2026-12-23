@@ -93,7 +93,8 @@ def raw_pairs():
             kp = q.get("kp")
             kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
             out.append((q.get("stem") or "", q.get("type") or "",
-                        " · ".join([x for x in [kp, p.get("src") or ""] if x]), "题库池"))
+                        " · ".join([x for x in [kp, p.get("src") or ""] if x]), "题库池",
+                        p.get("text") or "", p.get("img") or ""))
     for f in sorted(glob.glob(os.path.join(DAILY_DIR, "2*.json"))):
         if os.path.basename(f) == "index.json":
             continue
@@ -103,7 +104,8 @@ def raw_pairs():
                 kp = q.get("kp")
                 kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
                 out.append((q.get("stem") or "", q.get("type") or "",
-                            " · ".join([x for x in [kp, q.get("src") or p.get("src") or ""] if x]), "每日10篇"))
+                            " · ".join([x for x in [kp, q.get("src") or p.get("src") or ""] if x]), "每日10篇",
+                            p.get("text") or "", p.get("img") or ""))
     return out
 
 
@@ -111,7 +113,7 @@ def main():
     items = []
     dropped = 0
     seen = set()
-    for stem, t0, src, from_ in raw_pairs():
+    for stem, t0, src, from_, mat, matimg in raw_pairs():
         t = canon(t0)
         if not t or t in ("统计表", "文字资料", "综合资料"):
             dropped += 1
@@ -133,7 +135,8 @@ def main():
             dropped += 1
             continue
         seen.add(key)
-        items.append({"stem": s, "type": t, "src": src, "from": from_})
+        items.append({"stem": s, "type": t, "src": src, "from": from_,
+                      "mat": (mat or "").strip(), "matimg": matimg or ""})
     random.seed(20261222)
     qs = []
     for i, it in enumerate(items, 1):
@@ -154,6 +157,8 @@ def main():
             "kp": it["src"],
             "tip": TIP[t],
             "why": {o: WHY[o] for o in opts if o != t},
+            "mat": it.get("mat") or "",
+            "matimg": it.get("matimg") or "",
             "s": [], "ds": [],
         })
     papers = []
@@ -164,6 +169,8 @@ def main():
                        "qs": chunk})
     out = {"date": "pool", "mode": "type", "sents": [], "papers": papers}
     json.dump(out, open(OUT, "w"), ensure_ascii=False)
+    print("带材料 %d 道（图片 %d / 文字 %d）" % (sum(1 for q in qs if q.get("mat") or q.get("matimg")),
+          sum(1 for q in qs if q.get("matimg")), sum(1 for q in qs if q.get("mat"))))
     print("可判题型 %d 道，分 %d 组（剔除 %d 道：材料类型/无题型/重复/题干不足以定题型）" % (len(qs), len(papers), dropped))
     print("来源分布：", {"题库池": sum(1 for i in items if i["from"] == "题库池"),
                         "每日10篇": sum(1 for i in items if i["from"] == "每日10篇")})
