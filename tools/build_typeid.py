@@ -84,6 +84,18 @@ def canon(t):
     return None
 
 
+def dedupe_mat(t):
+    """材料文字有时被拼了两遍，按开头片段切掉重复的后半段。"""
+    t = (t or "").strip()
+    if len(t) < 200:
+        return t
+    key = t[:60]
+    i = t.find(key, 60)
+    if i > 0:
+        t = t[:i].strip()
+    return t
+
+
 def raw_pairs():
     """返回 (题干, 题型原文, 来源) —— 题库池与每日 10 篇一起进。"""
     out = []
@@ -94,7 +106,7 @@ def raw_pairs():
             kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
             out.append((q.get("stem") or "", q.get("type") or "",
                         " · ".join([x for x in [kp, p.get("src") or ""] if x]), "题库池",
-                        p.get("text") or "", p.get("img") or ""))
+                        dedupe_mat(p.get("text")), p.get("img") or ""))
     for f in sorted(glob.glob(os.path.join(DAILY_DIR, "2*.json"))):
         if os.path.basename(f) == "index.json":
             continue
@@ -105,7 +117,7 @@ def raw_pairs():
                 kp = " ".join(kp) if isinstance(kp, list) else (kp or "")
                 out.append((q.get("stem") or "", q.get("type") or "",
                             " · ".join([x for x in [kp, q.get("src") or p.get("src") or ""] if x]), "每日10篇",
-                            p.get("text") or "", p.get("img") or ""))
+                            dedupe_mat(p.get("text")), p.get("img") or ""))
     return out
 
 
