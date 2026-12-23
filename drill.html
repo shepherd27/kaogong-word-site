@@ -61,7 +61,7 @@ h1{font-size:19px;margin:0;letter-spacing:.5px}
 <script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612230800',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 <div class="wrap">
   <div class="hrow"><h1>资料分析 · 题型识别</h1><button class="upd" id="hardup" title="清掉旧缓存，重新载入最新页面">↻ 强制更新</button></div>
-  <div class="mini" id="sub">只看题干问法判题型，不看材料、不算数。</div>
+  <div class="mini" id="sub">左边材料原文，右边问题与题型选项；只判题型，不用算。</div>
   <div id="view" style="margin-top:12px"></div>
 </div>
 <script>
@@ -103,8 +103,8 @@ function loadDB(n){
 
 function listView(){
   var tot=DB.papers.reduce(function(a,p){return a+p.qs.length;},0);
-  var h='<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+tot+' 道题干</b><div class="mini" style="margin-top:4px">题库池＋每日 10 篇 · 只判题型，不用算</div></div></div>'
-    +'<div class="legend"><b>口诀</b>：问「是／为多少」→ 现期量；问「上年／基期是多少」→ 基期量；问「增长／减少多少」→ 增长量；问「增长／下降百分之几」→ 增长率；问「比重比上年升/降几个百分点」→ 两期比重；问「平均每、人均、单位面积」→ 平均数；问「比重是多少」→ 现期比重。</div></div>';
+  var h='<div class="card"><div class="row" style="justify-content:space-between"><div><b>'+tot+' 道题干</b><div class="mini" style="margin-top:4px">题库池＋每日 10 篇 · 左材料原文 · 右问题与选项</div></div></div>'
+    +'<div class="legend"><b>口诀</b>（材料只用来定时间口径，不用算数字）：问「是／为多少」→ 现期量；问「上年／基期是多少」→ 基期量；问「增长／减少多少」→ 增长量；问「增长／下降百分之几」→ 增长率；问「比重比上年升/降几个百分点」→ 两期比重；问「平均每、人均、单位面积」→ 平均数；问「比重是多少」→ 现期比重。</div></div>';
   DB.papers.forEach(function(p){
     var c=load(CURKEY,{});var st=(c&&c.pid===p.id)?(c.ans||{}):{};
     var total=p.qs.length;var n=0,ok=0;
@@ -115,7 +115,7 @@ function listView(){
   });
   $('view').innerHTML=h;
   $('view').querySelectorAll('[data-g]').forEach(function(b){b.onclick=function(){startGroup(b.getAttribute('data-g'));};});
-  $('sub').textContent=''+tot+' 道题干 · 只看题干问法判题型，不看材料、不算数';
+  $('sub').textContent=''+tot+' 道题干 · 左材料原文 · 右问题与选项 · 只判题型';
   window.scrollTo(0,0);
 }
 
@@ -157,7 +157,7 @@ function questionView(){
     +'</div><div class="nav"><button class="btn" id="prev"'+(ST.i<=0?' disabled':'')+'>上一题</button>'
     +'<button class="btn" id="next">'+(ST.i>=total-1?'看本组结果':'下一题')+'</button></div></div>';
   $('view').innerHTML=h;
-  $('sub').textContent='只判题型，不用算。选完立刻看识别关键词。';
+  $('sub').textContent='左材料原文，右问题与选项。只判题型，不用算。';
   $('back').onclick=listView;
   $('prev').onclick=function(){if(ST.i>0){ST.i--;questionView();}};
   $('next').onclick=function(){
