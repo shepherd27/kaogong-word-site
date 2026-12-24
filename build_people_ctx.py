@@ -45,8 +45,9 @@ def chan(u):
 def norm(s):
     return re.sub(r'\s+', ' ', s).strip()
 
-entries = collections.defaultdict(list)      # word -> [ {t,u,d,f,s,p,n} ]
-seen = collections.defaultdict(set)          # word -> {(url, match)} 去重
+# 内存友好版：每个词只保留「每个频道最新一条」，最终取最新 3 个频道各 1 条。
+# 与原实现（全量 entries + seen 去重后排序取前 3 频道）结果等价，但 30k 文档下不会 OOM。
+entries = {}                                 # word -> {channel: item}
 docs = 0
 with open('people/docs_all.jsonl', encoding='utf-8') as fh:
     for line in fh:
@@ -69,7 +70,6 @@ with open('people/docs_all.jsonl', encoding='utf-8') as fh:
             sents.append(s)
         if not sents:
             continue
-        n = len(sents)
         for i, s in enumerate(sents):
             ln = len(s)
             if ln < 12 or ln > 400:
@@ -83,49 +83,25 @@ with open('people/docs_all.jsonl', encoding='utf-8') as fh:
                         hit.add(w)
             if not hit:
                 continue
-            prev = sents[i - 1] if i > 0 else ''
-            nxt = sents[i + 1] if i + 1 < n else ''
-            # 邻居句要像正文：够长、且以句末标点收尾（排除图片说明、小标题）
-            if len(prev) < 15 or not prev.endswith(('。', '！', '？', '…', '”')):
-                prev = ''
-            if len(nxt) < 15 or not nxt.endswith(('。', '！', '？', '…', '”')):
-                nxt = ''
-            pv = prev[-PREV_MAX:] if prev else ''
-            nx = nxt[:NEXT_MAX] if nxt else ''
-            ms = s if ln <= MATCH_MAX else None
             for w in hit:
-                k = (u, s)
-                if k in seen[w]:
-                    continue
-                seen[w].add(k)
-                text = ms
-                if text is None:
+                if ln <= MATCH_MAX:
+                    text = s
+                else:
                     pos = s.find(w)
                     st = max(0, min(pos - 60, ln - MATCH_MAX))
                     text = s[st:st + MATCH_MAX]
-                # 与线上既有格式保持一致：只保留 t/u/d/f/s，不写前后语境
-                entries[w].append({'t': title, 'u': u, 'd': dt, 'f': f, 's': [text]})
+                slot = entries.setdefault(w, {})
+                cur = slot.get(f)
+                if cur is None or dt > cur.get('d', ''):
+                    slot[f] = {'t': title, 'u': u, 'd': dt, 'f': f, 's': [text]}
         if docs % 2000 == 0:
             log('docs', docs, 'words', len(entries))
 
 log('docs scanned', docs, 'hit words', len(entries))
 
-def dkey(x):
-    return x.get('d', '')
-
 WOUT = {}
-for w in VOCAB:
-    lst = entries.get(w, [])
-    lst.sort(key=dkey, reverse=True)
-    out, ch = [], set()
-    for x in lst:
-        c = x.get('f', '')
-        if c in ch:
-            continue
-        ch.add(c)
-        out.append(x)
-        if len(out) >= 3:
-            break
+for w, slot in entries.items():
+    out = sorted(slot.values(), key=lambda x: x.get('d', ''), reverse=True)[:3]
     if out:
         WOUT[w] = out
 
