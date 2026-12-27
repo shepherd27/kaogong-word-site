@@ -68,7 +68,7 @@ input#q:focus{border-color:#3f68bd}
 .kcard .kp{margin:0;padding-left:0;list-style:none}
 .kcard .kp li{font-size:12.5px;line-height:1.8;color:#cdd6e3;position:relative;padding-left:12px}
 .kcard .kp li:before{content:"·";position:absolute;left:2px;color:var(--acc)}
-.kcard .ktrap{margin-top:8px;font-size:12px;line-height:1.75;color:#ffd7a1;background:#1d1810;border-left:2px solid #7a5a17;border-radius:0 6px 6px 0;padding:5px 9px}
+.kcard .kbg{margin-top:8px;font-size:12px;line-height:1.8;color:#a9c6de;background:#101a22;border-left:2px solid #2c4a63;border-radius:0 6px 6px 0;padding:5px 9px}
 .kcard .ksrc{margin-top:7px;font-size:11px;color:#6f7b8b}
 .kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
 h2{font-size:15px;margin:20px 0 4px}
@@ -292,7 +292,7 @@ function renderKnow(){
   d.appendChild(el('div','kt',esc(k.title)));
   d.appendChild(el('div','kb',esc(k.brief)));
   if(k.points&&k.points.length){var ul=el('ul','kp');k.points.forEach(function(s){ul.appendChild(el('li',null,esc(s)))});d.appendChild(ul)}
-  if(k.trap)d.appendChild(el('div','ktrap','易错点：'+esc(k.trap)));
+  if(k.bg)d.appendChild(el('div','kbg','背景：'+esc(k.bg)));
   if(k.q&&k.q.length)d.appendChild(el('div','ksrc','出自：'+(k.q.map(function(x){return '错题 '+x.split('-').pop()}).join('、'))));
   g.appendChild(d);
  });
@@ -318,5 +318,5 @@ document.querySelectorAll('.tab').forEach(function(t){
  };
 });
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612271930',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612272000',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 </body></html>
