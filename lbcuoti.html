@@ -134,18 +134,38 @@ h2{font-size:15px;margin:20px 0 4px}
 </div>
 
 <script>
-var DEC=null,KNO=null,NODES={};
+var DEC=null,KNO=null,NODES={},PEND=[];
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e}
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function loadPending(){
+ return fetch('data/cuoti/lb/index.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(ix){
+  var ids=(DEC.items||[]).map(function(x){return x.id});
+  var days=(ix.days||[]).slice(0,4);
+  return Promise.all(days.map(function(d){
+   return fetch('data/cuoti/lb/'+d.d+'.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){return j.items||[]}).catch(function(){return []});
+  })).then(function(arr){
+   var all=[];arr.forEach(function(x){all=all.concat(x)});
+   PEND=all.filter(function(it){return ids.indexOf(it.id)<0}).map(function(it){
+    return {id:it.id,no:it.no,stem:it.stem,opts:it.opts,mine:it.mine,ans:it.ans,kp:it.kp||[],rate:it.rate,sec:it.sec,ana:it.ana,src:it.src,
+     date:d_ok(it.id),path:[],prim:'',brief:'',whyWrong:'',judge:[],know:[],pending:true};
+   });
+  });
+ }).catch(function(){PEND=[]});
+}
+function d_ok(id){var m=/-([0-9]{8})-[0-9]+$/.exec(id||'');if(!m)return '';return m[1].slice(0,4)+'-'+m[1].slice(4,6)+'-'+m[1].slice(6,8)}
 Promise.all([
  fetch('data/lb/decomp.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
  fetch('data/lb/know.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
  fetch('data/pd/graph-lite.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return {nodes:[]}})
 ]).then(function(a){
  DEC=a[0];KNO=a[1];(a[2].nodes||[]).forEach(function(n){NODES[n.id]=n});
- document.getElementById('n1').textContent=DEC.items.length;
- document.getElementById('n2').textContent=KNO.items.length;
- renderFilters();renderList();renderCats();renderKnow();
+
+ DEC.items=DEC.items||[];
+ return loadPending().then(function(){
+  document.getElementById('n1').textContent=(DEC.items.length+PEND.length);
+  document.getElementById('n2').textContent=KNO.items.length;
+  renderFilters();renderList();renderCats();renderKnow();
+ });
 }).catch(function(e){
  document.getElementById('list').innerHTML='<div class="card">数据加载失败：'+esc(String(e))+'</div>';
 });
@@ -165,7 +185,7 @@ function renderFilters(){
 function kname(id){var it=(KNO.items||[]).filter(function(k){return k.id===id})[0];return it?it.title:id}
 function renderList(){
  var box=document.getElementById('list');box.innerHTML='';
- var items=DEC.items.filter(function(it){return curRel==='all'||it.path[0]===curRel});
+ var items=DEC.items.concat(PEND||[]).filter(function(it){return curRel==='all'||(it.path&&it.path[0]===curRel)});
  items.forEach(function(it,idx){
   var c=el('div','card');
   var m=el('div','meta');
@@ -177,8 +197,9 @@ function renderList(){
   c.appendChild(m);
 
   var p=el('div','path');p.style.marginBottom='9px';
+  if(it.pending){p.appendChild(el('span','tag v','待分解 · 先存原题'));c.appendChild(p);}
   var names=[];
-  it.path.forEach(function(id,i){
+  (it.path||[]).forEach(function(id,i){
    if(i)p.appendChild(el('span','psep','› '));
    var n=NODES[id];var label=n?n.name:id;
    names.push(label);
@@ -200,8 +221,10 @@ function renderList(){
   cmp.innerHTML='<span class="m">你选 '+esc(it.mine)+'</span><span class="ok">·</span><span class="a">正确 '+esc(it.ans)+'</span>'+(it.mine===it.ans?'<span class="ok">（一致）</span>':'');
   c.appendChild(cmp);
 
-  c.appendChild(blk('关系定性',it.brief,''));
-  c.appendChild(blk('你错在哪',it.whyWrong,'warn'));
+  if(!it.pending){
+   c.appendChild(blk('关系定性',it.brief,''));
+   c.appendChild(blk('你错在哪',it.whyWrong,'warn'));
+  }
   if(it.judge&&it.judge.length){
    var j=el('div','blk judge');
    j.appendChild(el('div','h','下次这么判（照着做）'));
