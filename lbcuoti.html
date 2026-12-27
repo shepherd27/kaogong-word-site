@@ -1,0 +1,299 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>类比推理 · 错题分解与常识积累</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7;--teal:#39c5cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:22px 18px 90px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.nav a{border:1px solid var(--line);border-radius:12px;padding:2px 10px;color:var(--sub);background:#141a22}
+.sub{color:var(--sub);font-size:12.5px;margin:6px 0 14px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 16px}
+.fs{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.fs .n{font-size:11px;color:var(--acc);letter-spacing:.5px}
+.fs .t{font-size:13px;font-weight:600;margin:2px 0 3px}
+.fs .d{font-size:11.5px;color:var(--sub);line-height:1.6}
+.tabs{display:flex;gap:8px;margin:16px 0 14px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);border-radius:14px;padding:4px 14px;color:var(--sub);background:#141a22;cursor:pointer;font-size:13px}
+.tab.on{border-color:var(--acc);color:#fff;background:#24406e}
+.pane{display:none}.pane.on{display:block}
+.bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:12px;color:var(--sub);background:#141a22;cursor:pointer}
+.chip.on{border-color:var(--acc);color:#fff;background:#24406e}
+input#q{background:#11161d;border:1px solid var(--line);color:var(--fg);border-radius:9px;padding:6px 10px;font-size:13px;outline:none;min-width:180px}
+input#q:focus{border-color:#3f68bd}
+.card{background:var(--panel);border:1px solid var(--line);border-left:3px solid #33405a;border-radius:11px;padding:14px 16px 13px;margin:0 0 14px}
+.card:hover{border-left-color:var(--acc)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--sub);margin-bottom:9px}
+.tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11px;color:var(--sub)}
+.tag.no{color:#f7aa30;font-weight:700}
+.tag.r{color:var(--bad);border-color:#4a2020}
+.tag.g{color:#8ee6a4;border-color:#2b6b3c}
+.tag.v{color:var(--purple);border-color:#3d2f5c}
+.stem{font-size:14px;line-height:1.95;color:#e3e9f1;margin:0 0 10px}
+.opts{display:grid;gap:6px;margin:0 0 11px}
+.opt{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:4px 9px;color:var(--sub)}
+.opt.c{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.opt.m{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.12)}
+.cmp{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;margin:0 0 10px}
+.cmp .m{color:var(--bad)}.cmp .a{color:#8ee6a4}.cmp .ok{color:var(--sub)}
+.blk{margin:0 0 10px}
+.blk .h{font-size:11.5px;color:var(--sub);letter-spacing:.4px;margin-bottom:3px}
+.blk .txt{font-size:13px;line-height:1.85;color:#d5dce6}
+.blk.warn .txt{color:#ffd7a1}
+.blk.judge ul{margin:0;padding-left:18px}
+.blk.judge li{font-size:13px;line-height:1.8;color:#cfe3ff;margin:1px 0}
+.kn{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.kn a{border:1px solid #2f4a6b;border-radius:10px;padding:1px 9px;font-size:11.5px;color:#a8c8ff;background:#16202e}
+.path{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.pn{border:1px solid #3d2f5c;border-radius:10px;padding:0 8px;font-size:11.5px;color:#cbb2ff;background:#1d1829;cursor:pointer}
+.pn:hover{background:#2a2138}
+.psep{color:#5b6674;font-size:11px}
+.ana{margin-top:8px;border-top:1px dashed #242c36;padding-top:8px}
+.ana summary{cursor:pointer;color:var(--sub);font-size:11.5px;list-style:none}
+.ana .txt{font-size:12.5px;line-height:1.85;color:#b8c2cf;margin-top:6px;white-space:pre-wrap}
+.nodebox{margin:0 0 12px;background:#12171e;border:1px solid #212833;border-radius:10px;padding:10px 12px;font-size:12.5px;color:#c9d1db;display:none}
+.nodebox.on{display:block}
+.nodebox b{color:#cbb2ff}
+.kcard{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px}
+.kcard.hit{border-color:var(--acc);box-shadow:0 0 0 1px rgba(76,141,255,.35)}
+.kcard .kt{font-size:13.5px;font-weight:600;margin-bottom:3px;color:#e9eef7}
+.kcard .kb{font-size:12.5px;color:var(--sub);line-height:1.75;margin-bottom:7px}
+.kcard .kp{margin:0;padding-left:0;list-style:none}
+.kcard .kp li{font-size:12.5px;line-height:1.8;color:#cdd6e3;position:relative;padding-left:12px}
+.kcard .kp li:before{content:"·";position:absolute;left:2px;color:var(--acc)}
+.kcard .ktrap{margin-top:8px;font-size:12px;line-height:1.75;color:#ffd7a1;background:#1d1810;border-left:2px solid #7a5a17;border-radius:0 6px 6px 0;padding:5px 9px}
+.kcard .ksrc{margin-top:7px;font-size:11px;color:#6f7b8b}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+h2{font-size:15px;margin:20px 0 4px}
+.note{font-size:12px;color:var(--sub);margin:0 0 12px}
+.drill{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-bottom:12px}
+.drill .dn{font-size:12px;color:var(--acc);font-weight:600}
+.drill .dt{font-size:13.5px;font-weight:600;margin:1px 0 6px}
+.drill .dd{font-size:13px;line-height:1.9;color:#d5dce6}
+.drill .df{margin-top:7px;font-size:12.5px;color:#ffd7a1;line-height:1.8}
+.pit{background:#1a1210;border:1px solid #4a2a24;border-radius:11px;padding:12px 15px;margin-bottom:12px}
+.pit .pt{font-size:13px;font-weight:600;color:#ffb0aa;margin-bottom:5px}
+.pit ul{margin:0;padding-left:18px}
+.pit li{font-size:12.8px;line-height:1.85;color:#e6d7d5}
+@media(max-width:760px){.flow{grid-template-columns:1fr 1fr}.kgrid{grid-template-columns:1fr}}
+</style></head>
+<body><div class="wrap">
+<div class="top">
+  <h1>类比推理 · 错题分解</h1>
+  <div class="nav"><a href="home.html">主页</a><a href="cuoti.html?t=lb">错题本</a><a href="pm.html">关系图谱</a><a href="csb.html">常识对照</a><a href="changshi.html">常识积累</a></div>
+</div>
+<div class="sub">四层拆解：读错题 → 定关系（对到图谱节点）→ 剥离考点（能积累的常识单独成册）→ 输出原题＋解析＋关系路径＋积累卡</div>
+
+<div class="flow">
+  <div class="fs"><div class="n">LAYER 1</div><div class="t">读错题</div><div class="d">取粉笔当日/历史类比错题，只留有作答且答错的，原样保留题干、选项、我的答案、正确答案、正确率、用时</div></div>
+  <div class="fs"><div class="n">LAYER 2</div><div class="t">定关系</div><div class="d">三词题先定流程性质，两词题先判逻辑/经验/言语，再落到图谱里的具体节点（含矛盾/反对、种属/组成这些易混分支）</div></div>
+  <div class="fs"><div class="n">LAYER 3</div><div class="t">剥离考点</div><div class="d">把解题真正依赖的外部知识抽出来：戏曲人物、名楼名句、成语、火山发电、古称呼、天文地理，做成可翻阅的积累卡</div></div>
+  <div class="fs"><div class="n">LAYER 4</div><div class="t">输出</div><div class="d">一题一卡：原题＋我选vs正确＋错在哪＋下次怎么判（可执行动作）＋关系路径＋关联积累卡＋粉笔解析</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-p="decomp">错题分解 · <span id="n1">—</span> 题</div>
+  <div class="tab" data-p="know">常识积累册 · <span id="n2">—</span> 卡</div>
+  <div class="tab" data-p="how">考场破题动作</div>
+</div>
+
+<div class="pane on" id="p-decomp">
+  <div class="nodebox" id="nodebox"></div>
+  <div class="bar" id="filters"></div>
+  <div id="list"></div>
+</div>
+
+<div class="pane" id="p-know">
+  <div class="bar"><input id="q" placeholder="搜词条：滕王阁 / 牡丹亭 / 崩薨 / 传感器"><span class="chip" id="qclr">清空</span></div>
+  <div class="bar" id="cats"></div>
+  <div class="kgrid" id="kgrid"></div>
+</div>
+
+<div class="pane" id="p-how">
+  <h2>进考场就按这个顺序做</h2>
+  <div class="note">不用背图形，只背动作：每一步都是可以在 30 秒内做完的检查。</div>
+  <div class="drill"><div class="dn">STEP 1</div><div class="dt">先定型：是填空式，还是两词/三词式</div><div class="dd">看到“（ ）对于（ ）相当于（ ）对于（ ）”就是填空式，两空各自要和相邻已知词构成关系；看到三个词排一行就是流程式，先排先后。</div><div class="df">填空式多一步：两空词性、层级必须对称（装置对装置、类别对类别，不能一边类别一边部件）。</div></div>
+  <div class="drill"><div class="dn">STEP 2</div><div class="dt">再定大类：逻辑 / 经验对应 / 言语 / 语法</div><div class="dd">两词能不能互换说法（全同）？是不是同一上位概念下的两种（并列）？是一个包含另一个（包容）？都不像，就往“靠什么联系”走：功能、材料、场所、时间、方式目的、人物作品。</div><div class="df">并列题加一句测试：还插得进第三项吗？插得进＝反对，插不进＝矛盾。</div></div>
+  <div class="drill"><div class="dn">STEP 3</div><div class="dt">易混分支现场做判别动作</div><div class="dd">种属 vs 组成：加“一种”能说通→种属，只能说“一部分”→组成。动宾 vs 情境：能插“在……上”→情境，插不进→动宾。流程 vs 一堆动作：给首尾定性（准备／收束）。</div><div class="df">这三组判别覆盖了绝大多数“两个选项都像”的僵局。</div></div>
+  <div class="drill"><div class="dn">STEP 4</div><div class="dt">常识题只做“四查”，不会就排</div><div class="dd">查作者、查作品/地点、查朝代、查关系类型。常识题的正确项通常是唯一“三者都对”的选项，其余每项都埋一处张冠李戴，所以排错比想对更快。</div><div class="df">实在不会：选与题干“同集合、同朝代、同作品”最一致的那个，别选最眼熟的。</div></div>
+
+  <h2>这类题的五个高频错配</h2>
+  <div class="pit"><div class="pt">1. 作者位 / 人物位混用</div><ul><li>汤显祖、王实甫、洪昇、孔尚任是作者，不是剧中人；崔莺莺属《西厢记》，不属《牡丹亭》。</li><li>动作：两个人名并排时，先问“这是同书两角色，还是作者＋角色”。</li></ul></div>
+  <div class="pit"><div class="pt">2. 被送者当成作者</div><ul><li>“故人西辞黄鹤楼”是李白送孟浩然，作者是李白；孟浩然是被送的人。</li><li>动作：凡“送××之××”“赠××”，先标出写诗的一方。</li></ul></div>
+  <div class="pit"><div class="pt">3. 组成冒充种属</div><ul><li>敏感元件是传感器的部件（组成）；传感器是检测装置的一种（种属）。一边组成、一边种属就不等价。</li><li>动作：加“一种”读一遍，读不通就不是种属。</li></ul></div>
+  <div class="pit"><div class="pt">4. 动宾冒充情境对应</div><ul><li>“应对新挑战”是动宾；“在新征程上奋进”是情境＋行为。字面“新X”很像，结构完全不同。</li><li>动作：插入“在……上”，能读通就是情境。</li></ul></div>
+  <div class="pit"><div class="pt">5. 治标 / 治本方向看反</div><ul><li>釜底抽薪（治本）↔ 扬汤止沸（治标）是反义；满腹经纶与学富五车是近义。</li><li>动作：每个成语先写一句大白话，两句话相反才算反义；只差程度、含前后变化的都不算。</li></ul></div>
+</div>
+</div>
+
+<script>
+var DEC=null,KNO=null,NODES={};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e}
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+Promise.all([
+ fetch('data/lb/decomp.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
+ fetch('data/lb/know.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}),
+ fetch('data/pd/graph-lite.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return {nodes:[]}})
+]).then(function(a){
+ DEC=a[0];KNO=a[1];(a[2].nodes||[]).forEach(function(n){NODES[n.id]=n});
+ document.getElementById('n1').textContent=DEC.items.length;
+ document.getElementById('n2').textContent=KNO.items.length;
+ renderFilters();renderList();renderCats();renderKnow();
+}).catch(function(e){
+ document.getElementById('list').innerHTML='<div class="card">数据加载失败：'+esc(String(e))+'</div>';
+});
+
+/* ---------- 错题分解 ---------- */
+var curRel='all';
+var RELNAME={L:'逻辑关系',L5:'对应关系',Y:'言语关系',G:'语法关系'};
+function renderFilters(){
+ var f=document.getElementById('filters');f.innerHTML='';
+ var rels=[['all','全部']].concat(Object.keys(RELNAME).map(function(k){return [k,RELNAME[k]]}));
+ rels.forEach(function(r){
+  var c=el('span','chip'+(curRel===r[0]?' on':''),esc(r[1]));
+  c.onclick=function(){curRel=r[0];renderFilters();renderList()};
+  f.appendChild(c);
+ });
+}
+function kname(id){var it=(KNO.items||[]).filter(function(k){return k.id===id})[0];return it?it.title:id}
+function renderList(){
+ var box=document.getElementById('list');box.innerHTML='';
+ var items=DEC.items.filter(function(it){return curRel==='all'||it.path[0]===curRel});
+ items.forEach(function(it,idx){
+  var c=el('div','card');
+  var m=el('div','meta');
+  m.innerHTML='<span class="tag no">第 '+it.no+' 题</span>'+
+   '<span class="tag">'+esc((it.src||'').split('《')[0].split('试题')[0].slice(0,26))+'</span>'+
+   (it.rate?'<span class="tag r">全站正确率 '+esc(it.rate)+'</span>':'')+
+   (it.sec?'<span class="tag">用时 '+it.sec+' 秒</span>':'')+
+   (it.kp&&it.kp.length?'<span class="tag v">粉笔考点 '+esc(it.kp.join(' / '))+'</span>':'');
+  c.appendChild(m);
+
+  var p=el('div','path');p.style.marginBottom='9px';
+  var names=[];
+  it.path.forEach(function(id,i){
+   if(i)p.appendChild(el('span','psep','› '));
+   var n=NODES[id];var label=n?n.name:id;
+   names.push(label);
+   var b=el('span','pn',esc(label));
+   b.onclick=function(){showNode(id)};
+   p.appendChild(b);
+  });
+  c.appendChild(p);
+
+  c.appendChild(el('div','stem',esc(it.stem)));
+  var o=el('div','opts');
+  (it.opts||[]).forEach(function(op){
+   var cls='opt'+(op.l===it.ans?' c':(op.l===it.mine?' m':''));
+   o.appendChild(el('div',cls,'<b>'+esc(op.l)+'.</b> '+esc(op.t)));
+  });
+  c.appendChild(o);
+
+  var cmp=el('div','cmp');
+  cmp.innerHTML='<span class="m">你选 '+esc(it.mine)+'</span><span class="ok">·</span><span class="a">正确 '+esc(it.ans)+'</span>'+(it.mine===it.ans?'<span class="ok">（一致）</span>':'');
+  c.appendChild(cmp);
+
+  c.appendChild(blk('关系定性',it.brief,''));
+  c.appendChild(blk('你错在哪',it.whyWrong,'warn'));
+  if(it.judge&&it.judge.length){
+   var j=el('div','blk judge');
+   j.appendChild(el('div','h','下次这么判（照着做）'));
+   var ul=el('ul');it.judge.forEach(function(s){ul.appendChild(el('li',null,esc(s)))});
+   j.appendChild(ul);c.appendChild(j);
+  }
+  if(it.know&&it.know.length){
+   var kb=el('div','blk');
+   kb.appendChild(el('div','h','这道题要积累的常识'));
+   var kn=el('div','kn');
+   it.know.forEach(function(id){
+    var a=el('a',null,esc(kname(id)));
+    a.onclick=function(e){e.preventDefault();gotoKnow(id)};
+    kn.appendChild(a);
+   });
+   kb.appendChild(kn);c.appendChild(kb);
+  }
+  var an=el('details','ana');
+  an.appendChild(el('summary',null,'粉笔原解析 ▾'));
+  an.appendChild(el('div','txt',esc((it.ana||'').replace(/\s+/g,' '))));
+  c.appendChild(an);
+  box.appendChild(c);
+ });
+}
+function blk(h,t,cls){
+ var b=el('div','blk'+(cls?' '+cls:''));
+ b.appendChild(el('div','h',esc(h)));
+ b.appendChild(el('div','txt',esc(t)));
+ return b;
+}
+function showNode(id){
+ var n=NODES[id];var box=document.getElementById('nodebox');
+ if(!n){box.className='nodebox';return}
+ var chain=[];var p=n.parent;while(p&&NODES[p]){chain.unshift(NODES[p].name);p=NODES[p].parent}
+ box.className='nodebox on';
+ box.innerHTML='<b>'+esc(n.name)+'</b>'+(chain.length?'<span style="color:#6f7b8b">（'+esc(chain.join(' › '))+'）</span>':'')+
+  '<div style="margin-top:3px">'+esc(n.desc||'')+'</div>'+
+  '<div style="margin-top:4px;font-size:11.5px;color:#7d8899">图谱内已归入 '+(n.count||0)+' 题 · <a href="pm.html">在关系图谱里打开 →</a></div>';
+ box.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+
+/* ---------- 常识积累册 ---------- */
+var curCat='all';
+function renderCats(){
+ var c=document.getElementById('cats');c.innerHTML='';
+ var all=el('span','chip'+(curCat==='all'?' on':''),'全部 '+KNO.items.length);
+ all.onclick=function(){curCat='all';renderCats();renderKnow()};c.appendChild(all);
+ KNO.cats.forEach(function(cat){
+  var n=KNO.items.filter(function(k){return k.cat===cat.id}).length;
+  var x=el('span','chip'+(curCat===cat.id?' on':''),esc(cat.name)+' '+n);
+  x.onclick=function(){curCat=cat.id;renderCats();renderKnow()};c.appendChild(x);
+ });
+}
+function renderKnow(){
+ var q=(document.getElementById('q').value||'').trim();
+ var g=document.getElementById('kgrid');g.innerHTML='';
+ var items=KNO.items.filter(function(k){
+  if(curCat!=='all'&&k.cat!==curCat)return false;
+  if(!q)return true;
+  return (k.title+' '+k.brief+(k.points||[]).join(' ')+(k.trap||'')).indexOf(q)>=0;
+ });
+ if(!items.length){g.innerHTML='<div class="kcard">没有匹配的卡</div>';return}
+ items.forEach(function(k){
+  var d=el('div','kcard');d.id='k-'+k.id;
+  d.appendChild(el('div','kt',esc(k.title)));
+  d.appendChild(el('div','kb',esc(k.brief)));
+  if(k.points&&k.points.length){var ul=el('ul','kp');k.points.forEach(function(s){ul.appendChild(el('li',null,esc(s)))});d.appendChild(ul)}
+  if(k.trap)d.appendChild(el('div','ktrap','易错点：'+esc(k.trap)));
+  if(k.q&&k.q.length)d.appendChild(el('div','ksrc','出自：'+(k.q.map(function(x){return '错题 '+x.split('-').pop()}).join('、'))));
+  g.appendChild(d);
+ });
+}
+function gotoKnow(id){
+ curCat='all';document.getElementById('q').value='';
+ document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.getAttribute('data-p')==='know')});
+ document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-know')});
+ renderCats();renderKnow();
+ setTimeout(function(){
+  var d=document.getElementById('k-'+id);
+  if(d){d.classList.add('hit');d.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(function(){d.classList.remove('hit')},1800)}
+ },60);
+}
+document.getElementById('q').oninput=function(){renderKnow()};
+document.getElementById('qclr').onclick=function(){document.getElementById('q').value='';renderKnow()};
+document.querySelectorAll('.tab').forEach(function(t){
+ t.onclick=function(){
+  document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+  t.classList.add('on');
+  var p=t.getAttribute('data-p');
+  document.querySelectorAll('.pane').forEach(function(x){x.classList.toggle('on',x.id==='p-'+p)});
+ };
+});
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612271930',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
+</body></html>
