@@ -309,7 +309,15 @@ function renderKnow(){
    dz.appendChild(du);d.appendChild(dz);
   }
   d.appendChild(el('div','kmore','点开看展开解读 ▾'));
-  if(k.q&&k.q.length)d.appendChild(el('div','ksrc','出自：'+(k.q.map(function(x){return '错题 '+x.split('-').pop()}).join('、'))));
+  if(k.q&&k.q.length){
+   var lab=k.q.map(function(x){
+    var t=(DEC.items||[]).filter(function(y){return y.id===x})[0];
+    if(!t)return '错题 '+x.split('-').pop();
+    var st=(t.stem||'').replace(/\s+/g,'');
+    return '第 '+t.no+' 题「'+(st.length>12?st.slice(0,12)+'…':st)+'」';
+   });
+   d.appendChild(el('div','ksrc','出自：'+lab.join('、')));
+  }
   d.onclick=function(){
    var was=d.classList.contains('open');
    d.classList.toggle('open');
