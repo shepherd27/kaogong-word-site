@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>加强削弱 · 逐题解析</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7;--teal:#39c5cf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 18px 90px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.nav a{border:1px solid var(--line);border-radius:12px;padding:2px 10px;color:var(--sub);background:#141a22}
+.sub{color:var(--sub);font-size:12.5px;margin:6px 0 12px}
+.bar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 14px}
+.chip{border:1px solid var(--line);border-radius:12px;padding:2px 10px;font-size:12px;color:var(--sub);background:#141a22;cursor:pointer}
+.chip.on{border-color:var(--acc);color:#fff;background:#24406e}
+.sp{flex:1}
+.btn{border:1px solid #2f4a6b;border-radius:10px;padding:4px 13px;font-size:12.5px;color:#a8c8ff;background:#16202e;cursor:pointer}
+.btn:hover{background:#1c2a3a}
+.btn:disabled{opacity:.4;cursor:default}
+.qa{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:start}
+.pnl{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:11.5px;color:var(--sub);margin-bottom:8px}
+.tag{border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:11px;color:var(--sub)}
+.tag.no{color:#f7aa30;font-weight:700}
+.tag.r{color:var(--bad);border-color:#4a2020}
+.tag.g{color:#8ee6a4;border-color:#2b6b3c}
+.tag.v{color:var(--purple);border-color:#3d2f5c}
+.tag.t{color:var(--teal);border-color:#22545a}
+.tag.lr{color:#ffd27a;border-color:#6b5320;background:rgba(210,153,34,.12)}
+.tag.slow{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.12)}
+.ask{font-size:12.5px;color:#ffd7a1;margin:0 0 9px;font-weight:600}
+.stem{font-size:13.5px;line-height:1.95;color:#e3e9f1;margin:0 0 11px;white-space:pre-wrap}
+.opts{display:grid;gap:6px;margin:0 0 11px}
+.opt{font-size:12.5px;border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:#c3ccd8;display:flex;gap:7px}
+.opt .l{flex:0 0 14px;color:var(--sub)}
+.opt.c{color:#8ee6a4;border-color:#2b6b3c;background:rgba(46,160,67,.1)}
+.opt.m{color:#ffb0aa;border-color:#7a3230;background:rgba(248,81,73,.12)}
+.cmp{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;margin:2px 0 0}
+.cmp .m{color:var(--bad)}.cmp .a{color:#8ee6a4}
+.sec{font-size:11.5px;color:var(--acc);letter-spacing:.4px;margin:0 0 5px}
+.blk{margin:0 0 12px}
+.blk .txt{font-size:13px;line-height:1.9;color:#d5dce6}
+.skel{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;margin:0 0 6px}
+.sk{background:#11161d;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:12px;line-height:1.75;color:var(--sub)}
+.sk b{display:block;font-size:10.5px;letter-spacing:.5px;color:#7f8b9b;font-weight:400;margin-bottom:2px}
+.sk.p b{color:#8ee6a4}.sk.c b{color:#ffd7a1}.sk.g b{color:#ff9b93}
+.sk.g{border-color:#5a2a28;background:#1d1416}
+.arr{display:flex;align-items:center;justify-content:center;color:#4a5563;font-size:15px}
+table.mx{width:100%;border-collapse:collapse;margin:0 0 6px;font-size:12px}
+table.mx th,table.mx td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+table.mx th{color:#7f8b9b;font-weight:400;font-size:11px;background:#11161d}
+table.mx tr.mine td{background:rgba(248,81,73,.09)}
+table.mx tr.right td{background:rgba(46,160,67,.11)}
+.pw{color:#8ee6a4;font-weight:700}
+.pw.p0{color:#6b7480;font-weight:400}
+.verdict{font-size:12px;color:#9fb0c4;line-height:1.7}
+.verdict.bad{color:#ffb0aa}.verdict.good{color:#c9f0d3}
+.acts{margin:0;padding-left:18px}
+.acts li{font-size:12.8px;line-height:1.85;color:#cfe3ff;margin:1px 0}
+.rem{background:#17212e;border:1px dashed #2f4a6b;border-radius:9px;padding:8px 11px;font-size:13px;color:#ffd7a1;line-height:1.8}
+.ana{border-top:1px dashed #242c36;padding-top:8px;margin-top:10px}
+.ana summary{cursor:pointer;color:var(--sub);font-size:11.5px;list-style:none}
+.ana summary::-webkit-details-marker{display:none}
+.ana .txt{font-size:12.5px;color:#b6c0cc;line-height:1.85;margin-top:6px;white-space:pre-wrap}
+.mask .stem,.mask .opt .t,.mask .verdict,.mask .cmp,.mask table.mx{filter:blur(4px)}
+.mask table.mx{pointer-events:none}
+.hide{display:none!important}
+.empty{color:var(--sub);font-size:13px;padding:18px 0}
+@media(max-width:860px){.qa{grid-template-columns:1fr}.skel{grid-template-columns:1fr}.arr{display:none}}
+</style></head><body><div class="wrap">
+<div class="top">
+  <h1>加强削弱 · 逐题解析</h1>
+  <div class="nav"><a href="home.html">模块总览</a><a href="jjcuoti.html">错题骨架分解</a><a href="cuoti.html?t=lb">类比错题</a><a href="lbcuoti.html">类比分解</a><a href="weeku.html">填空错题</a></div>
+</div>
+<div class="sub" id="sub">加载中…</div>
+
+<div class="bar" id="chips"></div>
+<div class="bar">
+  <button class="btn" id="prev">← 上一题</button>
+  <span class="tag" id="idxTag">- / -</span>
+  <button class="btn" id="next">下一题 →</button>
+  <span class="sp"></span>
+  <button class="btn" id="maskBtn">遮答案</button>
+</div>
+
+<div class="qa" id="qa"><div class="empty">加载中…</div></div>
+</div>
+<script>
+var DATA=null, LIST=[], I=0, GT='全部', MASK=false;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function el(id){return document.getElementById(id)}
+
+fetch('data/jj/decomp.json?t='+Date.now()).then(function(r){return r.json()}).then(function(d){
+  DATA=d; LIST=(d.items||[]).slice().sort(function(a,b){
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    if(a.ex!==b.ex) return a.ex<b.ex?-1:1;
+    return (parseInt(a.no,10)||0)-(parseInt(b.no,10)||0);
+  });
+  el('sub').innerHTML='共 '+LIST.length+' 题 · 每道题给出：判型 → 骨架 → 四选项落点 → 考场动作 → 一句话记住。数据版本 '+esc(d.ver||'');
+  chips(); render();
+}).catch(function(e){ el('sub').textContent='数据加载失败：'+e; });
+
+function chips(){
+  var gts=['全部']; LIST.forEach(function(it){ if(it.gt&&gts.indexOf(it.gt)<0) gts.push(it.gt); });
+  el('chips').innerHTML=gts.map(function(g){
+    return '<div class="chip'+(g===GT?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+(g==='全部'?' '+LIST.length:'')+'</div>';
+  }).join('');
+  Array.prototype.forEach.call(el('chips').querySelectorAll('.chip'),function(c){
+    c.onclick=function(){ GT=c.getAttribute('data-g'); I=0; chips(); render(); };
+  });
+}
+function view(){ return LIST.filter(function(it){ return GT==='全部'||it.gt===GT; }); }
+
+function render(){
+  var v=view();
+  el('idxTag').textContent=(v.length?I+1:0)+' / '+v.length;
+  el('prev').disabled=I<=0; el('next').disabled=I>=v.length-1;
+  if(!v.length){ el('qa').innerHTML='<div class="empty">这类缺口下暂无题目。</div>'; return; }
+  if(I>=v.length) I=v.length-1;
+  var it=v[I];
+  var low=parseFloat(it.rate)<40, slow=parseInt(it.sec,10)>=60;
+  var tags=[];
+  tags.push('<span class="tag no">第 '+esc(it.no)+' 题</span>');
+  tags.push('<span class="tag t">'+esc(it.askc||'')+'</span>');
+  tags.push('<span class="tag v">'+esc(it.gt||'')+'</span>');
+  (it.kp||[]).forEach(function(k){ tags.push('<span class="tag">'+esc(k)+'</span>') });
+  tags.push('<span class="tag '+(low?'lr':'')+'">全站 '+(it.rate||'-')+'</span>');
+  tags.push('<span class="tag '+(slow?'slow':'')+'">'+(it.sec||'-')+' 秒</span>');
+  tags.push('<span class="tag">'+esc(it.exName||'')+' · '+esc(it.date||'')+'</span>');
+
+  var opts=(it.opts||[]).map(function(o){
+    var cls='opt'+(o.l===it.ans?' c':'')+(o.l===it.mine&&it.mine!==it.ans?' m':'');
+    var mark='';
+    if(o.l===it.ans) mark=' <span class="tag g">正确</span>';
+    else if(o.l===it.mine) mark=' <span class="tag r">你选的</span>';
+    return '<div class="'+cls+'"><span class="l">'+esc(o.l)+'</span><span class="t">'+esc(o.t)+mark+'</span></div>';
+  }).join('');
+
+  var skel='<div class="skel">'
+    +'<div class="sk p"><b>论据 / 已知</b>'+esc(it.prem||'（题干无事实论据，只有观点）')+'</div><div class="arr">→</div>'
+    +'<div class="sk g"><b>缺口 / 缺的那一步</b>'+esc(it.gap||'')+'</div><div class="arr">→</div>'
+    +'<div class="sk c"><b>结论</b>'+esc(it.concl||'')+'</div></div>';
+
+  var rows=(it.matrix||[]).map(function(m){
+    var verdict='';
+    if(m.l===it.ans) verdict=it.whyRight||'';
+    else if(m.l===it.mine) verdict=it.whyWrong||'';
+    var cls=''+(m.l===it.mine?'mine':'')+(m.l===it.ans?'right':'');
+    var pw='pw p'+Math.max(0,Math.min(3,parseInt(m.power,10)||0));
+    return '<tr class="'+cls+'"><td><b>'+esc(m.l)+'</b></td><td>'+esc(m.dir||'')+'</td><td>'+esc(m.way||'')+'</td><td>'+esc(m.slot||'')+'</td>'
+      +'<td><span class="'+pw+'">'+(parseInt(m.power,10)||0)+'</span></td>'
+      +'<td class="verdict'+(m.l===it.ans?' good':(m.l===it.mine?' bad':''))+'">'+(verdict?esc(verdict):esc('往「'+(m.way||'')+'」走，落在'+((m.slot==='缺口格')?'缺口格但方向不对':(m.slot||'骨架外'))+'，接不上结论'))+'</td></tr>';
+  }).join('');
+
+  var acts=(it.sop||[]).map(function(s){return '<li>'+esc(s)+'</li>'}).join('');
+
+  el('qa').className='qa'+(MASK?' mask':'');
+  el('qa').innerHTML=
+   '<div class="pnl">'
+   +'<div class="meta">'+tags.join('')+'</div>'
+   +'<div class="ask">'+esc(it.ask||'')+'</div>'
+   +'<div class="stem">'+esc(it.stem||'')+'</div>'
+   +'<div class="opts">'+opts+'</div>'
+   +'<div class="cmp"><span class="m">你的答案：'+esc(it.mine||'未作答')+'</span><span class="a">正确答案：'+esc(it.ans||'')+'</span></div>'
+   +'</div>'
+   +'<div class="pnl">'
+   +'<div class="sec">① 先判型</div><div class="blk"><div class="txt">问法是「'+esc(it.askc||'')+'」——'
+      +esc(it.askc==='前提'?'先把结论写下来，再问：哪句话一取反，结论立刻塌？':(it.askc==='选非'?'四个里有三个能加强/能成立，只有一个不成立，先逐项打钩再选怪物。':'论据不够用，要么补缺口、要么排他因、要么加力度。'))+'</div></div>'
+   +'<div class="sec">② 拆骨架（论据 → 缺口 → 结论）</div>'+skel
+   +'<div class="blk"><div class="txt">'+esc(it.gap||'')+'</div></div>'
+   +'<div class="sec">③ 四选项逐个判（方向 · 手段 · 落点 · 力度）</div>'
+   +'<table class="mx"><tr><th>选项</th><th>方向</th><th>手段</th><th>落在哪格</th><th>力度</th><th>这一项到底行不行</th></tr>'+rows+'</table>'
+   +'<div class="sec">④ 上考场怎么做</div><ul class="acts">'+acts+'</ul>'
+   +'<div class="sec" style="margin-top:12px">⑤ 一句话记住</div><div class="rem">'+esc(it.remember||'')+'</div>'
+   +'<details class="ana"><summary>粉笔原解析 + 来源</summary><div class="txt">'+esc(it.ana||'')+(it.src?'\n\n来源：'+esc(it.src):'')+'</div></details>'
+   +'</div>';
+  el('maskBtn').textContent=MASK?'显示答案':'遮答案';
+}
+
+el('prev').onclick=function(){ if(I>0){I--;render();window.scrollTo({top:0,behavior:'smooth'});} };
+el('next').onclick=function(){ if(I<view().length-1){I++;render();window.scrollTo({top:0,behavior:'smooth'});} };
+el('maskBtn').onclick=function(){ MASK=!MASK; render(); };
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowLeft') el('prev').click();
+  if(e.key==='ArrowRight') el('next').click();
+});
+</script>
+<script src="shim.js?v=202612300624"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=202612301930',{updateViaCache:'none'})}</script>
+</body></html>

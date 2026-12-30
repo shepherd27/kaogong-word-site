@@ -2,7 +2,7 @@
 <link rel="icon" href="favicon.ico">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e1116">
-<title>加强削弱 · 错题骨架分解</title>
+<title>加强削弱 · 错题骨架分解</title><meta name="description" content="加强削弱错题四层拆解；逐题解析见 jjjiexi.html">
 <style>
 :root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7;--teal:#39c5cf}
 *{box-sizing:border-box}
@@ -94,7 +94,7 @@ table.mx tr.right td{background:rgba(46,160,67,.1)}
 </style></head><body><div class="wrap">
 <div class="top">
   <h1>加强削弱 · 错题骨架分解</h1>
-  <div class="nav"><a href="home.html">模块总览</a><a href="lbcuoti.html">类比分解</a><a href="cuoti.html?t=lb">类比错题</a><a href="weeku.html">填空错题</a><a href="pm.html">类比图谱</a></div>
+  <div class="nav"><a href="home.html">模块总览</a><a href="jjjiexi.html">逐题解析</a><a href="lbcuoti.html">类比分解</a><a href="cuoti.html?t=lb">类比错题</a><a href="weeku.html">填空错题</a><a href="pm.html">类比图谱</a></div>
 </div>
 <div class="sub" id="sub">加载中…</div>
 
@@ -308,5 +308,5 @@ fetch('data/jj/decomp.json?t='+Date.now(),{cache:'no-store'}).then(function(r){r
 document.getElementById('qnext').onclick=function(){QI++;quizShow()};
 document.getElementById('qreset').onclick=function(){QI=0;QS={ok:0,n:0};quizShow()};
 </script>
-<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612292300',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612301930',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
 </body></html>
