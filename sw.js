@@ -1,5 +1,5 @@
 /* 备考工作台 · 离线缓存 v2：页面与数据「网络优先」，在线永远拿最新 */
-const VER='kg-v34-202612312245';
+const VER='kg-v35-202612312320';
 const CORE=[
  './','./index.html','./drill.html','./today.html','./stats.html','./search.html','./weeku.html','./home.html','./cuoti.html','./quiz.html','./pd.html','./pm.html','./changshi.html','./lbcuoti.html','./jjcuoti.html','./jjjiexi.html','./pdf.html',
  './srs.js','./sync.js','./pako.min.js','./shim.js','./ui-zoom.js','./anno-zoom.js','./qr.js',
