@@ -1,0 +1,387 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>错题本 · 导出 PDF（打印版）</title>
+<style>
+:root{--paper:#fff;--ink:#191919;--sub:#6b6b6b;--rule:#d9d9d9;--acc:#1f4e79;--soft:#f4f2ee}
+*{box-sizing:border-box}
+body{margin:0;background:#20242b;color:#e6e9ee;font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 16px 80px}
+a{color:#7fb2ff;text-decoration:none}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}
+.nav{display:flex;gap:8px;flex-wrap:wrap;font-size:12px}
+.nav a{border:1px solid #333b46;border-radius:12px;padding:2px 10px;color:#9aa4b2;background:#171c22}
+.tip{color:#9aa4b2;font-size:12.5px;margin:6px 0 14px}
+.panel{background:#171c22;border:1px solid #2a323d;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font-size:12.5px;color:#b9c2ce}
+.row b{font-weight:600;color:#8fb8e8;font-size:12px}
+.chip{border:1px solid #333b46;border-radius:12px;padding:2px 10px;font-size:12px;color:#9aa4b2;background:#141a22;cursor:pointer;user-select:none}
+.chip.on{border-color:#4c8dff;color:#fff;background:#24406e}
+select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8px;padding:3px 8px;font-size:12.5px}
+.btn{border:1px solid #2f4a6b;border-radius:10px;padding:6px 16px;font-size:13px;color:#cfe3ff;background:#16202e;cursor:pointer}
+.btn.primary{background:#1f4e79;border-color:#2f6fa8;color:#fff;font-weight:600}
+.btn:hover{filter:brightness(1.12)}
+.count{color:#8fa0b5;font-size:12px}
+#book{margin-top:16px;display:flex;flex-direction:column;align-items:center;gap:18px}
+
+/* ---------- A4 纸 ---------- */
+.page{width:210mm;height:297mm;background:var(--paper);color:var(--ink);position:relative;box-shadow:0 8px 30px rgba(0,0,0,.45);padding:14mm 14mm 10mm;display:flex;flex-direction:column;
+  font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",SimSun,"Times New Roman",serif}
+.page.sz-s .stem{font-size:10pt;line-height:1.85}
+.page.sz-l .stem{font-size:11.5pt;line-height:2.15}
+.page.sz-s .q{padding-bottom:4mm;margin-bottom:3mm}
+.page.sz-l .q{padding-bottom:6mm;margin-bottom:5mm}
+.page.sz-s .wr .lines div{height:6.4mm}
+.page.sz-l .wr .lines div{height:8.6mm}
+.page.cover{padding:0;justify-content:center;align-items:center;text-align:center}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid var(--acc);padding-bottom:3mm;margin-bottom:5mm;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.phead .l{font-size:10.5pt;color:var(--acc);letter-spacing:.5px;font-weight:600}
+.phead .r{font-size:8.5pt;color:var(--sub)}
+.pitems{flex:1;overflow:hidden}
+.pfoot{height:7mm;display:flex;justify-content:space-between;align-items:center;font-size:8pt;color:var(--sub);border-top:1px solid var(--rule);padding-top:2mm;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+
+/* ---------- 题目 ---------- */
+.q{padding:0 0 5mm;margin:0 0 4mm;border-bottom:1px dashed var(--rule);break-inside:avoid}
+.q:last-child{border-bottom:0}
+.qh{display:flex;align-items:baseline;gap:6px;margin-bottom:2mm}
+.qno{display:inline-flex;align-items:center;justify-content:center;min-width:7mm;height:7mm;padding:0 1.6mm;border-radius:4mm;background:var(--acc);color:#fff;font-size:9.5pt;font-weight:600;font-family:-apple-system,sans-serif;flex:0 0 auto}
+.qtag{font-size:8pt;color:var(--sub);font-family:-apple-system,"PingFang SC",sans-serif}
+.qtag i{font-style:normal;color:var(--acc)}
+.ask{font-size:10.5pt;font-weight:600;margin:0 0 1.6mm;line-height:1.7}
+.stem{font-size:10.5pt;line-height:2.0;margin:0 0 2.4mm;text-align:justify}
+.stem .mat{display:block;background:var(--soft);border-left:2px solid #c9c2b4;padding:2mm 3mm;margin:0 0 2mm;font-size:9.5pt;line-height:1.9;color:#3a3a3a;white-space:pre-wrap}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.8mm 6mm;margin:0 0 2.4mm}
+.opts.one{grid-template-columns:1fr}
+.opt{font-size:10pt;line-height:1.8;display:flex;gap:1.6mm}
+.opt b{font-weight:600;color:var(--acc);flex:0 0 auto}
+.ansline{display:flex;gap:10mm;font-size:9.5pt;color:#333;margin:0 0 2mm;font-family:-apple-system,"PingFang SC",sans-serif}
+.ansline span{display:inline-flex;align-items:baseline;gap:2mm}
+.ansline u{display:inline-block;min-width:14mm;border-bottom:1px solid #9a9a9a;text-decoration:none;height:4.6mm}
+.wr{margin:1mm 0 0}
+.wr .lab{font-size:8pt;color:var(--sub);margin:0 0 1mm;letter-spacing:.4px;font-family:-apple-system,sans-serif}
+.wr .lines{line-height:0}
+.wr .lines div{height:7.4mm;margin:0;padding:0;border-bottom:1px solid #e2e2e2}
+.wr .lines div:first-child{border-top:1px solid #ececec}
+.ana{margin:2.5mm 0 0;padding:2mm 3mm;background:#fbfaf7;border-left:2px solid #c8bda6;font-size:8.8pt;line-height:1.85;color:#454545;font-family:"Songti SC",SimSun,serif}
+.ana b{color:#1f4e79;font-weight:600}
+.ana .k{display:block;margin-top:1mm;color:#8a5a00}
+.pair{display:flex;gap:3mm;flex-wrap:wrap;margin:0 0 2mm;font-size:9pt;color:#333}
+.pair span{border:1px solid var(--rule);border-radius:2mm;padding:0 2mm;background:#fcfcfa}
+
+/* ---------- 封面 ---------- */
+.cv{width:150mm}
+.cv .kicker{font-size:9pt;letter-spacing:4px;color:#9a8f7c;margin-bottom:8mm}
+.cv h2{font-size:30pt;letter-spacing:3px;margin:0 0 4mm;color:#17283a;font-weight:600}
+.cv .rule{width:40mm;height:2px;background:var(--acc);margin:0 auto 6mm}
+.cv .sub{font-size:10.5pt;color:#5c5c5c;line-height:2;margin-bottom:10mm}
+.cv .stat{display:flex;justify-content:center;gap:10mm;font-size:9pt;color:#333;margin-bottom:12mm}
+.cv .stat div{text-align:center}
+.cv .stat b{display:block;font-size:16pt;color:var(--acc);font-weight:600;font-family:-apple-system,sans-serif}
+.cv .how{font-size:9pt;color:#6a6a6a;line-height:2;border-top:1px solid var(--rule);padding-top:5mm;text-align:left}
+.cv .how p{margin:0 0 1mm}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  .top,.tip,.panel,#book{display:block}
+  .top,.tip,.panel{display:none!important}
+  #book{display:block;margin:0}
+  .page{box-shadow:none;margin:0;break-after:page;page-break-after:always;width:210mm;height:297mm}
+  .page:last-child{break-after:auto;page-break-after:auto}
+}
+@media(max-width:900px){
+  .page{width:100%;height:auto;padding:10mm 7mm}
+  .pitems{overflow:visible}
+  .opts{grid-template-columns:1fr}
+}
+</style></head><body><div class="wrap">
+<div class="top">
+  <h1>错题本 · 导出 PDF</h1>
+  <div class="nav"><a href="home.html">模块总览</a><a href="jjjiexi.html">加强削弱解析</a><a href="weeku.html">填空错题</a><a href="cuoti.html?t=zl">资料错题</a><a href="cuoti.html?t=lb">类比错题</a></div>
+</div>
+<div class="tip">左边选范围 → 右边点「生成预览」→ 再点「打印 / 存为 PDF」。打印时：目标选「另存为 PDF」、纸张 A4、缩放 100%、勾选「背景图形」，边距用默认即可（页码由页面自带，不用浏览器页眉页脚）。</div>
+
+<div class="panel">
+  <div class="row"><b>模块</b>
+    <span class="chip on" data-m="lc">逻辑填空</span>
+    <span class="chip on" data-m="zl">资料分析</span>
+    <span class="chip on" data-m="lb">类比推理</span>
+    <span class="chip on" data-m="jj">加强削弱</span>
+  </div>
+  <div class="row"><b>范围</b>
+    <select id="range">
+      <option value="all">全部错题</option>
+      <option value="7">最近 7 天</option>
+      <option value="30">最近 30 天</option>
+      <option value="today">今天</option>
+    </select>
+    <b>每题留白</b>
+    <select id="blank">
+      <option value="auto" selected>自动铺满本页</option>
+      <option value="0">不留白（只打印题）</option>
+      <option value="4">4 行</option>
+      <option value="6">6 行</option>
+      <option value="8">8 行</option>
+      <option value="10">10 行</option>
+    </select>
+    <b>解析</b>
+    <select id="ana">
+      <option value="none">不打印（纯练习册）</option>
+      <option value="end" selected>附在册末（答案页）</option>
+      <option value="inline">跟在每题后</option>
+    </select>
+  </div>
+  <div class="row"><b>每页</b>
+    <select id="per">
+      <option value="1" selected>一道题（大留白）</option>
+      <option value="2">两道题</option>
+      <option value="3">三道题（紧凑）</option>
+    </select>
+    <b>字号</b>
+    <select id="size">
+      <option value="s">小</option>
+      <option value="m" selected>标准</option>
+      <option value="l">大</option>
+    </select>
+    <label class="chip on" id="coverChip" data-on="1">加封面</label>
+    <span class="count" id="count">—</span>
+    <span style="flex:1"></span>
+    <button class="btn" id="build">生成预览</button>
+    <button class="btn primary" id="print">打印 / 存为 PDF</button>
+  </div>
+</div>
+
+<div id="book"></div>
+</div>
+
+<script>
+var MODS={lc:1,zl:1,lb:1,jj:1}, ENTRIES=[], RANGE='all', BLANK='auto', ANA='end', SIZE='m', PER=1;
+var SIZES={s:{step:.94,opt:'one-2'},m:{step:1}, l:{step:1.12,opt:'one'}};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function el(id){return document.getElementById(id)}
+function normOpts(o){
+  if(!o) return [];
+  if(Array.isArray(o)) return o.map(function(x){return typeof x==='string'?{l:'',t:x}:{l:x.l||'',t:x.t||''}});
+  try{ var a=JSON.parse(o); return a.map(function(x){return {l:x.l||'',t:x.t||''}}); }catch(e){ return []; }
+}
+function letters(n){return 'ABCDE'.slice(0,n).split('')}
+
+/* ---------- 取数 ---------- */
+function getJSON(u){return fetch(u+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+
+function loadAll(){
+  var jobs=[];
+  // 逻辑填空
+  jobs.push(getJSON('data/weeku/index.json').then(function(idx){
+    if(!idx||!idx.days) return;
+    return Promise.all(idx.days.map(function(d){
+      return getJSON('data/weeku/'+d.d+'.json').then(function(j){
+        if(!j||!j.pairs) return;
+        j.pairs.forEach(function(p){
+          ENTRIES.push({mod:'lc',date:j.date,no:p.noLabel||(p.no+'.'),kind:(p.kind||'')+(p.kp?' · '+p.kp:''),
+            stem:p.stem,opts:letters((p.opts||[]).length).map(function(L,i){return {l:L,t:p.opts[i]}}),
+            mine:p.mineIdx,ans:p.correctIdx,rate:p.rate,sec:p.tsec,
+            ana:(p.note?'<b>辨析：</b>'+esc(p.note)+'<br>':'')+(p.why&&p.why.ok?'<b>为什么对：</b>'+esc(p.why.ok)+'<br>':'')+(p.why&&p.why.no?'<b>为什么不用你选的：</b>'+esc(p.why.no):''),
+            words:[p.w,p.alt].filter(Boolean)});
+        });
+      });
+    }));
+  }));
+  // 资料分析 / 类比推理
+  ['zl','lb'].forEach(function(mod){
+    jobs.push(getJSON('data/cuoti/'+mod+'/index.json').then(function(idx){
+      if(!idx||!idx.days) return;
+      return Promise.all(idx.days.map(function(d){
+        return getJSON('data/cuoti/'+mod+'/'+d.d+'.json').then(function(j){
+          if(!j||!j.items) return;
+          j.items.forEach(function(it){
+            ENTRIES.push({mod:mod,date:j.date,no:it.no+'.',kind:(it.kp||[]).join(' · '),
+              stem:it.stem,mat:it.mat||'',opts:normOpts(it.opts),
+              mine:it.mine,ans:it.ans,rate:it.rate,sec:it.sec,ana:it.ana?'<b>解析：</b>'+esc(it.ana):''});
+          });
+        });
+      }));
+    }));
+  });
+  // 加强削弱
+  jobs.push(getJSON('data/jj/decomp.json').then(function(d){
+    if(!d||!d.items) return;
+    d.items.forEach(function(it){
+      ENTRIES.push({mod:'jj',date:it.date,no:(it.no||'')+'.',kind:(it.askc||'')+(it.gap?' · '+it.gap:''),
+        ask:it.ask,stem:it.stem,opts:normOpts(it.opts),mine:it.mine,ans:it.ans,
+        rate:it.rate,sec:it.sec,
+        ana:'<b>骨架：</b>'+esc(it.prem||'')+' → '+esc(it.gap||'')+' → '+esc(it.concl||'')
+           +'<br><b>你选的为什么不行：</b>'+esc(it.whyWrong||'')
+           +'<br><b>正确项为什么行：</b>'+esc(it.whyRight||'')
+           +((it.sop&&it.sop.length)?'<span class="k">考场动作：'+esc(it.sop.join('；'))+'</span>':'')
+           +((it.remember)?'<span class="k">记住：'+esc(it.remember)+'</span>':'')});
+    });
+  }));
+  return Promise.all(jobs);
+}
+
+/* ---------- 过滤 ---------- */
+function daysAgo(n){
+  var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-n);
+  return d;
+}
+function inRange(e){
+  if(RANGE==='all') return true;
+  var d=new Date(e.date+'T00:00:00');
+  if(RANGE==='today'){ var t=new Date(); t.setHours(0,0,0,0); return d.getTime()===t.getTime(); }
+  return d>=daysAgo(parseInt(RANGE,10)-1);
+}
+
+/* ---------- 分页 ---------- */
+function newPage(book,withCover){
+  var p=document.createElement('div'); p.className='page sz-'+SIZE;
+  p.innerHTML='<div class="phead"><div class="l">错题本 · 复盘与重做</div><div class="r" data-r></div></div>'
+             +'<div class="pitems"></div>'
+             +'<div class="pfoot"><span>shepherd27.github.io/kaogong-word-site</span><span data-pg></span></div>';
+  book.appendChild(p);
+  return p;
+}
+
+function itemHTML(e,n,showAna){
+  var opts=(e.opts||[]).map(function(o){return '<div class="opt"><b>'+esc(o.l)+'</b><span>'+esc(o.t)+'</span></div>'}).join('');
+  var nline=(BLANK==='auto')?3:BLANK;
+  var lines='';
+  for(var i=0;i<nline;i++) lines+='<div></div>';
+  var mat=e.mat?'<span class="mat">'+esc(e.mat)+'</span>':'';
+  var tags=[];
+  var MN={lc:'逻辑填空',zl:'资料分析',lb:'类比推理',jj:'加强削弱'};
+  tags.push(esc(MN[e.mod]||''));
+  if(e.kind) tags.push('<i>'+esc(e.kind)+'</i>');
+  if(e.rate) tags.push('全站 '+esc(e.rate));
+  if(e.sec) tags.push(esc(e.sec)+' 秒');
+  var ansBlock = (ANA==='inline') ? '<div class="ana">'+e.ana+'</div>' : '';
+  var blanks = (BLANK!==0) ? '<div class="wr"><div class="lab">解题过程 / 错因复盘</div><div class="lines">'+lines+'</div></div>' : '';
+  return '<div class="q">'
+    +'<div class="qh"><span class="qno">'+n+'</span><span class="qtag">'+tags.join(' · ')+'</span></div>'
+    +(e.ask?'<div class="ask">'+esc(e.ask)+'</div>':'')
+    +'<div class="stem">'+mat+esc(e.stem||'')+'</div>'
+    +'<div class="opts'+(SIZE==='l'?' one':'')+'">'+opts+'</div>'
+    +'<div class="ansline"><span>我的答案 <u></u></span><span>正确答案 <u></u></span><span>用时 <u style="min-width:10mm"></u></span></div>'
+    +blanks+ansBlock+'</div>';
+}
+
+function build(){
+  var book=el('book'); book.innerHTML='';
+  var list=ENTRIES.filter(function(e){return MODS[e.mod]&&inRange(e)});
+  list.sort(function(a,b){
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    var o={lc:1,zl:2,lb:3,jj:4};
+    if(o[a.mod]!==o[b.mod]) return o[a.mod]-o[b.mod];
+    return (parseInt(a.no,10)||0)-(parseInt(b.no,10)||0);
+  });
+  el('count').textContent='共 '+list.length+' 道（'+(list.filter(function(e){var t=new Date();t.setHours(0,0,0,0);return e.date===[t.getFullYear(),('0'+(t.getMonth()+1)).slice(-2),('0'+t.getDate()).slice(-2)].join('-')}).length)+' 道是今天）';
+  if(!list.length){ book.innerHTML='<div style="color:#9aa4b2;padding:24px">这个范围里没有错题，换个模块或范围试试。</div>'; return; }
+
+  var root=document.documentElement;
+  root.style.setProperty('--fsz', SIZES[SIZE].step);
+
+  // 封面
+  if(el('coverChip').getAttribute('data-on')==='1'){
+    var cnt={lc:0,zl:0,lb:0,jj:0};
+    list.forEach(function(e){cnt[e.mod]++});
+    var from=list[list.length-1].date, to=list[0].date;
+    var cv=document.createElement('div'); cv.className='page cover';
+    cv.innerHTML='<div class="cv">'
+      +'<div class="kicker">2026 · 行测错题复盘</div>'
+      +'<h2>错 题 本</h2><div class="rule"></div>'
+      +'<div class="sub">'+esc(from)+' — '+esc(to)+'<br>粉笔错题导出 · 打印练习版</div>'
+      +'<div class="stat">'
+      +'<div><b>'+cnt.lc+'</b>逻辑填空</div><div><b>'+cnt.zl+'</b>资料分析</div><div><b>'+cnt.lb+'</b>类比推理</div><div><b>'+cnt.jj+'</b>加强削弱</div>'
+      +'</div>'
+      +'<div class="how"><p>用法：每题先盖住答案重做一遍，把思路写在横线上；做完对照后页解析，只写一句错因。</p>'
+      +'<p>标记：全站正确率低于 40% 或用时超过 60 秒的题，隔三天再重做一次。</p>'
+      +'<p>每页 '+PER+' 道 · 手写区自动铺满 · 解析：'+(ANA==='none'?'不打印':(ANA==='inline'?'每题后':'册末'))+'</p></div>'
+      +'</div>';
+    book.appendChild(cv);
+  }
+
+  var page=newPage(book), items=page.querySelector('.pitems'), n=0, onPage=0;
+  list.forEach(function(e){
+    n++;
+    var tmp=document.createElement('div'); tmp.innerHTML=itemHTML(e,n);
+    var node=tmp.firstChild;
+    if(onPage>=PER){ page=newPage(book); items=page.querySelector('.pitems'); onPage=0; }
+    items.appendChild(node); onPage++;
+    if(items.scrollHeight>items.clientHeight+1){
+      items.removeChild(node); onPage--;
+      if(onPage===0){ items.appendChild(node); onPage=1; }   // 单题超高，独占一页
+      else { page=newPage(book); items=page.querySelector('.pitems'); items.appendChild(node); onPage=1; }
+    }
+  });
+
+  // 自动铺满：每页最后一道题的手写区补横线，直到接近页底
+  if(BLANK==='auto'){
+    Array.prototype.forEach.call(book.querySelectorAll('.page:not(.cover)'),function(pg){
+      var box=pg.querySelector('.pitems');
+      var areas=[].map.call(box.querySelectorAll('.q'),function(q){return q.querySelector('.wr .lines')}).filter(Boolean);
+      if(!areas.length) return;
+      function bottom(){
+        var br=box.getBoundingClientRect();
+        var last=box.lastElementChild.getBoundingClientRect();
+        return last.bottom-br.top;
+      }
+      var guard=0, i=0;
+      while(bottom()<box.clientHeight-22 && guard<120){
+        var lines=areas[i%areas.length]; i++; guard++;
+        var d=document.createElement('div'); lines.appendChild(d);
+        if(bottom()>box.clientHeight-6){ lines.removeChild(d); if(i>=areas.length*2) break; }
+      }
+    });
+  }
+
+  // 答案页
+  if(ANA==='end'){
+    var ap=newPage(book), ai=ap.querySelector('.pitems');
+    ai.innerHTML='<div style="font-size:12pt;color:#1f4e79;font-weight:600;margin-bottom:4mm">答案与解析</div>'
+      + list.map(function(e,i){
+          return '<div style="font-size:8.6pt;line-height:1.85;margin:0 0 2.4mm;padding-bottom:2mm;border-bottom:1px dotted #e2e2e2">'
+            +'<b style="color:#1f4e79">'+(i+1)+'. '+esc(e.ans||'')+'</b>　'+e.ana+'</div>';
+        }).join('');
+    // 拆页
+    var blocks=Array.prototype.slice.call(ai.children);
+    ai.innerHTML='';
+    var cur=ai;
+    blocks.forEach(function(b){
+      cur.appendChild(b);
+      if(cur.scrollHeight>cur.clientHeight+1 && cur.children.length>1){
+        cur.removeChild(b);
+        var npg=newPage(book); cur=npg.querySelector('.pitems');
+        cur.appendChild(b);
+      }
+    });
+  }
+
+  // 页眉右、页码
+  var pages=book.querySelectorAll('.page');
+  pages.forEach(function(p,i){
+    var r=p.querySelector('[data-r]'); if(r) r.textContent=(i+1)+' / '+pages.length;
+    var pg=p.querySelector('[data-pg]'); if(pg) pg.textContent='第 '+(i+1)+' 页 / 共 '+pages.length+' 页';
+  });
+}
+
+/* ---------- 交互 ---------- */
+Array.prototype.forEach.call(document.querySelectorAll('.chip[data-m]'),function(c){
+  c.onclick=function(){ var m=c.getAttribute('data-m'); MODS[m]=MODS[m]?0:1; c.classList.toggle('on'); };
+});
+el('coverChip').onclick=function(){ var on=this.getAttribute('data-on')==='1'?'0':'1'; this.setAttribute('data-on',on); this.classList.toggle('on',on==='1'); };
+el('range').onchange=function(){ RANGE=this.value; };
+el('blank').onchange=function(){ var v=this.value; BLANK=(v==='auto')?'auto':(parseInt(v,10)||0); };
+el('ana').onchange=function(){ ANA=this.value; };
+el('size').onchange=function(){ SIZE=this.value; };
+el('per').onchange=function(){ PER=parseInt(this.value,10)||1; };
+el('build').onclick=build;
+el('print').onclick=function(){ build(); setTimeout(function(){ window.print(); },250); };
+
+loadAll().then(function(){ build(); });
+</script>
+<script src="shim.js?v=202612300624"></script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=202612312245',{updateViaCache:'none'})}</script>
+</body></html>
