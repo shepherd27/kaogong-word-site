@@ -39,6 +39,22 @@ for it in d['items']:
         'gap': it.get('gap'), 'askc': it.get('askc'), 'ex': it.get('ex'),
     })
 
+# 同一道题多个空会拆成多组词对：按 (日期,题号) 合并成一行
+def merge_lc(qs):
+    out, seen = [], {}
+    for q in qs:
+        k = (q['date'], q['no'])
+        if k in seen:
+            o = seen[k]
+            if q['mine'] is not None:
+                o['mine'] = str(o['mine']) + ' / ' + str(q['mine'])
+            if q['ans'] is not None:
+                o['ans'] = str(o['ans']) + ' / ' + str(q['ans'])
+            o['n_blank'] += 1
+        else:
+            q = dict(q); q['n_blank'] = 1; seen[k] = q; out.append(q)
+    return out
+
 # ---------- 思路线定义（手写） ----------
 T = [
  # 判断推理 · 加强削弱
@@ -150,6 +166,13 @@ T = [
       steps=['说反在哪；', '验同维度；', '代入。']),
 ]
 
+# 手写复盘原话：notes.json 覆盖（{thread_id: "你写的原话"}），重建不丢
+NOTES_P = OUT + '/notes.json'
+NOTES = {}
+if os.path.exists(NOTES_P):
+    try: NOTES = json.load(open(NOTES_P))
+    except Exception: NOTES = {}
+
 # ---------- 聚类 ----------
 # 优先级：先精确匹配，逻辑填空先具体后兜底
 order = {'lc': ['lc-focus', 'lc-degree', 'lc-color', 'lc-colloc', 'lc-parallel', 'lc-echo'],
@@ -176,13 +199,17 @@ for mod, qs in items.items():
             picked = 'lc-echo' if mod == 'lc' else order[mod][-1]
         buckets[picked].append(q)
 
+for tid, qs in list(buckets.items()):
+    if qs and qs[0]['mod'] == 'lc':
+        buckets[tid] = merge_lc(qs)
+
 threads = []
 for t in T:
     qs = sorted(buckets.get(t['id'], []), key=lambda x: (x['date'], x['no']), reverse=True)
     threads.append({
         'id': t['id'], 'mod': t['mod'], 'name': t['name'],
         'trigger': t['trigger'], 'rule': t['rule'], 'steps': t['steps'],
-        'count': len(qs), 'items': qs, 'mine': '', 'source': 'ai',
+        'count': len(qs), 'items': qs, 'mine': NOTES.get(t['id'], ''), 'source': 'ai',
     })
 threads.sort(key=lambda x: (-x['count'], x['mod']))
 

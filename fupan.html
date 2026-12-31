@@ -53,9 +53,9 @@ h1{font-size:20px;margin:0}
 .it-b .meta{margin-top:6px;font-size:11.6px;color:#7f8b9b}
 .it-b .kp{color:#c9b6ff}
 .mine{margin-top:10px;background:rgba(46,160,67,.07);border:1px dashed #2b6b3c;border-radius:8px;padding:8px 11px;font-size:12.4px;color:#b7e4c2}
-.mine.empty{background:rgba(210,153,34,.06);border-color:#4d3f16;color:#c9b98a}
+.mine.nomine{background:rgba(210,153,34,.06);border-color:#4d3f16;color:#c9b98a}
 .mine b{color:#8ee6a4;font-weight:600}
-.mine.empty b{color:#ffd479}
+.mine.nomine b{color:#ffd479}
 .empty{color:var(--sub);text-align:center;padding:50px 0;font-size:13px}
 .foot{margin-top:26px;font-size:11.5px;color:#5f6875;text-align:center}
 @media(max-width:520px){.row .k{flex:0 0 54px}.th-name{font-size:14.5px}}
@@ -107,7 +107,7 @@ function draw(){
     var its=t.items.map(function(q,j){
       return '<div class="it" data-i="'+j+'"><div class="it-h"><span class="idx">'+esc(q.date.slice(5))+' · 第'+esc(q.no)+'题</span>'
         +'<span class="st">'+esc(q.stem)+'</span>'
-        +(q.mine!==''&&q.mine!=null?'<span class="ma">我选 '+esc(q.mine)+'</span>':'')
+        +(q.mine!==''&&q.mine!=null?'<span class="ma">我选 '+esc(q.mine)+'</span>':'')+(q.n_blank>1?'<span class="tog" style="color:#7f8b9b">'+q.n_blank+' 空</span>':'')
         +'<span class="an">正确 '+esc(q.ans)+'</span><span class="tog">展开</span></div>'
         +'<div class="it-b"><div class="q">'+esc(q.stem)+'</div>'
         +'<div class="meta"><span class="kp">'+esc(q.kp)+'</span> · <a href="'+PAGE[q.mod]+'" target="_blank">去原页面看解析 →</a></div></div></div>';
@@ -118,7 +118,7 @@ function draw(){
       +'<div class="row"><span class="k">识别信号</span><span class="v">'+esc(t.trigger)+'</span></div>'
       +'<div class="row"><span class="k">动作</span><span class="v em">'+esc(t.rule)+'</span></div>'
       +'<div class="steps">'+t.steps.map(function(s){return '<span>'+esc(s)+'</span>'}).join('')+'</div>'
-      +'<div class="mine'+(t.mine?'':' empty')+'"><b>'+(t.mine?'你的原话':'待你拍照补')+'</b>'+(t.mine?'：'+esc(t.mine):'：这条线还没有你的手写复盘，做题时在复盘表第 3 列写一句就行')+'</div>'
+      +'<div class="mine'+(t.mine?'':' nomine')+'"><b>'+(t.mine?'你的原话':'待你拍照补')+'</b>'+(t.mine?'：'+esc(t.mine):'：这条线还没有你的手写复盘，做题时在复盘表第 3 列写一句就行')+'</div>'
       +'<div class="its">'+its+'</div></div>';
   });
   document.getElementById('list').innerHTML=h;
