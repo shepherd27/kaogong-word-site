@@ -104,6 +104,12 @@ select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8
 <div class="tip">左边选范围 → 右边点「生成预览」→ 再点「打印 / 存为 PDF」。打印时：目标选「另存为 PDF」、纸张 A4、缩放 100%、勾选「背景图形」，边距用默认即可（页码由页面自带，不用浏览器页眉页脚）。</div>
 
 <div class="panel">
+  <div class="row"><b>预设</b>
+    <span class="chip" data-preset="big">大留白（1 题/页）</span>
+    <span class="chip on" data-preset="std">标准（2 题/页 · 解析册末）</span>
+    <span class="chip" data-preset="save">省纸（3 题/页 · 不印解析）</span>
+    <span class="chip" id="hardChip" data-on="0">只印高危题（正确率&lt;40% 或 ≥60 秒）</span>
+  </div>
   <div class="row"><b>模块</b>
     <span class="chip on" data-m="lc">逻辑填空</span>
     <span class="chip on" data-m="zl">资料分析</span>
@@ -135,8 +141,8 @@ select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8
   </div>
   <div class="row"><b>每页</b>
     <select id="per">
-      <option value="1" selected>一道题（大留白）</option>
-      <option value="2">两道题</option>
+      <option value="1">一道题（大留白）</option>
+      <option value="2" selected>两道题</option>
       <option value="3">三道题（紧凑）</option>
     </select>
     <b>字号</b>
@@ -157,7 +163,7 @@ select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8
 </div>
 
 <script>
-var MODS={lc:1,zl:1,lb:1,jj:1}, ENTRIES=[], RANGE='all', BLANK='auto', ANA='end', SIZE='m', PER=1;
+var MODS={lc:1,zl:1,lb:1,jj:1}, ENTRIES=[], RANGE='all', BLANK='auto', ANA='end', SIZE='m', PER=2;
 var SIZES={s:{step:.94,opt:'one-2'},m:{step:1}, l:{step:1.12,opt:'one'}};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -168,6 +174,11 @@ function normOpts(o){
   try{ var a=JSON.parse(o); return a.map(function(x){return {l:x.l||'',t:x.t||''}}); }catch(e){ return []; }
 }
 function letters(n){return 'ABCDE'.slice(0,n).split('')}
+function isHard(e){
+  var r=parseFloat(String(e.rate||'').replace('%',''));
+  var t=parseInt(e.sec,10);
+  return (!isNaN(r)&&r<40)||(!isNaN(t)&&t>=60);
+}
 
 /* ---------- 取数 ---------- */
 function getJSON(u){return fetch(u+'?t='+Date.now()).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
@@ -260,7 +271,7 @@ function itemHTML(e,n,showAna){
   var ansBlock = (ANA==='inline') ? '<div class="ana">'+e.ana+'</div>' : '';
   var blanks = (BLANK!==0) ? '<div class="wr"><div class="lab">解题过程 / 错因复盘</div><div class="lines">'+lines+'</div></div>' : '';
   return '<div class="q">'
-    +'<div class="qh"><span class="qno">'+n+'</span><span class="qtag">'+tags.join(' · ')+'</span></div>'
+    +'<div class="qh"><span class="qno">'+n+'</span><span class="qtag">'+tags.join(' · ')+(isHard(e)?' · <b style="color:#a13d2d">重点</b>':'')+'</span></div>'
     +(e.ask?'<div class="ask">'+esc(e.ask)+'</div>':'')
     +'<div class="stem">'+mat+esc(e.stem||'')+'</div>'
     +'<div class="opts'+(SIZE==='l'?' one':'')+'">'+opts+'</div>'
@@ -270,7 +281,8 @@ function itemHTML(e,n,showAna){
 
 function build(){
   var book=el('book'); book.innerHTML='';
-  var list=ENTRIES.filter(function(e){return MODS[e.mod]&&inRange(e)});
+  var HARD=el('hardChip').getAttribute('data-on')==='1';
+  var list=ENTRIES.filter(function(e){return MODS[e.mod]&&inRange(e)&&(!HARD||isHard(e))});
   list.sort(function(a,b){
     if(a.date!==b.date) return a.date<b.date?1:-1;
     var o={lc:1,zl:2,lb:3,jj:4};
@@ -377,6 +389,23 @@ el('blank').onchange=function(){ var v=this.value; BLANK=(v==='auto')?'auto':(pa
 el('ana').onchange=function(){ ANA=this.value; };
 el('size').onchange=function(){ SIZE=this.value; };
 el('per').onchange=function(){ PER=parseInt(this.value,10)||1; };
+Array.prototype.forEach.call(document.querySelectorAll('.chip[data-preset]'),function(c){
+  c.onclick=function(){
+    Array.prototype.forEach.call(document.querySelectorAll('.chip[data-preset]'),function(o){o.classList.remove('on')});
+    c.classList.add('on');
+    var k=c.getAttribute('data-preset');
+    var per=(k==='big')?'1':(k==='save'?'3':'2');
+    var ana=(k==='save')?'none':'end';
+    el('per').value=per; PER=parseInt(per,10);
+    el('ana').value=ana; ANA=ana;
+    el('blank').value='auto'; BLANK='auto';
+    build();
+  };
+});
+el('hardChip').onclick=function(){
+  var on=this.getAttribute('data-on')==='1'?'0':'1';
+  this.setAttribute('data-on',on); this.classList.toggle('on',on==='1'); build();
+};
 el('build').onclick=build;
 el('print').onclick=function(){ build(); setTimeout(function(){ window.print(); },250); };
 
