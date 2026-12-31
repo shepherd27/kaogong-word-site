@@ -96,10 +96,20 @@ select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8
   .pitems{overflow:visible}
   .opts{grid-template-columns:1fr}
 }
+
+/* 思路复盘表 */
+.fp-title{font-size:12.5pt;font-weight:700;color:#1f4e79;margin:0 0 1.5mm}
+.fp-note{font-size:8.2pt;color:#55606c;line-height:1.7;margin:0 0 3mm}
+table.fpt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.4pt}
+table.fpt th{background:#eef2f7;border:.4mm solid #b9c4d0;padding:1.4mm 1.2mm;font-weight:600;color:#1f4e79;text-align:left}
+table.fpt td{border:.4mm solid #c9d2dc;height:15.4mm;vertical-align:top;padding:1.2mm;line-height:1.55;color:#8b949e}
+table.fpt td.no{text-align:center;font-size:11pt;font-weight:700;color:#1f4e79}
+table.fpt td.no i{display:block;font-style:normal;font-size:6.6pt;color:#7f8b9b;font-weight:400;margin-top:.6mm}
+table.fpt tr.h td{height:auto;background:#f7f9fc}
 </style></head><body><div class="wrap">
 <div class="top">
   <h1>错题本 · 导出 PDF</h1>
-  <div class="nav"><a href="home.html">模块总览</a><a href="jjjiexi.html">加强削弱解析</a><a href="weeku.html">填空错题</a><a href="cuoti.html?t=zl">资料错题</a><a href="cuoti.html?t=lb">类比错题</a></div>
+  <div class="nav"><a href="home.html">模块总览</a><a href="fupan.html">思路线</a><a href="jjjiexi.html">加强削弱解析</a><a href="weeku.html">填空错题</a><a href="cuoti.html?t=zl">资料错题</a><a href="cuoti.html?t=lb">类比错题</a></div>
 </div>
 <div class="tip">左边选范围 → 右边点「生成预览」→ 再点「打印 / 存为 PDF」。打印时：目标选「另存为 PDF」、纸张 A4、缩放 100%、勾选「背景图形」，边距用默认即可（页码由页面自带，不用浏览器页眉页脚）。</div>
 
@@ -152,6 +162,7 @@ select{background:#141a22;color:#dbe4ef;border:1px solid #333b46;border-radius:8
       <option value="l">大</option>
     </select>
     <label class="chip on" id="coverChip" data-on="1">加封面</label>
+    <label class="chip on" id="fpChip" data-on="1">加复盘表</label>
     <span class="count" id="count">—</span>
     <span style="flex:1"></span>
     <button class="btn" id="build">生成预览</button>
@@ -310,6 +321,7 @@ function build(){
       +'</div>'
       +'<div class="how"><p>用法：每题先盖住答案重做一遍，把思路写在横线上；做完对照后页解析，只写一句错因。</p>'
       +'<p>标记：全站正确率低于 40% 或用时超过 60 秒的题，隔三天再重做一次。</p>'
+      +'<p>'+(el('fpChip').getAttribute('data-on')==='1'?'册末附「思路复盘表」：一题一行，写错因 / 思路名 / 下次动作，写完拍照发我。':'')+'</p>'
       +'<p>每页 '+PER+' 道 · 手写区自动铺满 · 解析：'+(ANA==='none'?'不打印':(ANA==='inline'?'每题后':'册末'))+'</p></div>'
       +'</div>';
     book.appendChild(cv);
@@ -371,6 +383,24 @@ function build(){
     });
   }
 
+  // 思路复盘表（册末）
+  if(el('fpChip').getAttribute('data-on')==='1'){
+    var PERP=14, MN2={lc:'填空',zl:'资料',lb:'类比',jj:'加强'};
+    var cols='<col style="width:11%"><col style="width:35%"><col style="width:22%"><col style="width:32%">';
+    for(var i=0;i<list.length;i+=PERP){
+      var slice=list.slice(i,i+PERP);
+      var tp=newPage(book), ti=tp.querySelector('.pitems');
+      var head=(i===0? '<div class="fp-title">思路复盘表 · 一题一行，四列写四句</div>'
+        +'<div class="fp-note">第 2 列写“我为什么选了错的”（一句话，写到点上）；第 3 列给这条思路起个名字（勾选模板或自己写）；第 4 列写“下次见到什么信号就怎么做”。'
+        +'写完整页拍照发我，我按题号并进「思路线」页（fupan.html），同思路的题会串成一条经验。</div>' : '');
+      var rows='<tr class="h"><th>题号</th><th>我为什么选错（一句话）</th><th>这条思路叫什么</th><th>下次见到什么信号，就这么做</th></tr>';
+      slice.forEach(function(e,k){
+        rows+='<tr><td class="no">'+(i+k+1)+'<i>'+esc(MN2[e.mod]||'')+'</i></td><td></td><td></td><td></td></tr>';
+      });
+      ti.innerHTML=head+'<table class="fpt">'+cols+rows+'</table>';
+    }
+  }
+
   // 页眉右、页码
   var pages=book.querySelectorAll('.page');
   pages.forEach(function(p,i){
@@ -383,6 +413,7 @@ function build(){
 Array.prototype.forEach.call(document.querySelectorAll('.chip[data-m]'),function(c){
   c.onclick=function(){ var m=c.getAttribute('data-m'); MODS[m]=MODS[m]?0:1; c.classList.toggle('on'); };
 });
+el('fpChip').onclick=function(){ var on=this.getAttribute('data-on')==='1'?'0':'1'; this.setAttribute('data-on',on); this.classList.toggle('on',on==='1'); build(); };
 el('coverChip').onclick=function(){ var on=this.getAttribute('data-on')==='1'?'0':'1'; this.setAttribute('data-on',on); this.classList.toggle('on',on==='1'); };
 el('range').onchange=function(){ RANGE=this.value; };
 el('blank').onchange=function(){ var v=this.value; BLANK=(v==='auto')?'auto':(parseInt(v,10)||0); };
@@ -412,5 +443,5 @@ el('print').onclick=function(){ build(); setTimeout(function(){ window.print(); 
 loadAll().then(function(){ build(); });
 </script>
 <script src="shim.js?v=202612300624"></script>
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=202612312320',{updateViaCache:'none'})}</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js?v=202612312345',{updateViaCache:'none'})}</script>
 </body></html>

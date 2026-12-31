@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="icon" href="favicon.ico">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1116">
+<title>思路线 · 复盘整合</title>
+<style>
+:root{--bg:#0e1116;--panel:#151a21;--line:#242c36;--fg:#e6e9ee;--sub:#9aa4b2;--acc:#4c8dff;--ok:#2ea043;--warn:#d29922;--bad:#f85149;--purple:#a371f7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1020px;margin:0 auto;padding:24px 18px 80px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:20px;margin:0}
+.top .back{font-size:12px;color:var(--sub)}
+.sub{color:var(--sub);font-size:12px;margin:6px 0 18px}
+.howto{background:linear-gradient(180deg,#17202c,#131922);border:1px solid #2b3a4f;border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.howto h2{font-size:13.5px;margin:0 0 8px;color:#cfe0ff;font-weight:700}
+.howto ol{margin:0;padding-left:20px;color:#b9c5d4;font-size:12.8px;line-height:1.95}
+.howto b{color:#eaf1fb;font-weight:600}
+.howto .note{margin-top:8px;font-size:12px;color:#8b97a6}
+.sum{display:flex;gap:18px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin-bottom:14px;font-size:12.5px;color:var(--sub)}
+.sum b{color:var(--fg);font-weight:600;font-size:15px;margin-right:3px}
+.fbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 16px;font-size:12px}
+.fbar .fl{color:var(--sub);font-size:11.5px;margin-right:2px}
+.chip{border:1px solid var(--line);border-radius:14px;padding:1px 11px;color:var(--sub);cursor:pointer;background:#141a22;user-select:none;line-height:1.9}
+.chip.on{border-color:var(--acc);color:var(--fg);background:rgba(76,141,255,.14)}
+.chip .n{margin-left:4px;color:var(--sub);font-size:10.5px}
+.th{background:var(--panel);border:1px solid var(--line);border-left:3px solid #33405a;border-radius:10px;padding:14px 16px 13px;margin:12px 0}
+.th:hover{border-left-color:var(--acc)}
+.th.mine{border-left-color:var(--ok)}
+.th-h{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.th-no{font-size:11.5px;color:#6d7683;font-variant-numeric:tabular-nums}
+.th-name{font-size:15.5px;font-weight:700;color:#eef3fa}
+.th-c{margin-left:auto;font-size:11.5px;color:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 8px}
+.th-c b{color:#ffd479;font-weight:600}
+.row{display:flex;gap:8px;margin:9px 0 0;font-size:12.9px;line-height:1.8;align-items:flex-start}
+.row .k{flex:0 0 62px;color:#7f8b9b;font-size:11.5px;padding-top:2px}
+.row .v{color:#c8d2de}
+.row .v.em{color:#e9f0f9}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.steps span{font-size:11.8px;color:#9fb2c9;background:#131a24;border:1px solid #253040;border-radius:12px;padding:0 9px;line-height:1.9}
+.its{margin-top:11px;border-top:1px dashed #232b36;padding-top:9px}
+.it{margin-top:8px}
+.it-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--sub);cursor:pointer;user-select:none}
+.it-h .idx{color:#6d7683;font-variant-numeric:tabular-nums}
+.it-h .st{color:#c6d1de;flex:1;min-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.6px}
+.it-h .ma{font-size:11.5px;color:#ffb0aa;border:1px solid #6b2f2c;border-radius:10px;padding:0 7px}
+.it-h .an{font-size:11.5px;color:#8ee6a4;border:1px solid #2b6b3c;border-radius:10px;padding:0 7px}
+.it-h .tog{color:#6d7683;font-size:11.5px}
+.it-b{display:none;margin:9px 0 0;font-size:12.6px;line-height:1.85;color:#b9c5d4}
+.it.open .it-b{display:block}
+.it-b .q{color:#dde3ea}
+.it-b .meta{margin-top:6px;font-size:11.6px;color:#7f8b9b}
+.it-b .kp{color:#c9b6ff}
+.mine{margin-top:10px;background:rgba(46,160,67,.07);border:1px dashed #2b6b3c;border-radius:8px;padding:8px 11px;font-size:12.4px;color:#b7e4c2}
+.mine.empty{background:rgba(210,153,34,.06);border-color:#4d3f16;color:#c9b98a}
+.mine b{color:#8ee6a4;font-weight:600}
+.mine.empty b{color:#ffd479}
+.empty{color:var(--sub);text-align:center;padding:50px 0;font-size:13px}
+.foot{margin-top:26px;font-size:11.5px;color:#5f6875;text-align:center}
+@media(max-width:520px){.row .k{flex:0 0 54px}.th-name{font-size:14.5px}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <h1>思路线 · 复盘整合</h1>
+    <span class="back"><a href="fupan.html" style="display:none"></a><a href="home.html">← 主页</a> · <a href="pdf.html">导出错题本</a> · <a href="search.html">检索</a></span>
+  </div>
+  <div class="sub">同一条思路的题挂在一根线上：识别信号 → 动作 → 命中过的题。你手写的复盘由我拍照识别后并进来。</div>
+
+  <div class="howto">
+    <h2>怎么让纸上的复盘变成这里的一条经验</h2>
+    <ol>
+      <li><b>打印时勾「加复盘表」</b>（<a href="pdf.html">pdf.html</a> 默认开）：册末附一张表，四列＝题号 / 我为什么选错 / 这条思路叫什么 / 下次见到什么信号就这么做。</li>
+      <li><b>做题时只在表上写这四个短句</b>，不用整段抄；不会写就先留空，等对完答案补。</li>
+      <li><b>拍清楚整页发我</b>（微信/对话都行，一页一张，别裁掉题号列）。我识别后把每条原话挂到对应思路线，并补上你没说透的那一步。</li>
+    </ol>
+    <div class="note">线是自动从你已入库的错题里归出来的（按题型 + 考点 + 错法），原话为空说明这条线你还没写过——先挑错得最多的三条写。</div>
+  </div>
+
+  <div class="sum" id="sum"></div>
+  <div class="fbar" id="fbar"></div>
+  <div id="list"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+var MODS=[{k:'all',n:'全部'},{k:'jj',n:'加强削弱'},{k:'lc',n:'逻辑填空'},{k:'zl',n:'资料分析'},{k:'lb',n:'类比推理'}];
+var MODN={jj:'加强削弱',lc:'逻辑填空',zl:'资料分析',lb:'类比推理'};
+var PAGE={jj:'jjjiexi.html',lc:'weeku.html',zl:'cuoti.html?t=zl',lb:'cuoti.html?t=lb'};
+var D=null,cur='all';
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(cb){
+  fetch('data/fupan/threads.json?_='+Date.now()).then(function(r){return r.json()}).then(function(d){D=d;cb()}).catch(function(e){
+    document.getElementById('list').innerHTML='<div class="empty">数据加载失败：'+esc(e.message)+'（刷新重试）</div>';
+  });
+}
+function draw(){
+  if(!D)return;
+  var ts=D.threads.filter(function(t){return cur==='all'||t.mod===cur});
+  var mine=0;D.threads.forEach(function(t){if(t.mine)mine++});
+  document.getElementById('sum').innerHTML='<span><b>'+D.threads.length+'</b>条思路线</span><span><b>'+D.total+'</b>道题挂在线下</span><span><b>'+mine+'</b>条已写你的原话</span><span style="margin-left:auto;color:#6d7683">更新 '+D.updated+'</span>';
+  var fb=MODS.map(function(m){var n=m.k==='all'?D.threads.length:D.threads.filter(function(t){return t.mod===m.k}).length;
+    return '<span class="chip'+(cur===m.k?' on':'')+'" data-m="'+m.k+'">'+m.n+'<span class="n">'+n+'</span></span>'}).join('');
+  document.getElementById('fbar').innerHTML='<span class="fl">模块</span>'+fb;
+  if(!ts.length){document.getElementById('list').innerHTML='<div class="empty">这个模块还没有思路线</div>';return}
+  var h='';
+  ts.forEach(function(t,i){
+    var its=t.items.map(function(q,j){
+      return '<div class="it" data-i="'+j+'"><div class="it-h"><span class="idx">'+esc(q.date.slice(5))+' · 第'+esc(q.no)+'题</span>'
+        +'<span class="st">'+esc(q.stem)+'</span>'
+        +(q.mine!==''&&q.mine!=null?'<span class="ma">我选 '+esc(q.mine)+'</span>':'')
+        +'<span class="an">正确 '+esc(q.ans)+'</span><span class="tog">展开</span></div>'
+        +'<div class="it-b"><div class="q">'+esc(q.stem)+'</div>'
+        +'<div class="meta"><span class="kp">'+esc(q.kp)+'</span> · <a href="'+PAGE[q.mod]+'" target="_blank">去原页面看解析 →</a></div></div></div>';
+    }).join('');
+    h+='<div class="th'+(t.mine?' mine':'')+'" id="'+esc(t.id)+'">'
+      +'<div class="th-h"><span class="th-no">'+String(i+1).padStart(2,'0')+'</span><span class="th-name">'+esc(t.name)+'</span>'
+      +'<span class="th-c">'+MODN[t.mod]+' · <b>'+t.count+'</b> 道</span></div>'
+      +'<div class="row"><span class="k">识别信号</span><span class="v">'+esc(t.trigger)+'</span></div>'
+      +'<div class="row"><span class="k">动作</span><span class="v em">'+esc(t.rule)+'</span></div>'
+      +'<div class="steps">'+t.steps.map(function(s){return '<span>'+esc(s)+'</span>'}).join('')+'</div>'
+      +'<div class="mine'+(t.mine?'':' empty')+'"><b>'+(t.mine?'你的原话':'待你拍照补')+'</b>'+(t.mine?'：'+esc(t.mine):'：这条线还没有你的手写复盘，做题时在复盘表第 3 列写一句就行')+'</div>'
+      +'<div class="its">'+its+'</div></div>';
+  });
+  document.getElementById('list').innerHTML=h;
+  document.getElementById('foot').textContent='共 '+D.threads.length+' 条线 / '+D.total+' 题 · 数据 ver '+D.ver;
+  var hash=location.hash.replace('#','');
+  if(hash){var el=document.getElementById(hash);if(el)el.scrollIntoView({block:'center'})}
+}
+document.addEventListener('click',function(e){
+  var c=e.target.closest('.chip');if(c){cur=c.getAttribute('data-m');draw();return}
+  var h=e.target.closest('.it-h');if(h){var it=h.parentNode;it.classList.toggle('open');h.querySelector('.tog').textContent=it.classList.contains('open')?'收起':'展开'}
+});
+load(draw);
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',function(){navigator.serviceWorker.register('sw.js?v=202612312345',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}if(r.waiting){r.waiting.postMessage('skipwaiting');}}).catch(function(){});});}</script>
+</body></html>
